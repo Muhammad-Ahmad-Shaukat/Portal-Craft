@@ -240,9 +240,12 @@ export const BLOCKS: BlockDef[] = [
     minPlan: "advanced",
     fields: [
       { key: "title", label: "Title", type: "text" },
-      { key: "empty", label: "Text when there are no deals", type: "text" },
+      { key: "empty", label: "Thank-you message when there are no deals", type: "textarea" },
     ],
-    defaults: { title: "Special deals just for you", empty: "No deals right now — check back soon!" },
+    defaults: {
+      title: "Special deals just for you",
+      empty: "There are no special deals right now. Thank you for shopping with us — new offers are coming soon!",
+    },
   },
   {
     type: "wishlist",

@@ -609,13 +609,32 @@ type Deal = {
 };
 
 function Deals({ title, empty }: { title?: string; empty?: string }) {
-  const { loading, data, error, reload } = useData<{ deals: Deal[] }>("/api/deals");
+  const { loading, data, error, reload } = useData<{ deals: Deal[]; shopUrl?: string }>("/api/deals");
   const [copied, setCopied] = useState<string | null>(null);
+
+  // No deals right now: a warm thank-you instead of an empty box
+  if (data && !data.deals.length) {
+    return (
+      <s-section heading={title || undefined}>
+        <s-stack direction="block" gap="base" alignItems="center">
+          <s-heading>Thank you for being a customer 💛</s-heading>
+          <s-paragraph>
+            {empty || "There are no special deals right now. We'll have new offers for you soon — keep an eye on this page!"}
+          </s-paragraph>
+          {data.shopUrl ? (
+            <s-button variant="primary" href={data.shopUrl}>
+              Continue shopping
+            </s-button>
+          ) : null}
+        </s-stack>
+      </s-section>
+    );
+  }
+
   return (
     <s-section heading={title || undefined}>
       {loading ? <Loading /> : null}
       {error ? <ErrorNote error={error} retry={reload} /> : null}
-      {data && !data.deals.length ? <s-paragraph color="subdued">{empty || "No deals right now."}</s-paragraph> : null}
       <s-stack direction="block" gap="base">
         {data?.deals.map((d) => (
           <Card key={d.id}>

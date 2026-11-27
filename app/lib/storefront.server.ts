@@ -13,13 +13,21 @@ export class HttpError extends Error {
   }
 }
 
+/** "https://shop.myshopify.com", "shop.myshopify.com" or "shop.myshopify.com/admin" → "shop.myshopify.com" */
+export function shopFromDest(dest: string): string {
+  const host = dest.trim().replace(/^https?:\/\//i, "").split(/[/?#]/)[0].toLowerCase();
+  return /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(host) ? host : "";
+}
+
 /**
  * Authenticates a request from the customer account extension.
  * Returns the shop domain, the logged-in customer's GID, a CORS wrapper and an Admin API client.
  */
 export async function customerContext(request: Request) {
   const { sessionToken, cors } = await authenticate.public.customerAccount(request);
-  const shop = new URL(String(sessionToken.dest)).hostname;
+  // Customer account tokens send the bare shop domain ("shop.myshopify.com"); admin tokens send a full URL.
+  const shop = shopFromDest(String(sessionToken.dest ?? ""));
+  if (!shop) throw new Response(undefined, { status: 401 });
   const customerId = sessionToken.sub ? String(sessionToken.sub) : null;
   const shopRow = await getShopCached(shop);
 

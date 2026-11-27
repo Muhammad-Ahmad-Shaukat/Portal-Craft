@@ -31,6 +31,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) =>
     });
 
     return {
+      shopUrl: `https://${shop}`,
       deals: visible.map((d) => ({
         id: d.id,
         title: d.title,
