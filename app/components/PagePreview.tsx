@@ -123,7 +123,7 @@ function Btn({ children, primary = true }: { children: ReactNode; primary?: bool
   );
 }
 
-function PreviewBlock({ block, otherPages }: { block: Block; otherPages: string[] }) {
+export function PreviewBlock({ block, otherPages }: { block: Block; otherPages: string[] }) {
   const s = block.settings || {};
   switch (block.type) {
     case "heading":

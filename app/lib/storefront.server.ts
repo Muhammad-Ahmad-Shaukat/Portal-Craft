@@ -1,7 +1,7 @@
 // Helpers for requests coming from the customer account UI extension.
 import crypto from "node:crypto";
 import { authenticate, unauthenticated } from "../shopify.server";
-import { getShop } from "../models/shop.server";
+import { getShopCached } from "../models/shop.server";
 import type { PlanId } from "./plans";
 
 export class HttpError extends Error {
@@ -21,8 +21,16 @@ export async function customerContext(request: Request) {
   const { sessionToken, cors } = await authenticate.public.customerAccount(request);
   const shop = new URL(String(sessionToken.dest)).hostname;
   const customerId = sessionToken.sub ? String(sessionToken.sub) : null;
-  const shopRow = await getShop(shop);
-  const { admin } = await unauthenticated.admin(shop);
+  const shopRow = await getShopCached(shop);
+
+  // Speed: only load the shop's Admin API session when an endpoint actually calls Shopify
+  let adminPromise: ReturnType<typeof unauthenticated.admin> | null = null;
+  const admin = {
+    graphql: async (...args: Parameters<Awaited<ReturnType<typeof unauthenticated.admin>>["admin"]["graphql"]>) => {
+      adminPromise ??= unauthenticated.admin(shop);
+      return (await adminPromise).admin.graphql(...args);
+    },
+  };
   return {
     shop,
     customerId,

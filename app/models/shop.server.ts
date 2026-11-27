@@ -5,12 +5,24 @@ type AdminGraphql = {
   graphql: (query: string, opts?: { variables?: Record<string, unknown> }) => Promise<Response>;
 };
 
+/** Reads the shop's settings row, creating it the first time. (A plain read is much faster than an upsert.) */
 export async function getShop(shop: string) {
-  return prisma.shop.upsert({
-    where: { shop },
-    update: {},
-    create: { shop },
-  });
+  const existing = await prisma.shop.findUnique({ where: { shop } });
+  if (existing) return existing;
+  return prisma.shop.upsert({ where: { shop }, update: {}, create: { shop } });
+}
+
+// Short in-memory cache for the customer-facing API (each server instance keeps its own copy).
+// Admin screens always read fresh data, so merchants see their changes immediately.
+const shopCache = new Map<string, { at: number; row: Awaited<ReturnType<typeof getShop>> }>();
+const SHOP_TTL_MS = 30_000;
+
+export async function getShopCached(shop: string) {
+  const hit = shopCache.get(shop);
+  if (hit && Date.now() - hit.at < SHOP_TTL_MS) return hit.row;
+  const row = await getShop(shop);
+  shopCache.set(shop, { at: Date.now(), row });
+  return row;
 }
 
 /**

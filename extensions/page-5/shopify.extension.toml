@@ -3,6 +3,7 @@ api_version = "2026-10"
 [[extensions]]
 name = "AccountCraft page 5"
 handle = "account-page-5"
+uid = "b938742b-d425-4ee4-7b00-04e8e4981d4bb290cd99"
 type = "ui_extension"
 
 # Shows the page the merchant connected to menu link 5 in the AccountCraft app

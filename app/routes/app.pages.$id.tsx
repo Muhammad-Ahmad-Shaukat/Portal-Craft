@@ -8,10 +8,8 @@ import {
   BlockStack,
   Box,
   Button,
-  ButtonGroup,
   Card,
   Checkbox,
-  Divider,
   Icon,
   InlineGrid,
   InlineStack,
@@ -21,18 +19,8 @@ import {
   Select,
   Text,
   TextField,
-  Tooltip,
 } from "@shopify/polaris";
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-  DeleteIcon,
-  DuplicateIcon,
-  LockIcon,
-  PlusIcon,
-} from "@shopify/polaris-icons";
+import { LockIcon } from "@shopify/polaris-icons";
 import { SaveBar, useAppBridge } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
 import prisma from "../db.server";
@@ -42,7 +30,8 @@ import { MENU_SLOTS, slotName } from "../lib/slots";
 import { BLOCKS, BLOCK_MAP, newBlock, type Block, type BlockCategory } from "../lib/catalog";
 import { PLANS, hasPlan, type PlanId } from "../lib/plans";
 import { BlockFields } from "../components/BlockFields";
-import { PagePreview } from "../components/PagePreview";
+import { PageCanvas } from "../components/PageCanvas";
+import { SetupButtons } from "../components/SetupButtons";
 import { iconFor } from "../components/icons";
 
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
@@ -115,12 +104,6 @@ type Draft = {
 
 const CATEGORIES: BlockCategory[] = ["Content", "Orders", "Customer engagement"];
 
-function summary(b: Block): string {
-  const s = b.settings || {};
-  const t = s.title || s.text || s.label || "";
-  return String(t).slice(0, 60);
-}
-
 export default function PageEditor() {
   const { page, plan, otherPages, slotOwners, overLimit } = useLoaderData<typeof loader>();
   const fetcher = useFetcher<{ ok?: boolean; slug?: string; error?: string }>();
@@ -139,7 +122,7 @@ export default function PageEditor() {
   );
   const [draft, setDraft] = useState<Draft>(initial);
   const [saved, setSaved] = useState<Draft>(initial);
-  const [selected, setSelected] = useState<string | null>(page.blocks[0]?.id ?? null);
+  const [selected, setSelected] = useState<string | null>(null);
   const [picker, setPicker] = useState<{ open: boolean; at: number }>({ open: false, at: 0 });
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   const saving = fetcher.state !== "idle";
@@ -219,6 +202,8 @@ export default function PageEditor() {
   };
 
   const justCreated = params.get("created") === "1";
+  const selectedBlock = draft.blocks.find((b) => b.id === selected) ?? null;
+  const selectedDef = selectedBlock ? BLOCK_MAP[selectedBlock.type] : null;
   const limit = PLANS[plan].maxPages;
   const slotCount = Math.min(MENU_SLOTS, Number.isFinite(limit) ? limit : MENU_SLOTS);
   const menuLinkOptions = [
@@ -278,9 +263,8 @@ export default function PageEditor() {
             }}
           >
             <p>
-              Change the text in each block below — the preview on the right updates as you type. When you're happy,
-              press <strong>Save</strong>. This page uses the menu link <strong>{draft.slot ? slotName(draft.slot) : "none"}</strong> — see
-              Account pages › “How to add to menu” to show it to customers.
+              Click any block on the page to change it, then press <strong>Save</strong>. To show it to customers, use{" "}
+              <strong>Add to account pages</strong> and <strong>Add to menu</strong> on the right.
             </p>
           </Banner>
         ) : null}
@@ -300,206 +284,106 @@ export default function PageEditor() {
 
         <Layout>
           <Layout.Section>
-            <BlockStack gap="400">
-              <Card>
-                <BlockStack gap="300">
-                  <Text as="h2" variant="headingMd">
-                    Page details
-                  </Text>
-                  <TextField
-                    label="Page name"
-                    helpText="Customers see this as the page title and in the menu."
-                    value={draft.title}
-                    onChange={(title) => setDraft((d) => ({ ...d, title }))}
-                    autoComplete="off"
-                    maxLength={60}
-                  />
-                  <Select
-                    label="Menu link"
-                    options={menuLinkOptions}
-                    value={String(draft.slot)}
-                    onChange={(v) => setDraft((d) => ({ ...d, slot: Number(v) }))}
-                    helpText={
-                      draft.slot
-                        ? `In your customer account menu, add a menu item that links to “${slotName(draft.slot)}” and name it “${draft.title || "this page"}”.`
-                        : "Customers can't open a page without a menu link. Pick a link to show it."
-                    }
-                  />
-                  <Checkbox
-                    label="Live — customers can see this page"
-                    helpText="Changes apply when you press Save."
-                    checked={draft.published}
-                    onChange={(published) => setDraft((d) => ({ ...d, published }))}
-                  />
-                </BlockStack>
-              </Card>
-
-              <Card padding="0">
-                <Box padding="400">
-                  <InlineStack align="space-between" blockAlign="center">
-                    <BlockStack gap="050">
-                      <Text as="h2" variant="headingMd">
-                        Blocks
-                      </Text>
-                      <Text as="p" tone="subdued" variant="bodySm">
-                        Blocks are the pieces of your page. Click one to edit it.
-                      </Text>
-                    </BlockStack>
-                    <Button icon={PlusIcon} variant="primary" onClick={() => setPicker({ open: true, at: draft.blocks.length })}>
-                      Add block
-                    </Button>
-                  </InlineStack>
-                </Box>
-                <Divider />
-                {draft.blocks.length === 0 ? (
-                  <Box padding="600">
-                    <BlockStack gap="200" inlineAlign="center">
-                      <Text as="p" tone="subdued">
-                        This page has no blocks yet.
-                      </Text>
-                      <Button onClick={() => setPicker({ open: true, at: 0 })}>Add your first block</Button>
-                    </BlockStack>
-                  </Box>
-                ) : null}
-                {draft.blocks.map((b, i) => {
-                  const def = BLOCK_MAP[b.type];
-                  const open = selected === b.id;
-                  const locked = def && !hasPlan(plan, def.minPlan);
-                  return (
-                    <Box key={b.id} borderBlockStartWidth={i ? "025" : "0"} borderColor="border">
-                      <div
-                        style={{ background: open ? "var(--p-color-bg-surface-selected)" : undefined, transition: "background .15s" }}
-                      >
-                        <Box padding="300" paddingInlineStart="400">
-                          <InlineStack align="space-between" blockAlign="center" wrap={false} gap="200">
-                            <button
-                              type="button"
-                              onClick={() => setSelected(open ? null : b.id)}
-                              aria-expanded={open}
-                              style={{ all: "unset", cursor: "pointer", flex: 1, minWidth: 0 }}
-                            >
-                              <InlineStack gap="300" blockAlign="center" wrap={false}>
-                                <Icon source={iconFor(def?.icon ?? "page")} tone="subdued" />
-                                <BlockStack gap="0">
-                                  <InlineStack gap="200" blockAlign="center">
-                                    <Text as="span" variant="headingSm">
-                                      {def?.name ?? b.type}
-                                    </Text>
-                                    {locked ? <Badge tone="warning">{`Needs ${PLANS[def.minPlan].name}`}</Badge> : null}
-                                  </InlineStack>
-                                  <Text as="span" variant="bodySm" tone="subdued" truncate>
-                                    {summary(b) || def?.description}
-                                  </Text>
-                                </BlockStack>
-                              </InlineStack>
-                            </button>
-                            <InlineStack gap="100" wrap={false}>
-                              <ButtonGroup variant="segmented">
-                                <Tooltip content="Move up">
-                                  <Button size="slim" icon={ArrowUpIcon} disabled={i === 0} accessibilityLabel="Move up" onClick={() => move(i, -1)} />
-                                </Tooltip>
-                                <Tooltip content="Move down">
-                                  <Button
-                                    size="slim"
-                                    icon={ArrowDownIcon}
-                                    disabled={i === draft.blocks.length - 1}
-                                    accessibilityLabel="Move down"
-                                    onClick={() => move(i, 1)}
-                                  />
-                                </Tooltip>
-                              </ButtonGroup>
-                              <Tooltip content="Duplicate">
-                                <Button size="slim" variant="tertiary" icon={DuplicateIcon} accessibilityLabel="Duplicate" onClick={() => duplicate(i)} />
-                              </Tooltip>
-                              <Tooltip content="Remove">
-                                <Button size="slim" variant="tertiary" tone="critical" icon={DeleteIcon} accessibilityLabel="Remove" onClick={() => remove(b.id)} />
-                              </Tooltip>
-                              <Button
-                                size="slim"
-                                variant="tertiary"
-                                icon={open ? ChevronUpIcon : ChevronDownIcon}
-                                accessibilityLabel={open ? "Close" : "Edit"}
-                                onClick={() => setSelected(open ? null : b.id)}
-                              />
-                            </InlineStack>
-                          </InlineStack>
-                        </Box>
-                        {open ? (
-                          <Box padding="400" paddingBlockStart="100">
-                            <BlockStack gap="300">
-                              {locked ? (
-                                <Banner tone="warning">
-                                  <p>
-                                    Customers won't see this block on your current plan.{" "}
-                                    <Button variant="plain" url="/app/plans">
-                                      Upgrade
-                                    </Button>
-                                  </p>
-                                </Banner>
-                              ) : null}
-                              {b.type === "deals" ? (
-                                <Banner tone="info">
-                                  <p>
-                                    This block shows the deals you add in{" "}
-                                    <Button variant="plain" url="/app/deals">
-                                      Special deals
-                                    </Button>
-                                    .
-                                  </p>
-                                </Banner>
-                              ) : null}
-                              {b.type === "order_changes" ? (
-                                <Banner tone="info">
-                                  <p>
-                                    Set how many minutes customers have to make changes in{" "}
-                                    <Button variant="plain" url="/app/settings">
-                                      Settings
-                                    </Button>
-                                    .
-                                  </p>
-                                </Banner>
-                              ) : null}
-                              <BlockFields block={b} onChange={(s) => updateBlock(b.id, s)} />
-                            </BlockStack>
-                          </Box>
-                        ) : null}
-                      </div>
-                    </Box>
-                  );
-                })}
-                {draft.blocks.length > 0 ? (
-                  <>
-                    <Divider />
-                    <Box padding="300">
-                      <Button fullWidth variant="tertiary" icon={PlusIcon} onClick={() => setPicker({ open: true, at: draft.blocks.length })}>
-                        Add another block
-                      </Button>
-                    </Box>
-                  </>
-                ) : null}
-              </Card>
-            </BlockStack>
+            <PageCanvas
+              title={draft.title}
+              blocks={draft.blocks}
+              selectedId={selected}
+              plan={plan}
+              otherPages={otherPages}
+              onSelect={setSelected}
+              onMove={move}
+              onDuplicate={duplicate}
+              onRemove={remove}
+              onInsert={(at) => setPicker({ open: true, at })}
+            />
           </Layout.Section>
 
           <Layout.Section variant="oneThird">
             <div style={{ position: "sticky", top: 16 }}>
-              <BlockStack gap="200">
-                <InlineStack align="space-between">
-                  <Text as="h2" variant="headingSm">
-                    Preview
+              {selectedBlock ? (
+                <Card>
+                  <BlockStack gap="300">
+                    <InlineStack align="space-between" blockAlign="center" wrap={false}>
+                      <InlineStack gap="200" blockAlign="center" wrap={false}>
+                        <Box background="bg-fill-info-secondary" borderRadius="200" padding="150">
+                          <Icon source={iconFor(selectedDef?.icon ?? "page")} tone="info" />
+                        </Box>
+                        <Text as="h2" variant="headingMd">
+                          {selectedDef?.name ?? "Block"}
+                        </Text>
+                      </InlineStack>
+                      <Button onClick={() => setSelected(null)}>Done</Button>
+                    </InlineStack>
+                    {selectedDef && !hasPlan(plan, selectedDef.minPlan) ? (
+                      <Banner tone="warning" action={{ content: "Upgrade", url: "/app/plans" }}>
+                        <p>Customers won't see this block on your current plan.</p>
+                      </Banner>
+                    ) : null}
+                    {selectedBlock.type === "deals" ? (
+                      <Banner tone="info" action={{ content: "Manage deals", url: "/app/deals" }}>
+                        <p>This block shows the deals you add in Special deals.</p>
+                      </Banner>
+                    ) : null}
+                    {selectedBlock.type === "order_changes" ? (
+                      <Banner tone="info" action={{ content: "Open settings", url: "/app/settings" }}>
+                        <p>Choose how long customers can make changes in Settings.</p>
+                      </Banner>
+                    ) : null}
+                    <BlockFields block={selectedBlock} onChange={(s) => updateBlock(selectedBlock.id, s)} />
+                  </BlockStack>
+                </Card>
+              ) : (
+                <BlockStack gap="400">
+                  <Card>
+                    <BlockStack gap="300">
+                      <Text as="h2" variant="headingMd">
+                        Page settings
+                      </Text>
+                      <TextField
+                        label="Page name"
+                        helpText="Shown as the page title and as the menu item's name."
+                        value={draft.title}
+                        onChange={(title) => setDraft((d) => ({ ...d, title }))}
+                        autoComplete="off"
+                        maxLength={60}
+                      />
+                      <Select
+                        label="Menu link"
+                        options={menuLinkOptions}
+                        value={String(draft.slot)}
+                        onChange={(v) => setDraft((d) => ({ ...d, slot: Number(v) }))}
+                        helpText={draft.slot ? undefined : "Customers can't open a page without a menu link."}
+                      />
+                      <Checkbox
+                        label="Live — customers can see this page"
+                        checked={draft.published}
+                        onChange={(published) => setDraft((d) => ({ ...d, published }))}
+                      />
+                    </BlockStack>
+                  </Card>
+                  <Card>
+                    <BlockStack gap="300">
+                      <Text as="h2" variant="headingMd">
+                        Show it to customers
+                      </Text>
+                      <Text as="p" tone="subdued">
+                        1. Add the AccountCraft pages in the editor (click Add, then Save — only once).
+                        <br />
+                        2. Add this page to your customer account menu.
+                      </Text>
+                      {dirty ? (
+                        <Text as="p" tone="caution" variant="bodySm">
+                          Save your changes first so the menu uses the latest page name.
+                        </Text>
+                      ) : null}
+                      <SetupButtons pageId={page.id} disabled={!saved.slot || overLimit || dirty} />
+                    </BlockStack>
+                  </Card>
+                  <Text as="p" tone="subdued" variant="bodySm" alignment="center">
+                    Tip: click any block on the page to edit it. Your store's own colours and fonts are used for customers.
                   </Text>
-                  <Text as="span" variant="bodySm" tone="subdued">
-                    Uses your store's look when live
-                  </Text>
-                </InlineStack>
-                <PagePreview
-                  title={draft.title}
-                  blocks={draft.blocks}
-                  selectedId={selected}
-                  onSelect={setSelected}
-                  otherPages={otherPages}
-                />
-              </BlockStack>
+                </BlockStack>
+              )}
             </div>
           </Layout.Section>
         </Layout>

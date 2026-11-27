@@ -5,6 +5,18 @@ import { BLOCK_MAP } from "../lib/catalog";
 import { hasPlan } from "../lib/plans";
 import { allowedPageIds, MENU_SLOTS } from "../models/pages.server";
 
+// Customers opening several account pages in a row reuse the same data for a few seconds
+const pageCache = new Map<string, { at: number; pages: Awaited<ReturnType<typeof loadPages>> }>();
+const PAGES_TTL_MS = 15_000;
+const loadPages = (shop: string) => prisma.page.findMany({ where: { shop }, orderBy: { position: "asc" } });
+async function cachedPages(shop: string) {
+  const hit = pageCache.get(shop);
+  if (hit && Date.now() - hit.at < PAGES_TTL_MS) return hit.pages;
+  const pages = await loadPages(shop);
+  pageCache.set(shop, { at: Date.now(), pages });
+  return pages;
+}
+
 /**
  * GET /api/account?slot=N
  * Returns the page connected to menu link N ("AccountCraft page N"), plus links to the other live pages.
@@ -12,7 +24,7 @@ import { allowedPageIds, MENU_SLOTS } from "../models/pages.server";
 export const loader = async ({ request }: LoaderFunctionArgs) =>
   handle(request, async ({ shop, plan }) => {
     const slot = Math.min(MENU_SLOTS, Math.max(1, Number(new URL(request.url).searchParams.get("slot")) || 1));
-    const pages = await prisma.page.findMany({ where: { shop }, orderBy: { position: "asc" } });
+    const pages = await cachedPages(shop);
     const allowed = allowedPageIds(pages, plan);
 
     const page = pages.find((p) => p.position === slot) ?? null;

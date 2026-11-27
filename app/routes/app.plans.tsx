@@ -9,10 +9,21 @@ import { getShop } from "../models/shop.server";
 import { PLAN_ORDER, PLANS, planRank, yearlySavingPercent, type PlanId } from "../lib/plans";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const { session } = await authenticate.admin(request);
+  const { admin, session } = await authenticate.admin(request);
   const shopRow = await getShop(session.shop);
   const storeHandle = session.shop.replace(".myshopify.com", "");
-  const appHandle = process.env.SHOPIFY_APP_HANDLE || "account-page-customization";
+
+  // Ask Shopify for the app's real handle (it can differ from the folder/app name).
+  // SHOPIFY_APP_HANDLE is only a fallback if this lookup fails.
+  let appHandle = process.env.SHOPIFY_APP_HANDLE || "";
+  try {
+    const res = await admin.graphql(`#graphql
+      query AppHandle { currentAppInstallation { app { handle } } }`);
+    const body: any = await res.json();
+    appHandle = body?.data?.currentAppInstallation?.app?.handle || appHandle;
+  } catch (e) {
+    console.error("Could not read app handle", e);
+  }
   return json({
     plan: shopRow.plan as PlanId,
     // Shopify Managed Pricing hosts the plan picker and handles approval + billing

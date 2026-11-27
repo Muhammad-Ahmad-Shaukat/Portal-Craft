@@ -1,0 +1,12 @@
+# Groups every AccountCraft extension so merchants can add them together in the
+# checkout & accounts editor. The app's "Add to account pages" button links straight here.
+[[extensions]]
+name = "AccountCraft pages"
+type = "editor_extension_collection"
+handle = "accountcraft-pages"
+uid = "54ff285d-9f7f-fc13-d626-734187ba0ab1c0933b43"
+includes = [
+  "account-page-1", "account-page-2", "account-page-3", "account-page-4", "account-page-5",
+  "account-page-6", "account-page-7", "account-page-8", "account-page-9", "account-page-10",
+  "order-actions",
+]

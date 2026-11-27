@@ -5,4 +5,4 @@
  *   unless you use a fixed tunnel), e.g. https://abc-xyz.trycloudflare.com
  * - Production: your Vercel URL, e.g. https://account-pages.vercel.app
  */
-export const APP_URL = "https://benjamin-proposals-paid-stuffed.trycloudflare.com";
+export const APP_URL = "https://account-page-public-app.vercel.app";

@@ -2,9 +2,11 @@
 
 client_id = "64e789d3e8a991e9b1e425696740bdb9"
 # `shopify app dev` rewrites these URLs automatically. For production, set them to your Vercel URL.
-application_url = "https://example.com"
+application_url = "https://account-page-public-app.vercel.app"
 embedded = true
 name = "AccountCraft: My Account Pages"
+# URL slug of the app in the Shopify admin (also used for the Managed Pricing plan page)
+handle = "account-page-customizations"
 
 [access_scopes]
 # read/write_orders: show orders, invoices, tracking; let customers cancel/change address in the time window
@@ -12,7 +14,9 @@ name = "AccountCraft: My Account Pages"
 # read_discounts: let merchants pick existing discount codes for "Special deals"
 # read_products: wishlist product details
 # write_app_proxy: required by Shopify because the app has an app proxy (wishlist button)
-scopes = "read_customers,read_discounts,read_orders,write_orders,read_products,write_app_proxy"
+# read_content + read/write_online_store_navigation: "Add to menu" button
+# read_checkout_and_accounts_configurations: "Add to account pages" button (opens the editor at our extensions)
+scopes = "read_customers,read_discounts,read_orders,write_orders,read_products,write_app_proxy,read_content,read_online_store_navigation,write_online_store_navigation,read_checkout_and_accounts_configurations"
 
 [webhooks]
 api_version = "2026-04"
@@ -36,13 +40,12 @@ api_version = "2026-04"
 
 [app_proxy]
 # Storefront "Add to wishlist" button calls https://{shop}/apps/account-extras/wishlist
-url = "https://example.com/proxy"
+url = "https://account-page-public-app.vercel.app/proxy"
 subpath = "account-extras"
 prefix = "apps"
 
 [auth]
-redirect_urls = [ "https://example.com/api/auth" ]
+redirect_urls = [ "https://account-page-public-app.vercel.app/api/auth" ]
 
 [build]
-include_config_on_deploy = true
 automatically_update_urls_on_dev = true
