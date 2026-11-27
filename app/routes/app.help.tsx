@@ -108,58 +108,45 @@ export default function Help() {
           <BlockStack gap="400">
             <Section id="start" title="Getting started">
               <Text as="p">
-                AccountCraft adds extra pages to your customers' accounts — like invoices, order tracking or special deals. You set
-                it up in three steps:
+                AccountCraft adds extra pages to your customers' accounts — like invoices, order tracking or special deals. Setup
+                takes about a minute:
               </Text>
               <List type="number">
                 <List.Item>
                   <strong>Create a page</strong> in Account pages › Add page. Pick a template, change the text, press Save.
                 </List.Item>
                 <List.Item>
-                  <strong>Turn on its menu link</strong>: Settings › Checkout › Customize › switch to a customer account page ›
-                  Apps › add the link your page uses (for example “AccountCraft page 1”) › Save.
+                  <strong>Add AccountCraft to customer accounts (only once)</strong>: click “Open the editor”. Shopify's editor
+                  opens right at AccountCraft — click <strong>Add</strong>, then <strong>Save</strong>.
                 </List.Item>
                 <List.Item>
-                  <strong>Add it to the menu</strong>: Content › Menus › Customer account menu › Add menu item › choose that same
-                  link › give it your page's name › Save.
+                  <strong>That's it.</strong> Your live pages appear in the customer account menu automatically, with their names.
                 </List.Item>
               </List>
               <InlineStack gap="200">
                 <Button variant="primary" url="/app/pages/new">
                   Create a page
                 </Button>
-                <Button url="/app?guide=1">Show the setup guide on Home</Button>
-                <Button url="shopify:admin/settings/checkout" target="_top">
-                  Open checkout & accounts editor
-                </Button>
-                <Button url="shopify:admin/content/menus" target="_top">
-                  Open menus
-                </Button>
+                <Button url="/app/pages">Go to Account pages</Button>
               </InlineStack>
             </Section>
 
-            <Section id="pages" title="Pages & menu links">
-              <Text as="p">
-                Every page gets its own <strong>menu link</strong>: “AccountCraft page 1”, “AccountCraft page 2” and so on (up to
-                10). Shopify shows these fixed names in its editors, so you give each menu item your page's real name when you add
-                it to the menu.
-              </Text>
+            <Section id="pages" title="Pages & the menu">
               <List>
                 <List.Item>
-                  <strong>Which link does my page use?</strong> Account pages shows it next to each page. Click “How to add to
-                  menu” for step-by-step help.
+                  <strong>Live pages are in the menu automatically</strong>, named after the page. Rename a page and the menu item
+                  is renamed too.
                 </List.Item>
                 <List.Item>
-                  <strong>Change a page's link:</strong> open the page and pick a different “Menu link”. If another page had it,
-                  the two swap.
+                  <strong>Hide a page</strong> with the “Hide” button — it's taken out of the menu until you make it live again.
+                  Deleting a page removes it from the menu as well.
                 </List.Item>
                 <List.Item>
-                  <strong>Empty links</strong> show customers “This page hasn't been set up yet”. Only add the links you use to
-                  your menu.
+                  <strong>Menu didn't update?</strong> Click “Sync menu now” on the Account pages screen.
                 </List.Item>
                 <List.Item>
-                  <strong>Hide a page</strong> without deleting it with the “Hide” button. Customers then see “not available right
-                  now”.
+                  Behind the scenes each page uses a <strong>menu link</strong> (“AccountCraft page 1”, “2”…). You only see these
+                  names in Shopify's editor — you never need to set them up yourself.
                 </List.Item>
               </List>
             </Section>
@@ -268,16 +255,15 @@ export default function Help() {
 
             <Section id="faq" title="Troubleshooting">
               <BlockStack gap="300">
-                <Faq q="Customers see “This page hasn't been set up yet”">
-                  That menu link isn't connected to a page. Open Account pages, check which link each page uses, and either create
-                  a page for that link or remove the link from your customer account menu.
+                <Faq q="My page isn't in the customer account menu">
+                  Make sure the page is live, then click “Sync menu now” on the Account pages screen. If it still doesn't show,
+                  click “Open the editor” and check that AccountCraft is added and saved.
                 </Faq>
                 <Faq q="Customers see “This page isn't available right now”">
                   The page is hidden or is over your plan's page limit. Click “Make live” on the page, or upgrade your plan.
                 </Faq>
-                <Faq q="I can't find “AccountCraft page 1” in the menu editor">
-                  Add it in the checkout & accounts editor first (Settings › Checkout › Customize › Apps). Menu links only appear
-                  in Content › Menus after they're added there.
+                <Faq q="Customers see “This page hasn't been set up yet”">
+                  An old menu item points to a page you deleted. Click “Sync menu now” and it will be removed.
                 </Faq>
                 <Faq q="Orders, invoices or deals say “Please log in”">
                   Customers have to be logged in to see their orders, invoices, deals and wishlist. To test it yourself, log in

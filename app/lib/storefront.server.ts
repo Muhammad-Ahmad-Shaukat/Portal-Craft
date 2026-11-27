@@ -58,7 +58,17 @@ export function json(data: unknown, init: ResponseInit = {}) {
   });
 }
 
-/** Wrap a handler so thrown HttpErrors become JSON with CORS headers. */
+/** CORS headers for responses produced before we have Shopify's cors() helper (e.g. a failed login check). */
+const FALLBACK_CORS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "Authorization, Content-Type",
+  "Access-Control-Expose-Headers": "X-Shopify-API-Request-Failure-Reauthorize-Url",
+};
+
+/**
+ * Wrap a handler so every response — including errors — carries CORS headers.
+ * Without them the browser hides the real problem and the customer only sees "Failed to fetch".
+ */
 export async function handle(
   request: Request,
   fn: (ctx: Awaited<ReturnType<typeof customerContext>>) => Promise<unknown>,
@@ -67,8 +77,16 @@ export async function handle(
   try {
     ctx = await customerContext(request);
   } catch (e) {
-    if (e instanceof Response) throw e; // OPTIONS preflight / 401 from Shopify lib
-    throw e;
+    // The OPTIONS preflight already carries CORS headers
+    if (e instanceof Response && e.headers.has("Access-Control-Allow-Origin")) throw e;
+    const status = e instanceof Response ? e.status : 500;
+    if (status >= 500) console.error("Customer request failed before auth", e);
+    else console.warn(`Customer request rejected (${status}). Check SHOPIFY_API_KEY / SHOPIFY_API_SECRET on the server.`);
+    const message =
+      status === 401
+        ? "We couldn't confirm your login. Please refresh the page or log in again."
+        : "Something went wrong on our side. Please try again in a moment.";
+    return json({ error: message, code: status }, { status, headers: FALLBACK_CORS });
   }
   try {
     const data = await fn(ctx);

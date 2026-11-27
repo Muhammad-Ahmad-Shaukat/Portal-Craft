@@ -1,5 +1,8 @@
-// "Add to menu" and "Add to account pages" helpers (Admin API).
-import { slotName } from "./slots";
+// Keeps the customer account menu in sync with AccountCraft pages, and builds the editor link.
+import prisma from "../db.server";
+import { allowedPageIds } from "../models/pages.server";
+import { MENU_SLOTS } from "./slots";
+import type { PlanId } from "./plans";
 
 type Admin = {
   graphql: (query: string, opts?: { variables?: Record<string, unknown> }) => Promise<Response>;
@@ -15,12 +18,10 @@ async function gql<T = any>(admin: Admin, query: string, variables?: Record<stri
 /** The editor extension collection that groups every AccountCraft extension (extensions/accountcraft-collection) */
 export const COLLECTION_HANDLE = "accountcraft-pages";
 
-// ---------------------------------------------------------------- customer account pages
+// ---------------------------------------------------------------- AccountCraft pages known to Shopify
 
-type AppPage = { id: string; title: string; handle: string };
-
-/** Finds the customer account page Shopify created for "AccountCraft page N". */
-export async function findSlotPage(admin: Admin, slot: number): Promise<AppPage | null> {
+/** Maps menu link number → Shopify's customer account page id for "AccountCraft page N". */
+async function appPagesBySlot(admin: Admin): Promise<Map<number, string>> {
   const data = await gql(
     admin,
     `#graphql
@@ -32,16 +33,15 @@ export async function findSlotPage(admin: Admin, slot: number): Promise<AppPage 
       }
     }`,
   );
-  const pages: AppPage[] = (data?.customerAccountPages?.nodes ?? []).filter((n: any) => n?.id);
-  const wantHandle = `account-page-${slot}`;
-  return (
-    pages.find((p) => p.handle === wantHandle || p.handle.endsWith(`-${wantHandle}`) || p.handle.endsWith(`/${wantHandle}`)) ??
-    pages.find((p) => p.title === slotName(slot)) ??
-    null
-  );
+  const map = new Map<number, string>();
+  for (const n of data?.customerAccountPages?.nodes ?? []) {
+    const m = /^AccountCraft page (\d+)$/.exec(n?.title ?? "");
+    if (m && n.id) map.set(Number(m[1]), n.id);
+  }
+  return map;
 }
 
-// ---------------------------------------------------------------- menu
+// ---------------------------------------------------------------- menu sync
 
 type MenuItemNode = {
   id: string;
@@ -53,7 +53,6 @@ type MenuItemNode = {
   items?: MenuItemNode[];
 };
 
-/** Menu items must be sent back in full when updating a menu. */
 function toUpdateInput(item: MenuItemNode): Record<string, unknown> {
   return {
     id: item.id,
@@ -66,65 +65,129 @@ function toUpdateInput(item: MenuItemNode): Record<string, unknown> {
   };
 }
 
-export type AddToMenuResult =
-  | { status: "added" | "renamed" | "exists"; menuTitle: string }
-  | { status: "page_not_found" | "menu_not_found"; menuTitle?: undefined };
+export type SyncResult = {
+  ok: boolean;
+  menus: number;
+  added: number;
+  renamed: number;
+  removed: number;
+  /** Live pages Shopify doesn't know yet (the app version with that link isn't released) */
+  missing: number;
+  error?: string;
+};
 
 /**
- * Adds (or renames) a menu item in the customer account menu that opens "AccountCraft page N",
- * titled with the merchant's page name.
+ * Makes every customer account menu show exactly the shop's live AccountCraft pages, with their real names.
+ * - adds live pages that are missing (at the end of the menu)
+ * - renames items (including Shopify's default "AccountCraft page N" label) to the page name
+ * - removes items for links that have no live page
+ * Items that don't point at AccountCraft pages are never touched.
  */
-export async function addToCustomerMenu(admin: Admin, slot: number, title: string): Promise<AddToMenuResult> {
-  const page = await findSlotPage(admin, slot);
-  if (!page) return { status: "page_not_found" };
+export async function syncCustomerMenus(admin: Admin, shop: string): Promise<SyncResult> {
+  const result: SyncResult = { ok: true, menus: 0, added: 0, renamed: 0, removed: 0, missing: 0 };
+  try {
+    const [shopRow, pages, slotIds] = await Promise.all([
+      prisma.shop.findUnique({ where: { shop } }),
+      prisma.page.findMany({ where: { shop } }),
+      appPagesBySlot(admin),
+    ]);
+    const allowed = allowedPageIds(pages, (shopRow?.plan ?? "free") as PlanId);
+    const wanted = pages
+      .filter((p) => p.published && allowed.has(p.id) && p.position >= 1 && p.position <= MENU_SLOTS)
+      .sort((a, b) => a.position - b.position)
+      .map((p) => ({ title: p.title, resourceId: slotIds.get(p.position) }));
+    result.missing = wanted.filter((w) => !w.resourceId).length;
+    const wantedById = new Map(wanted.filter((w) => w.resourceId).map((w) => [w.resourceId!, w.title]));
+    const ours = new Set(slotIds.values());
 
-  const data = await gql(
-    admin,
-    `#graphql
-    query AcctMenus {
-      menus(first: 50) {
-        nodes {
-          id
-          handle
-          title
-          items {
-            id title type resourceId url tags
+    const data = await gql(
+      admin,
+      `#graphql
+      query AcctMenus {
+        menus(first: 50) {
+          nodes {
+            id
+            handle
+            title
             items {
               id title type resourceId url tags
-              items { id title type resourceId url tags }
+              items {
+                id title type resourceId url tags
+                items { id title type resourceId url tags }
+              }
             }
           }
         }
+      }`,
+    );
+    // Shopify can keep copies of the customer account menu ("Store default: …"); update all of them
+    const menus: { id: string; handle: string; title: string; items: MenuItemNode[] }[] = (data?.menus?.nodes ?? []).filter(
+      (m: any) => String(m.handle).includes("customer-account-main-menu"),
+    );
+    result.menus = menus.length;
+
+    for (const menu of menus) {
+      const placed = new Set<string>();
+      let changed = false;
+      const items: Record<string, unknown>[] = [];
+      for (const item of menu.items) {
+        if (!item.resourceId || !ours.has(item.resourceId)) {
+          items.push(toUpdateInput(item)); // not ours: keep as is
+          continue;
+        }
+        const title = wantedById.get(item.resourceId);
+        if (!title || placed.has(item.resourceId)) {
+          changed = true; // link has no live page (or a duplicate): remove it
+          result.removed++;
+          continue;
+        }
+        placed.add(item.resourceId);
+        if (item.title !== title) {
+          changed = true;
+          result.renamed++;
+        }
+        items.push({ ...toUpdateInput(item), title });
       }
-    }`,
-  );
-  const menus: { id: string; handle: string; title: string; items: MenuItemNode[] }[] = data?.menus?.nodes ?? [];
-  const menu =
-    menus.find((m) => m.handle === "customer-account-main-menu") ??
-    menus.find((m) => /customer account/i.test(m.title)) ??
-    menus.find((m) => m.items.some((i) => i.type === "CUSTOMER_ACCOUNT_PAGE"));
-  if (!menu) return { status: "menu_not_found" };
-
-  const existing = menu.items.find((i) => i.resourceId === page.id);
-  if (existing && existing.title === title) return { status: "exists", menuTitle: menu.title };
-
-  const items = menu.items.map((i) => (i.id === existing?.id ? { ...toUpdateInput(i), title } : toUpdateInput(i)));
-  if (!existing) items.push({ title, type: "CUSTOMER_ACCOUNT_PAGE", resourceId: page.id, tags: [], items: [] });
-
-  const result = await gql(
-    admin,
-    `#graphql
-    mutation AcctMenuUpdate($id: ID!, $title: String!, $items: [MenuItemUpdateInput!]!) {
-      menuUpdate(id: $id, title: $title, items: $items) {
-        menu { id }
-        userErrors { field message }
+      for (const [resourceId, title] of wantedById) {
+        if (placed.has(resourceId)) continue;
+        changed = true;
+        result.added++;
+        items.push({ title, type: "CUSTOMER_ACCOUNT_PAGE", resourceId, tags: [], items: [] });
       }
-    }`,
-    { id: menu.id, title: menu.title, items },
-  );
-  const errs = result?.menuUpdate?.userErrors ?? [];
-  if (errs.length) throw new Error(errs[0].message);
-  return { status: existing ? "renamed" : "added", menuTitle: menu.title };
+      if (!changed) continue;
+
+      const res = await gql(
+        admin,
+        `#graphql
+        mutation AcctMenuUpdate($id: ID!, $title: String!, $items: [MenuItemUpdateInput!]!) {
+          menuUpdate(id: $id, title: $title, items: $items) {
+            menu { id }
+            userErrors { field message }
+          }
+        }`,
+        { id: menu.id, title: menu.title, items },
+      );
+      const errs = res?.menuUpdate?.userErrors ?? [];
+      if (errs.length) throw new Error(errs[0].message);
+    }
+  } catch (e: any) {
+    console.error("Menu sync failed", e);
+    result.ok = false;
+    result.error = /access|scope|permission/i.test(String(e?.message))
+      ? "AccountCraft needs permission to edit your menus. Open the app again and approve the new permissions."
+      : "We couldn't update your customer account menu right now.";
+  }
+  return result;
+}
+
+/** Short message for toasts after a page change. */
+export function syncMessage(r: SyncResult): string | null {
+  if (!r.ok) return r.error ?? null;
+  const parts = [];
+  if (r.added) parts.push(`${r.added} added`);
+  if (r.renamed) parts.push(`${r.renamed} renamed`);
+  if (r.removed) parts.push(`${r.removed} removed`);
+  return parts.length ? `Customer account menu updated (${parts.join(", ")})` : null;
 }
 
 // ---------------------------------------------------------------- editor deep link

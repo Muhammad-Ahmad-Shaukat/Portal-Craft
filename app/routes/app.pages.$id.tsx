@@ -23,6 +23,7 @@ import {
 import { LockIcon } from "@shopify/polaris-icons";
 import { SaveBar, useAppBridge } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
+import { syncCustomerMenus, syncMessage } from "../lib/navigation.server";
 import prisma from "../db.server";
 import { getShop } from "../models/shop.server";
 import { allowedPageIds, sanitizeBlocks, setSlot, uniqueSlug } from "../models/pages.server";
@@ -31,7 +32,7 @@ import { BLOCKS, BLOCK_MAP, newBlock, type Block, type BlockCategory } from "../
 import { PLANS, hasPlan, type PlanId } from "../lib/plans";
 import { BlockFields } from "../components/BlockFields";
 import { PageCanvas } from "../components/PageCanvas";
-import { SetupButtons } from "../components/SetupButtons";
+import { AccountSetupCard } from "../components/AccountSetupCard";
 import { iconFor } from "../components/icons";
 
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
@@ -67,7 +68,7 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
 };
 
 export const action = async ({ request, params }: ActionFunctionArgs) => {
-  const { session } = await authenticate.admin(request);
+  const { admin, session } = await authenticate.admin(request);
   const shop = session.shop;
   const existing = await prisma.page.findFirst({ where: { id: params.id, shop } });
   if (!existing) return json({ error: "Page not found" }, { status: 404 });
@@ -86,7 +87,9 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
     });
     // Changing the menu link swaps with whichever page had it
     await setSlot(shop, existing.id, Math.max(0, Math.min(MENU_SLOTS, Number(body.slot) || 0)));
-    return json({ ok: true, slug });
+    // Keep the customer account menu in step with this page (name, live/hidden, menu link)
+    const menu = await syncCustomerMenus(admin, shop);
+    return json({ ok: true, slug, menuMessage: syncMessage(menu) });
   } catch (e) {
     console.error("Page save failed", e);
     // Keep the merchant's draft on screen instead of replacing the editor with an error page
@@ -106,7 +109,7 @@ const CATEGORIES: BlockCategory[] = ["Content", "Orders", "Customer engagement"]
 
 export default function PageEditor() {
   const { page, plan, otherPages, slotOwners, overLimit } = useLoaderData<typeof loader>();
-  const fetcher = useFetcher<{ ok?: boolean; slug?: string; error?: string }>();
+  const fetcher = useFetcher<{ ok?: boolean; slug?: string; error?: string; menuMessage?: string | null }>();
   const shopify = useAppBridge();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -137,7 +140,7 @@ export default function PageEditor() {
       const slug = fetcher.data.slug ?? submitted.current.slug;
       setSaved({ ...submitted.current, slug });
       setDraft((d) => ({ ...d, slug }));
-      shopify.toast.show("Page saved");
+      shopify.toast.show(fetcher.data.menuMessage ? `Page saved · ${fetcher.data.menuMessage}` : "Page saved");
     }
   }, [fetcher.state, fetcher.data, shopify]);
 
@@ -355,30 +358,13 @@ export default function PageEditor() {
                         helpText={draft.slot ? undefined : "Customers can't open a page without a menu link."}
                       />
                       <Checkbox
-                        label="Live — customers can see this page"
+                        label="Live — show this page in the customer account menu"
                         checked={draft.published}
                         onChange={(published) => setDraft((d) => ({ ...d, published }))}
                       />
                     </BlockStack>
                   </Card>
-                  <Card>
-                    <BlockStack gap="300">
-                      <Text as="h2" variant="headingMd">
-                        Show it to customers
-                      </Text>
-                      <Text as="p" tone="subdued">
-                        1. Add the AccountCraft pages in the editor (click Add, then Save — only once).
-                        <br />
-                        2. Add this page to your customer account menu.
-                      </Text>
-                      {dirty ? (
-                        <Text as="p" tone="caution" variant="bodySm">
-                          Save your changes first so the menu uses the latest page name.
-                        </Text>
-                      ) : null}
-                      <SetupButtons pageId={page.id} disabled={!saved.slot || overLimit || dirty} />
-                    </BlockStack>
-                  </Card>
+                  <AccountSetupCard compact />
                   <Text as="p" tone="subdued" variant="bodySm" alignment="center">
                     Tip: click any block on the page to edit it. Your store's own colours and fonts are used for customers.
                   </Text>

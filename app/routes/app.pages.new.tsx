@@ -4,6 +4,7 @@ import { useFetcher, useLoaderData, useNavigate, useSearchParams } from "@remix-
 import { Badge, Banner, BlockStack, Box, Button, Card, Icon, InlineGrid, InlineStack, Page, Text } from "@shopify/polaris";
 import { LockIcon, PlusIcon } from "@shopify/polaris-icons";
 import { authenticate } from "../shopify.server";
+import { syncCustomerMenus } from "../lib/navigation.server";
 import prisma from "../db.server";
 import { getShop } from "../models/shop.server";
 import { createPage, LimitError } from "../models/pages.server";
@@ -18,7 +19,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
-  const { session } = await authenticate.admin(request);
+  const { admin, session } = await authenticate.admin(request);
   const form = await request.formData();
   const shopRow = await getShop(session.shop);
   try {
@@ -28,7 +29,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       String(form.get("template") || "") || null,
       Number(form.get("slot")) || 0,
     );
-    return redirect(`/app/pages/${page.id}?created=1`);
+    await syncCustomerMenus(admin, session.shop); // a new live page shows up in the menu right away
+      return redirect(`/app/pages/${page.id}?created=1`);
   } catch (e) {
     if (e instanceof LimitError) return json({ error: e.message }, { status: 400 });
     throw e;

@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { json, redirect } from "@remix-run/node";
 import { useFetcher, useLoaderData, useNavigate } from "@remix-run/react";
@@ -7,6 +6,7 @@ import {
   Banner,
   BlockStack,
   Box,
+  CalloutCard,
   Button,
   Card,
   Icon,
@@ -18,15 +18,16 @@ import {
   Spinner,
   Text,
 } from "@shopify/polaris";
-import { CheckCircleIcon } from "@shopify/polaris-icons";
 import { TitleBar } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
+import { syncCustomerMenus } from "../lib/navigation.server";
 import prisma from "../db.server";
 import { getShop } from "../models/shop.server";
 import { createPage, LimitError } from "../models/pages.server";
 import { TEMPLATES } from "../lib/catalog";
 import { PLANS, formatLimit, hasPlan, type PlanId } from "../lib/plans";
 import { iconFor } from "../components/icons";
+import { AccountSetupCard } from "../components/AccountSetupCard";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { session } = await authenticate.admin(request);
@@ -52,7 +53,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 };
 
 export const action = async ({ request }: ActionFunctionArgs) => {
-  const { session } = await authenticate.admin(request);
+  const { admin, session } = await authenticate.admin(request);
   const form = await request.formData();
   const intent = form.get("intent");
   if (intent === "dismiss") {
@@ -63,6 +64,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     const shopRow = await getShop(session.shop);
     try {
       const page = await createPage(session.shop, shopRow.plan as PlanId, String(form.get("template") || "") || null);
+      await syncCustomerMenus(admin, session.shop); // a new live page shows up in the menu right away
       return redirect(`/app/pages/${page.id}?created=1`);
     } catch (e) {
       if (e instanceof LimitError) return json({ error: e.message }, { status: 400 });
@@ -72,80 +74,11 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   return json({ ok: false });
 };
 
-const STEPS_KEY = "acct-setup-steps";
-
 export default function Home() {
   const data = useLoaderData<typeof loader>();
   const fetcher = useFetcher<{ error?: string }>();
   const navigate = useNavigate();
   const plan = PLANS[data.plan];
-  const [done, setDone] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    try {
-      setDone(JSON.parse(localStorage.getItem(STEPS_KEY) || "{}"));
-    } catch {
-      /* ignore */
-    }
-  }, []);
-  const mark = (k: string) => {
-    const next = { ...done, [k]: true };
-    setDone(next);
-    try {
-      localStorage.setItem(STEPS_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-  };
-
-  const steps = [
-    {
-      key: "page",
-      title: "Create your first page",
-      body: "Pick a ready-made template like Order tracking or Invoices. You can change everything later.",
-      complete: data.pageCount > 0,
-      action: (
-        <Button variant="primary" onClick={() => navigate("/app/pages/new")}>
-          Choose a template
-        </Button>
-      ),
-    },
-    {
-      key: "editor",
-      title: "Turn on your menu links",
-      body: `Each page you create gets a menu link like “AccountCraft page 1”. In Settings › Checkout › Customize, switch to a customer account page, open Apps and add the links your pages use${
-        hasPlan(data.plan, "advanced") ? " (plus “AccountCraft: Change or cancel order”)" : ""
-      }.`,
-      complete: Boolean(done.editor),
-      action: (
-        <InlineStack gap="200">
-          <Button url="shopify:admin/settings/checkout" target="_top">
-            Open checkout & accounts editor
-          </Button>
-          <Button variant="plain" onClick={() => mark("editor")}>
-            I've done this
-          </Button>
-        </InlineStack>
-      ),
-    },
-    {
-      key: "menu",
-      title: "Add your pages to the account menu",
-      body: "Go to Content › Menus › Customer account menu, click “Add menu item”, choose the page’s menu link (for example “AccountCraft page 1”) and give it the page’s name. Account pages › “How to add to menu” shows the exact link for each page.",
-      complete: Boolean(done.menu),
-      action: (
-        <InlineStack gap="200">
-          <Button url="shopify:admin/content/menus" target="_top">
-            Open menus
-          </Button>
-          <Button variant="plain" onClick={() => mark("menu")}>
-            I've done this
-          </Button>
-        </InlineStack>
-      ),
-    },
-  ];
-  const completed = steps.filter((s) => s.complete).length;
   const quick = TEMPLATES.slice(0, 8);
   // Which template card is being created right now (only that card shows a spinner)
   const creating =
@@ -175,71 +108,17 @@ export default function Home() {
           </Banner>
         ) : null}
 
-        {!data.setupDismissed && (
-          <Card>
-            <BlockStack gap="400">
-              <InlineStack align="space-between" blockAlign="center">
-                <BlockStack gap="100">
-                  <Text as="h2" variant="headingMd">
-                    Get set up in 3 steps
-                  </Text>
-                  <Text as="p" tone="subdued">
-                    {completed} of {steps.length} done
-                  </Text>
-                </BlockStack>
-                <fetcher.Form method="post">
-                  <input type="hidden" name="intent" value="dismiss" />
-                  <Button variant="plain" submit>
-                    Hide guide
-                  </Button>
-                </fetcher.Form>
-              </InlineStack>
-              <ProgressBar progress={(completed / steps.length) * 100} size="small" tone="success" />
-              <BlockStack gap="300">
-                {steps.map((s, i) => (
-                  <Box
-                    key={s.key}
-                    padding="400"
-                    borderRadius="300"
-                    background={s.complete ? "bg-surface-success" : "bg-surface-secondary"}
-                  >
-                    <InlineStack gap="300" wrap={false} blockAlign="start">
-                      <Box minWidth="28px">
-                        {s.complete ? (
-                          <Icon source={CheckCircleIcon} tone="success" />
-                        ) : (
-                          <div
-                            style={{
-                              width: 24,
-                              height: 24,
-                              borderRadius: 99,
-                              border: "2px solid #8a8a8a",
-                              display: "grid",
-                              placeItems: "center",
-                              fontSize: 12,
-                              fontWeight: 700,
-                            }}
-                          >
-                            {i + 1}
-                          </div>
-                        )}
-                      </Box>
-                      <BlockStack gap="200">
-                        <Text as="h3" variant="headingSm">
-                          {s.title}
-                        </Text>
-                        <Text as="p" tone="subdued">
-                          {s.body}
-                        </Text>
-                        {!s.complete && <div>{s.action}</div>}
-                      </BlockStack>
-                    </InlineStack>
-                  </Box>
-                ))}
-              </BlockStack>
-            </BlockStack>
-          </Card>
-        )}
+        {data.pageCount === 0 ? (
+          <CalloutCard
+            title="Start with your first page"
+            illustration="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
+            primaryAction={{ content: "Choose a template", url: "/app/pages/new" }}
+          >
+            <p>Pick a ready-made page like Order tracking, Invoices or Special deals. You can change every word later.</p>
+          </CalloutCard>
+        ) : null}
+
+        <AccountSetupCard />
 
         <InlineGrid columns={{ xs: 1, sm: 2, md: 4 }} gap="400">
           <Stat
