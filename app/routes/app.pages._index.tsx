@@ -193,7 +193,15 @@ export default function PagesIndex() {
                     <button
                       type="button"
                       onClick={() => navigate(`/app/pages/${p.id}`)}
-                      style={{ all: "unset", cursor: "pointer", flex: 1, minWidth: 220 }}
+                      style={{
+                        all: "unset",
+                        cursor: "pointer",
+                        flex: 1,
+                        minWidth: 220,
+                        display: "flex",
+                        justifyContent: "flex-start",
+                        textAlign: "left",
+                      }}
                     >
                       <InlineStack gap="300" blockAlign="center" wrap={false}>
                         <Box background="bg-fill-info-secondary" borderRadius="200" padding="200">

@@ -390,7 +390,7 @@ export default function PageEditor() {
                       key={b.type}
                       type="button"
                       onClick={() => (locked ? navigate("/app/plans") : add(b.type))}
-                      style={{ all: "unset", cursor: "pointer", display: "block" }}
+                      style={{ all: "unset", cursor: "pointer", display: "block", textAlign: "left" }}
                     >
                       <Box padding="300" borderRadius="300" borderWidth="025" borderColor="border" minHeight="100%">
                         <InlineStack gap="300" wrap={false} blockAlign="start">

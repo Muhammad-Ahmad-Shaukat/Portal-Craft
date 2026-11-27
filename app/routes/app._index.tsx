@@ -158,6 +158,7 @@ export default function Home() {
                           onClick={locked ? () => navigate("/app/plans") : undefined}
                           style={{
                             all: "unset",
+                            textAlign: "left",
                             cursor: creating ? "wait" : "pointer",
                             opacity: creating && creating !== t.id ? 0.5 : 1,
                             display: "block",
