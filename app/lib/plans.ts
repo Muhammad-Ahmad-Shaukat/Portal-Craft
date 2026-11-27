@@ -1,0 +1,105 @@
+// Shared between server and admin UI. No server-only imports here.
+
+export type PlanId = "free" | "advanced" | "pro";
+
+export interface PlanDef {
+  id: PlanId;
+  /** Must match "Plan name for merchant invoices" in Partner Dashboard › Managed pricing */
+  name: string;
+  /** "Internal plan handle" in Managed pricing */
+  handle: string;
+  /** Monthly price in USD */
+  price: number;
+  /** Yearly price in USD (0 = no yearly option) */
+  yearlyPrice: number;
+  trialDays: number;
+  tagline: string;
+  maxPages: number; // Infinity = unlimited
+  features: string[];
+}
+
+export const PLANS: Record<PlanId, PlanDef> = {
+  free: {
+    id: "free",
+    name: "Basic",
+    handle: "basic",
+    price: 0,
+    yearlyPrice: 0,
+    trialDays: 0,
+    tagline: "Get started with the essentials",
+    maxPages: 2,
+    features: [
+      "2 account pages",
+      "Order tracking, Invoices, Help center & Contact templates",
+      "Text, image, button, FAQ and order blocks",
+      "Pages match your store's colours and fonts automatically",
+    ],
+  },
+  advanced: {
+    id: "advanced",
+    name: "Advance",
+    handle: "advance",
+    price: 10,
+    yearlyPrice: 99,
+    trialDays: 5,
+    tagline: "Everything a growing store needs",
+    maxPages: 10,
+    features: [
+      "10 account pages",
+      "All 8 page templates",
+      "Special deals page with your discount codes",
+      "Wishlist, returns & support requests",
+      "Customers can cancel or change their address within a time limit",
+      "Requests inbox in your admin",
+    ],
+  },
+  pro: {
+    id: "pro",
+    name: "Pro",
+    handle: "pro",
+    price: 15,
+    yearlyPrice: 149,
+    trialDays: 7,
+    tagline: "Personalised experiences at scale",
+    maxPages: Infinity,
+    features: [
+      "Unlimited account pages",
+      "Everything in Advance",
+      "Show deals only to tagged customers (e.g. VIP, Wholesale)",
+      "Schedule deals with start and end dates",
+      "Remove the small “Powered by AccountCraft” note",
+      "Priority support",
+    ],
+  },
+};
+
+export const PLAN_ORDER: PlanId[] = ["free", "advanced", "pro"];
+
+export function planRank(plan: PlanId): number {
+  return PLAN_ORDER.indexOf(plan);
+}
+
+export function hasPlan(current: PlanId, required: PlanId): boolean {
+  return planRank(current) >= planRank(required);
+}
+
+/**
+ * Map a Managed pricing subscription name ("Basic", "Advance", "Pro") to our plan id.
+ * Whole-word match: "Advance" and "Advanced" both work, and "Pro" doesn't match "Product".
+ */
+export function planFromSubscriptionName(name?: string | null): PlanId {
+  const n = (name || "").toLowerCase().trim();
+  if (/\bpro\b/.test(n)) return "pro";
+  if (/\badvanced?\b/.test(n)) return "advanced";
+  return "free";
+}
+
+/** Yearly saving vs paying monthly, e.g. 18 for $99/yr vs $10/mo */
+export function yearlySavingPercent(p: PlanDef) {
+  if (!p.price || !p.yearlyPrice) return 0;
+  return Math.round((1 - p.yearlyPrice / (p.price * 12)) * 100);
+}
+
+export function formatLimit(n: number) {
+  return Number.isFinite(n) ? String(n) : "Unlimited";
+}

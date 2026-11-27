@@ -1,0 +1,36 @@
+import type { ActionFunctionArgs } from "@remix-run/node";
+import { authenticate } from "../shopify.server";
+import db from "../db.server";
+
+/** Mandatory GDPR webhooks: customers/data_request, customers/redact, shop/redact */
+export const action = async ({ request }: ActionFunctionArgs) => {
+  const { shop, topic, payload } = await authenticate.webhook(request);
+  const p = payload as any;
+
+  switch (topic) {
+    case "CUSTOMERS_DATA_REQUEST":
+      // We only store wishlist items and support requests. They are visible in the app's
+      // Requests page. Nothing to send automatically; log for the merchant's records.
+      console.log(`Data request for customer ${p?.customer?.id} on ${shop}`);
+      break;
+    case "CUSTOMERS_REDACT": {
+      const customerId = `gid://shopify/Customer/${p?.customer?.id}`;
+      await db.wishlistItem.deleteMany({ where: { shop, customerId } });
+      await db.supportRequest.deleteMany({ where: { shop, customerId } });
+      await db.orderChange.deleteMany({ where: { shop, customerId } });
+      break;
+    }
+    case "SHOP_REDACT":
+      await Promise.all([
+        db.page.deleteMany({ where: { shop } }),
+        db.deal.deleteMany({ where: { shop } }),
+        db.wishlistItem.deleteMany({ where: { shop } }),
+        db.supportRequest.deleteMany({ where: { shop } }),
+        db.orderChange.deleteMany({ where: { shop } }),
+        db.session.deleteMany({ where: { shop } }),
+        db.shop.deleteMany({ where: { shop } }),
+      ]);
+      break;
+  }
+  return new Response();
+};

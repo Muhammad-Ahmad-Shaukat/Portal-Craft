@@ -1,0 +1,48 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "64e789d3e8a991e9b1e425696740bdb9"
+# `shopify app dev` rewrites these URLs automatically. For production, set them to your Vercel URL.
+application_url = "https://example.com"
+embedded = true
+name = "AccountCraft: My Account Pages"
+
+[access_scopes]
+# read/write_orders: show orders, invoices, tracking; let customers cancel/change address in the time window
+# read_customers: customer tags for targeted deals
+# read_discounts: let merchants pick existing discount codes for "Special deals"
+# read_products: wishlist product details
+# write_app_proxy: required by Shopify because the app has an app proxy (wishlist button)
+scopes = "read_customers,read_discounts,read_orders,write_orders,read_products,write_app_proxy"
+
+[webhooks]
+api_version = "2026-04"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = [ "app/uninstalled" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/scopes_update" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/subscriptions_update"
+  topics = [ "app_subscriptions/update" ]
+
+  # Mandatory GDPR webhooks (required for App Store review)
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/compliance"
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+
+[app_proxy]
+# Storefront "Add to wishlist" button calls https://{shop}/apps/account-extras/wishlist
+url = "https://example.com/proxy"
+subpath = "account-extras"
+prefix = "apps"
+
+[auth]
+redirect_urls = [ "https://example.com/api/auth" ]
+
+[build]
+include_config_on_deploy = true
+automatically_update_urls_on_dev = true

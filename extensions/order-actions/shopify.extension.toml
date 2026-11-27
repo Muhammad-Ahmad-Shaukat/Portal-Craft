@@ -1,0 +1,20 @@
+api_version = "2026-10"
+
+[[extensions]]
+name = "AccountCraft: Change or cancel order"
+handle = "order-actions"
+uid = "25bc4c52-3186-e725-1be5-338b2269bde209e5e2df"
+type = "ui_extension"
+
+# Adds a "Change or cancel" button to each order (only while the order can still be changed)
+[[extensions.targeting]]
+module = "./src/MenuItem.tsx"
+target = "customer-account.order.action.menu-item.render"
+
+[[extensions.targeting]]
+module = "./src/ActionModal.tsx"
+target = "customer-account.order.action.render"
+
+[extensions.capabilities]
+network_access = true
+api_access = true

@@ -1,0 +1,15 @@
+api_version = "2026-10"
+
+[[extensions]]
+name = "AccountCraft page 9"
+handle = "account-page-9"
+type = "ui_extension"
+
+# Shows the page the merchant connected to menu link 9 in the AccountCraft app
+[[extensions.targeting]]
+module = "./src/Page.tsx"
+target = "customer-account.page.render"
+
+[extensions.capabilities]
+network_access = true
+api_access = true

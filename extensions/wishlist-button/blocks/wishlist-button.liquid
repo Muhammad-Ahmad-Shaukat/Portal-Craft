@@ -1,0 +1,48 @@
+{% comment %}
+  "Add to wishlist" heart button. Saved products appear on the Wishlist account page.
+  Requires the Advance or Pro plan of the AccountCraft app.
+{% endcomment %}
+{%- assign product_ref = block.settings.product | default: product -%}
+{%- if product_ref -%}
+<div class="acct-wishlist" style="--acct-wl-color: {{ block.settings.color }}; margin: {{ block.settings.spacing }}px 0;">
+  <button
+    type="button"
+    class="acct-wishlist__btn"
+    data-acct-wishlist
+    data-product-id="{{ product_ref.id }}"
+    data-logged-in="{% if customer %}true{% else %}false{% endif %}"
+    data-login-url="{{ routes.account_login_url }}"
+    data-label-add="{{ block.settings.label_add | escape }}"
+    data-label-saved="{{ block.settings.label_saved | escape }}"
+    aria-pressed="false"
+  >
+    <svg class="acct-wishlist__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.5 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 4 4.4 7.3C19.5 16.4 12 21 12 21z"/>
+    </svg>
+    <span class="acct-wishlist__label">{{ block.settings.label_add }}</span>
+  </button>
+</div>
+<script src="{{ 'wishlist.js' | asset_url }}" defer></script>
+<style>
+  .acct-wishlist__btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer;transition:transform .1s ease}
+  .acct-wishlist__btn:active{transform:scale(.97)}
+  .acct-wishlist__icon{fill:none;stroke:currentColor;stroke-width:2}
+  .acct-wishlist__btn[aria-pressed="true"] .acct-wishlist__icon{fill:var(--acct-wl-color);stroke:var(--acct-wl-color)}
+  .acct-wishlist__btn[disabled]{opacity:.6;cursor:wait}
+</style>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Wishlist button",
+  "target": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product", "autofill": true },
+    { "type": "text", "id": "label_add", "label": "Button text", "default": "Add to wishlist" },
+    { "type": "text", "id": "label_saved", "label": "Text when saved", "default": "Saved to wishlist" },
+    { "type": "color", "id": "color", "label": "Heart colour", "default": "#e0245e" },
+    { "type": "range", "id": "spacing", "label": "Space above and below", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 8 }
+  ]
+}
+{% endschema %}

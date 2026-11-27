@@ -1,0 +1,11 @@
+{
+  "name": "account-page-9",
+  "private": true,
+  "version": "1.0.0",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "preact": "^10.26.9",
+    "@preact/signals": "^2.11.4",
+    "@shopify/ui-extensions": "2026.10.2"
+  }
+}
