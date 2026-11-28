@@ -2,14 +2,16 @@ import type { LoaderFunctionArgs } from "@remix-run/node";
 import { unauthenticated } from "../shopify.server";
 import { verifyInvoice } from "../lib/storefront.server";
 import { getInvoiceOrder } from "../lib/orders.server";
+import { normalizeLang } from "../i18n/core";
+import { customerText, INVOICE_LABELS, PAYMENT_STATUS } from "../i18n/customer";
 
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
 
-function money(m?: { amount: string; currencyCode: string } | null) {
+function money(m?: { amount: string; currencyCode: string } | null, locale = "en") {
   if (!m) return "";
   try {
-    return new Intl.NumberFormat("en", { style: "currency", currency: m.currencyCode }).format(Number(m.amount));
+    return new Intl.NumberFormat(locale, { style: "currency", currency: m.currencyCode }).format(Number(m.amount));
   } catch {
     return `${m.amount} ${m.currencyCode}`;
   }
@@ -26,9 +28,15 @@ function addr(a: any) {
 /** Printable invoice. Opened from the customer account via a signed, expiring link. */
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const params = new URL(request.url).searchParams;
+  const lang = normalizeLang(params.get("lang"));
+  const L = INVOICE_LABELS[lang];
+  const m = (x?: { amount: string; currencyCode: string } | null) => money(x, lang);
   const v = verifyInvoice(params);
   if (!v) {
-    return new Response("This invoice link has expired. Please open it again from your account.", { status: 403 });
+    return new Response(customerText(lang, "This invoice link has expired. Please open it again from your account."), {
+      status: 403,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
   }
 
   const { admin } = await unauthenticated.admin(v.shop);
@@ -41,11 +49,11 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     .map(
       (li: any) => `<tr>
         <td>${esc(li.title)}${li.variantTitle ? `<div class="muted">${esc(li.variantTitle)}</div>` : ""}${
-          li.sku ? `<div class="muted">SKU ${esc(li.sku)}</div>` : ""
+          li.sku ? `<div class="muted">${L.sku} ${esc(li.sku)}</div>` : ""
         }</td>
         <td class="num">${li.quantity}</td>
-        <td class="num">${money(li.originalUnitPriceSet?.shopMoney)}</td>
-        <td class="num">${money(li.discountedTotalSet?.shopMoney)}</td>
+        <td class="num">${m(li.originalUnitPriceSet?.shopMoney)}</td>
+        <td class="num">${m(li.discountedTotalSet?.shopMoney)}</td>
       </tr>`,
     )
     .join("");
@@ -54,14 +62,12 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const taxes = (o.taxLines || [])
     .map(
       (t: any) =>
-        `<div><span>${esc(t.title)} (${(Number(t.rate) * 100).toFixed(2).replace(/\.00$/, "")}%)</span><span>${money(
-          t.priceSet?.shopMoney,
-        )}</span></div>`,
+        `<div><span>${esc(t.title)} (${(Number(t.rate) * 100).toFixed(2).replace(/\.00$/, "")}%)</span><span>${m(t.priceSet?.shopMoney)}</span></div>`,
     )
     .join("");
 
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Invoice ${esc(o.name)} – ${esc(shop.name)}</title>
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${L.invoice} ${esc(o.name)} – ${esc(shop.name)}</title>
 <style>
   :root{--ink:#1a1a1a;--muted:#6b6b6b;--line:#e3e3e3;--accent:#111}
   *{box-sizing:border-box} body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);margin:0;background:#f6f6f7}
@@ -79,27 +85,27 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   @media print{body{background:#fff}.sheet{box-shadow:none;margin:0;padding:0}.actions{display:none}}
   @media (max-width:600px){.sheet{padding:24px;margin:0;border-radius:0}}
 </style></head><body>
-<div class="actions"><button onclick="window.print()">Print / Save as PDF</button></div>
+<div class="actions"><button onclick="window.print()">${L.print}</button></div>
 <main class="sheet">
   <header>
-    <div><h1>Invoice</h1><div class="muted">Order ${esc(o.name)}</div></div>
+    <div><h1>${L.invoice}</h1><div class="muted">${L.order} ${esc(o.name)}</div></div>
     <div style="text-align:right"><strong>${esc(shop.name)}</strong><div class="muted">${addr(shop.billingAddress)}</div><div class="muted">${esc(shop.email)}</div></div>
   </header>
   <section class="grid">
-    <div><h3>Invoice date</h3>${esc(new Date(o.processedAt).toLocaleDateString("en", { dateStyle: "long" }))}</div>
-    <div><h3>Bill to</h3>${addr(o.billingAddress)}</div>
-    <div><h3>Ship to</h3>${addr(o.shippingAddress)}</div>
-    <div><h3>Payment</h3>${esc(String(o.displayFinancialStatus || "").replace(/_/g, " ").toLowerCase())}</div>
+    <div><h3>${L.date}</h3>${esc(new Date(o.processedAt).toLocaleDateString(lang, { dateStyle: "long" }))}</div>
+    <div><h3>${L.billTo}</h3>${addr(o.billingAddress)}</div>
+    <div><h3>${L.shipTo}</h3>${addr(o.shippingAddress)}</div>
+    <div><h3>${L.payment}</h3>${esc(PAYMENT_STATUS[lang][o.displayFinancialStatus] ?? String(o.displayFinancialStatus || "").replace(/_/g, " ").toLowerCase())}</div>
   </section>
-  <table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead><tbody>${rows}</tbody></table>
+  <table><thead><tr><th>${L.item}</th><th class="num">${L.qty}</th><th class="num">${L.price}</th><th class="num">${L.total}</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="totals">
-    <div><span>Subtotal</span><span>${money(o.subtotalPriceSet?.shopMoney)}</span></div>
-    ${discount > 0 ? `<div><span>Discounts</span><span>−${money(o.totalDiscountsSet.shopMoney)}</span></div>` : ""}
-    <div><span>Shipping</span><span>${money(o.totalShippingPriceSet?.shopMoney)}</span></div>
+    <div><span>${L.subtotal}</span><span>${m(o.subtotalPriceSet?.shopMoney)}</span></div>
+    ${discount > 0 ? `<div><span>${L.discounts}</span><span>−${m(o.totalDiscountsSet.shopMoney)}</span></div>` : ""}
+    <div><span>${L.shipping}</span><span>${m(o.totalShippingPriceSet?.shopMoney)}</span></div>
     ${taxes}
-    <div class="grand"><span>Total</span><span>${money(o.totalPriceSet?.shopMoney)}</span></div>
+    <div class="grand"><span>${L.total}</span><span>${m(o.totalPriceSet?.shopMoney)}</span></div>
   </div>
-  <p class="muted" style="margin-top:40px">Thank you for your order!</p>
+  <p class="muted" style="margin-top:40px">${L.thanks}</p>
 </main></body></html>`;
 
   return new Response(html, {

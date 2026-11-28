@@ -3,6 +3,8 @@ import crypto from "node:crypto";
 import { authenticate, unauthenticated } from "../shopify.server";
 import { getShopCached } from "../models/shop.server";
 import type { PlanId } from "./plans";
+import { customerLang } from "../i18n/server";
+import { customerText } from "../i18n/customer";
 
 export class HttpError extends Error {
   constructor(
@@ -51,10 +53,8 @@ export async function customerContext(request: Request) {
 
 export function requireCustomer(customerId: string | null): string {
   if (!customerId) {
-    throw new HttpError(
-      401,
-      "Please log in to see this. (If you're the developer: the app needs protected customer data access.)",
-    );
+    // No customer id: not logged in, or the app isn't approved for protected customer data yet
+    throw new HttpError(401, "Please log in to see this.");
   }
   return customerId;
 }
@@ -81,6 +81,7 @@ export async function handle(
   request: Request,
   fn: (ctx: Awaited<ReturnType<typeof customerContext>>) => Promise<unknown>,
 ) {
+  const lang = customerLang(request);
   let ctx: Awaited<ReturnType<typeof customerContext>>;
   try {
     ctx = await customerContext(request);
@@ -94,7 +95,7 @@ export async function handle(
       status === 401
         ? "We couldn't confirm your login. Please refresh the page or log in again."
         : "Something went wrong on our side. Please try again in a moment.";
-    return json({ error: message, code: status }, { status, headers: FALLBACK_CORS });
+    return json({ error: customerText(lang, message), code: status }, { status, headers: FALLBACK_CORS });
   }
   try {
     const data = await fn(ctx);
@@ -104,7 +105,7 @@ export async function handle(
     const status = e instanceof HttpError ? e.status : 500;
     if (status === 500) console.error(e);
     return ctx.cors(
-      json({ error: e instanceof HttpError ? e.message : "Something went wrong. Please try again." }, { status }),
+      json({ error: customerText(lang, e instanceof HttpError ? e.message : "Something went wrong. Please try again.") }, { status }),
     );
   }
 }
@@ -115,11 +116,12 @@ function secret() {
   return process.env.SHOPIFY_API_SECRET || "dev-secret";
 }
 
-export function signInvoice(shop: string, orderId: string, customerId: string, ttlSeconds = 60 * 60) {
+export function signInvoice(shop: string, orderId: string, customerId: string, ttlSeconds = 60 * 60, lang = "en") {
   const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
   const payload = `${shop}|${orderId}|${customerId}|${exp}`;
   const sig = crypto.createHmac("sha256", secret()).update(payload).digest("hex");
   const params = new URLSearchParams({ shop, order: orderId, customer: customerId, exp: String(exp), sig });
+  params.set("lang", lang); // not part of the signature: only changes the labels' language
   return `${process.env.SHOPIFY_APP_URL || ""}/invoice?${params.toString()}`;
 }
 

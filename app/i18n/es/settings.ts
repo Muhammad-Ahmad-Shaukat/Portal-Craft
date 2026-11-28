@@ -1,0 +1,37 @@
+// Pantalla de configuración (app/routes/app.settings.tsx)
+export const settings = {
+  title: "Configuración",
+  saved: "Configuración guardada",
+  windows: {
+    m5: "5 minutos",
+    m15: "15 minutos",
+    m30: "30 minutos",
+    h1: "1 hora",
+    h2: "2 horas",
+    h6: "6 horas",
+    h12: "12 horas",
+    h24: "24 horas",
+    custom: "Personalizado…",
+  },
+  orders: {
+    title: "Editar o cancelar pedidos",
+    description: "Da a tus clientes un breve plazo después de comprar para corregir errores por su cuenta. Menos correos de soporte para ti.",
+    locked: "Los cambios de pedido por parte del cliente forman parte de los planes Advance y Pro.",
+    windowLabel: "¿Cuánto tiempo tienen los clientes para hacer cambios?",
+    minutes: "Minutos",
+    minutesError: "Introduce un número entre 1 y 10080 (7 días)",
+    windowHelp: "Se cuenta desde que se realiza el pedido. Una vez enviado, el pedido no se puede cambiar, aunque siga dentro del plazo.",
+    allowCancel: "Los clientes pueden cancelar su pedido",
+    refund: "Reembolsar el pago automáticamente",
+    refundHelp: "Desmárcalo para hacer el reembolso tú mismo manualmente.",
+    restock: "Volver a añadir los artículos al inventario",
+    allowAddress: "Los clientes pueden cambiar la dirección de envío",
+    allowAddressHelp: "Calle, ciudad, código postal y teléfono. El país no cambia, así que los gastos de envío tampoco.",
+  },
+  look: {
+    title: "Aspecto",
+    description: "Tus páginas de cuenta usan automáticamente las fuentes y los colores de tu tienda definidos en el editor de pantalla de pago y cuentas.",
+    automatic: "Automático",
+    body: "Para cambiar los colores o las fuentes, abre Configuración › Pantalla de pago › Personalizar en tu panel de control de Shopify y edita la marca. Tus páginas de cuenta se adaptarán.",
+  },
+};

@@ -1,0 +1,33 @@
+// English is the source language. Every other language file must have exactly this shape
+// (TypeScript checks it), so nothing can be left untranslated.
+import { common } from "./en/common";
+import { nav } from "./en/nav";
+import { home } from "./en/home";
+import { setup } from "./en/setup";
+import { menu } from "./en/menu";
+import { pages } from "./en/pages";
+import { newPage } from "./en/newPage";
+import { editor } from "./en/editor";
+import { builder } from "./en/builder";
+import { deals } from "./en/deals";
+import { requests } from "./en/requests";
+import { settings } from "./en/settings";
+import { plans } from "./en/plans";
+import { help } from "./en/help";
+
+export const en = {
+  common,
+  nav,
+  home,
+  setup,
+  menu,
+  pages,
+  newPage,
+  editor,
+  builder,
+  deals,
+  requests,
+  settings,
+  plans,
+  help,
+} as const;

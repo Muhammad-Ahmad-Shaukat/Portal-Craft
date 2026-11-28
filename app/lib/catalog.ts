@@ -447,3 +447,116 @@ export function blocksFromTemplate(t: TemplateDef): Block[] {
     return blk;
   });
 }
+
+// ---------------- Translations ----------------
+// The English text above is the source. Other languages (app/i18n/catalog/*.ts) provide the same
+// shape; anything missing falls back to English.
+
+export interface CatalogText {
+  categories: Record<BlockCategory, string>;
+  blocks: Record<
+    string,
+    {
+      name: string;
+      description: string;
+      fields?: Record<string, { label?: string; help?: string; placeholder?: string; options?: Record<string, string> }>;
+      defaults?: Record<string, unknown>;
+    }
+  >;
+  templates: Record<
+    string,
+    {
+      name: string;
+      description: string;
+      title: string;
+      /** Same order as the template's blocks; null = use the block's (translated) defaults */
+      blocks?: (Record<string, unknown> | null)[];
+    }
+  >;
+}
+
+/** Text for a language. English is built from the definitions above. */
+const catalogTexts: Record<string, Partial<CatalogText>> = {};
+export function registerCatalogText(lang: string, text: Partial<CatalogText>) {
+  catalogTexts[lang] = text;
+}
+
+const CATEGORY_EN: Record<BlockCategory, string> = {
+  Content: "Content",
+  Orders: "Orders",
+  "Customer engagement": "Customer engagement",
+};
+
+export function categoryName(cat: BlockCategory, lang = "en") {
+  return catalogTexts[lang]?.categories?.[cat] ?? CATEGORY_EN[cat];
+}
+
+export function localizeBlock(def: BlockDef, lang = "en"): BlockDef {
+  const tr = catalogTexts[lang]?.blocks?.[def.type];
+  if (!tr) return def;
+  return {
+    ...def,
+    name: tr.name ?? def.name,
+    description: tr.description ?? def.description,
+    fields: def.fields.map((f) => {
+      const ft = tr.fields?.[f.key];
+      return {
+        ...f,
+        label: ft?.label ?? f.label,
+        help: ft?.help ?? f.help,
+        placeholder: ft?.placeholder ?? f.placeholder,
+        options: f.options?.map((o) => ({ ...o, label: ft?.options?.[o.value] ?? o.label })),
+      };
+    }),
+    defaults: { ...def.defaults, ...(tr.defaults ?? {}) },
+  };
+}
+
+export function localizedBlocks(lang = "en"): BlockDef[] {
+  return BLOCKS.map((b) => localizeBlock(b, lang));
+}
+
+export function localizedBlockMap(lang = "en"): Record<string, BlockDef> {
+  return Object.fromEntries(localizedBlocks(lang).map((b) => [b.type, b]));
+}
+
+export function localizeTemplate(t: TemplateDef, lang = "en"): TemplateDef {
+  const tr = catalogTexts[lang]?.templates?.[t.id];
+  if (!tr) return t;
+  return {
+    ...t,
+    name: tr.name ?? t.name,
+    description: tr.description ?? t.description,
+    title: tr.title ?? t.title,
+    blocks: t.blocks.map((b, i) => {
+      const override = tr.blocks?.[i];
+      // Translated override for this block, else drop the English override so translated defaults apply
+      return override ? { type: b.type, settings: override } : { type: b.type };
+    }),
+  };
+}
+
+export function localizedTemplates(lang = "en"): TemplateDef[] {
+  return TEMPLATES.map((t) => localizeTemplate(t, lang));
+}
+
+/** A new block with defaults in the given language */
+export function newLocalizedBlock(type: string, lang = "en"): Block {
+  const def = BLOCK_MAP[type];
+  const localized = def ? localizeBlock(def, lang) : undefined;
+  return {
+    id: Math.random().toString(36).slice(2, 10),
+    type,
+    settings: JSON.parse(JSON.stringify(localized?.defaults ?? {})),
+  };
+}
+
+/** The blocks of a template, with all content in the given language */
+export function localizedTemplateBlocks(template: TemplateDef, lang = "en"): Block[] {
+  const t = localizeTemplate(template, lang);
+  return t.blocks.map((b) => {
+    const blk = newLocalizedBlock(b.type, lang);
+    if (b.settings) blk.settings = { ...blk.settings, ...b.settings };
+    return blk;
+  });
+}

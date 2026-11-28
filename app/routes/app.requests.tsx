@@ -6,13 +6,16 @@ import { useFetcher, useLoaderData, useSearchParams } from "@remix-run/react";
 import { Badge, BlockStack, Box, Button, Card, EmptyState, InlineStack, Page, Select, Tabs, Text } from "@shopify/polaris";
 import { authenticate } from "../shopify.server";
 import prisma from "../db.server";
+import { getShop } from "../models/shop.server";
+import { makeT } from "../i18n/core";
+import { adminLang } from "../i18n/server";
+import { useT } from "../i18n/react";
 
-const TABS = [
-  { id: "open", content: "New" },
-  { id: "in_progress", content: "In progress" },
-  { id: "resolved", content: "Done" },
-  { id: "all", content: "All" },
-];
+/** Tab ids; labels are requests.status.<id> */
+const TABS = ["open", "in_progress", "resolved", "all"];
+
+/** Statuses a request can be set to; labels are requests.status.<id> */
+const STATUSES = ["open", "in_progress", "resolved"];
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { session } = await authenticate.admin(request);
@@ -38,17 +41,17 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   const { session } = await authenticate.admin(request);
   const form = await request.formData();
   const status = String(form.get("status"));
-  if (!["open", "in_progress", "resolved"].includes(status)) return json({ ok: false });
+  if (!STATUSES.includes(status)) return json({ ok: false });
   await prisma.supportRequest.updateMany({ where: { id: String(form.get("id")), shop: session.shop }, data: { status } });
-  return json({ ok: true, message: `Marked as ${STATUS_LABEL[status]}` });
+  const t = makeT(adminLang(request, await getShop(session.shop)));
+  return json({ ok: true, message: t("requests.markedAs", { status: t(`requests.status.${status}`) }) });
 };
-
-const STATUS_LABEL: Record<string, string> = { open: "New", in_progress: "In progress", resolved: "Done" };
 
 /** Each request has its own fetcher, so changing several quickly never cancels another one. */
 function StatusPicker({ id, status }: { id: string; status: string }) {
   const fetcher = useFetcher<{ ok?: boolean; message?: string }>({ key: `request-${id}` });
   const shopify = useAppBridge();
+  const { t } = useT();
   const handled = useRef<unknown>(null);
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data?.message && handled.current !== fetcher.data) {
@@ -61,9 +64,9 @@ function StatusPicker({ id, status }: { id: string; status: string }) {
   return (
     <Box minWidth="180px">
       <Select
-        label="Status"
+        label={t("requests.statusLabel")}
         labelInline
-        options={Object.entries(STATUS_LABEL).map(([v, label]) => ({ label, value: v }))}
+        options={STATUSES.map((v) => ({ label: t(`requests.status.${v}`), value: v }))}
         value={value}
         disabled={fetcher.state !== "idle"}
         onChange={(v) => fetcher.submit({ id, status: v }, { method: "post" })}
@@ -72,10 +75,11 @@ function StatusPicker({ id, status }: { id: string; status: string }) {
   );
 }
 
-const KIND: Record<string, { label: string; tone: "info" | "attention" | "warning" }> = {
-  return: { label: "Return", tone: "warning" },
-  exchange: { label: "Exchange", tone: "attention" },
-  support: { label: "Help", tone: "info" },
+/** Badge tone per request kind; labels are requests.kind.<kind> */
+const KIND_TONE: Record<string, "info" | "attention" | "warning"> = {
+  return: "warning",
+  exchange: "attention",
+  support: "info",
 };
 
 const orderAdminUrl = (gid: string) => `shopify:admin/orders/${gid.split("/").pop()}`;
@@ -83,66 +87,72 @@ const customerAdminUrl = (gid: string) => `shopify:admin/customers/${gid.split("
 
 export default function Requests() {
   const { requests, counts, status, changes } = useLoaderData<typeof loader>();
+  const { t, lang } = useT();
   const [, setParams] = useSearchParams();
-  const selected = Math.max(0, TABS.findIndex((t) => t.id === status));
+  const selected = Math.max(0, TABS.indexOf(status));
 
   return (
-    <Page title="Customer requests" subtitle="Returns, exchanges and questions sent from your customers' account pages">
+    <Page title={t("requests.title")} subtitle={t("requests.subtitle")}>
       <BlockStack gap="400">
         <Card padding="0">
           <Tabs
-            tabs={TABS.map((t) => ({
-              ...t,
-              badge: t.id !== "all" && counts[t.id] ? String(counts[t.id]) : undefined,
+            tabs={TABS.map((id) => ({
+              id,
+              content: t(`requests.status.${id}`),
+              badge: id !== "all" && counts[id] ? String(counts[id]) : undefined,
             }))}
             selected={selected}
-            onSelect={(i) => setParams({ status: TABS[i].id })}
+            onSelect={(i) => setParams({ status: TABS[i] })}
           />
           {requests.length === 0 ? (
-            <EmptyState heading="Nothing here" image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png">
-              <p>
-                {status === "open"
-                  ? "You're all caught up! New requests from the Returns & support page will appear here."
-                  : "No requests in this list."}
-              </p>
+            <EmptyState heading={t("requests.empty.heading")} image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png">
+              <p>{status === "open" ? t("requests.empty.caughtUp") : t("requests.empty.noneInList")}</p>
             </EmptyState>
           ) : (
-            requests.map((r, i) => (
-              <Box key={r.id} padding="400" borderBlockStartWidth={i ? "025" : "0"} borderColor="border">
-                <BlockStack gap="200">
-                  <InlineStack align="space-between" blockAlign="center" gap="300">
-                    <InlineStack gap="200" blockAlign="center">
-                      <Badge tone={KIND[r.kind]?.tone ?? "info"}>{KIND[r.kind]?.label ?? r.kind}</Badge>
-                      <Button variant="plain" url={customerAdminUrl(r.customerId)} target="_top">
-                        {r.customerName || "Customer"}
-                      </Button>
-                      {r.orderName ? (
-                        <Text as="span" tone="subdued">
-                          · Order {r.orderName}
-                        </Text>
+            requests.map((r, i) => {
+              const known = r.kind in KIND_TONE;
+              return (
+                <Box key={r.id} padding="400" borderBlockStartWidth={i ? "025" : "0"} borderColor="border">
+                  <BlockStack gap="200">
+                    <InlineStack align="space-between" blockAlign="center" gap="300">
+                      <InlineStack gap="200" blockAlign="center">
+                        <Badge tone={KIND_TONE[r.kind] ?? "info"}>{known ? t(`requests.kind.${r.kind}`) : r.kind}</Badge>
+                        <Button variant="plain" url={customerAdminUrl(r.customerId)} target="_top">
+                          {r.customerName || t("requests.customer")}
+                        </Button>
+                        {r.orderName ? (
+                          <Text as="span" tone="subdued">
+                            {t("requests.order", { name: r.orderName })}
+                          </Text>
+                        ) : null}
+                      </InlineStack>
+                      <Text as="span" tone="subdued" variant="bodySm">
+                        {new Date(r.createdAt).toLocaleString(lang)}
+                      </Text>
+                    </InlineStack>
+                    {r.reason ? (
+                      <Text as="p" variant="headingSm">
+                        {r.reason}
+                      </Text>
+                    ) : null}
+                    <Text as="p">{r.message}</Text>
+                    <InlineStack gap="300" blockAlign="end">
+                      <StatusPicker id={r.id} status={r.status} />
+                      {r.customerEmail ? (
+                        <Button
+                          url={`mailto:${r.customerEmail}?subject=${encodeURIComponent(
+                            t(`requests.emailSubject.${known ? r.kind : "other"}`),
+                          )}`}
+                          target="_blank"
+                        >
+                          {t("requests.replyByEmail")}
+                        </Button>
                       ) : null}
                     </InlineStack>
-                    <Text as="span" tone="subdued" variant="bodySm">
-                      {new Date(r.createdAt).toLocaleString()}
-                    </Text>
-                  </InlineStack>
-                  {r.reason ? (
-                    <Text as="p" variant="headingSm">
-                      {r.reason}
-                    </Text>
-                  ) : null}
-                  <Text as="p">{r.message}</Text>
-                  <InlineStack gap="300" blockAlign="end">
-                    <StatusPicker id={r.id} status={r.status} />
-                    {r.customerEmail ? (
-                      <Button url={`mailto:${r.customerEmail}?subject=${encodeURIComponent(`Re: your ${KIND[r.kind]?.label.toLowerCase() ?? ""} request`)}`} target="_blank">
-                        Reply by email
-                      </Button>
-                    ) : null}
-                  </InlineStack>
-                </BlockStack>
-              </Box>
-            ))
+                  </BlockStack>
+                </Box>
+              );
+            })
           )}
         </Card>
 
@@ -150,18 +160,18 @@ export default function Requests() {
           <Card>
             <BlockStack gap="300">
               <Text as="h2" variant="headingMd">
-                Recent self-service order changes
+                {t("requests.changes.title")}
               </Text>
               {changes.map((c) => (
                 <InlineStack key={c.id} align="space-between">
                   <Text as="span">
-                    {c.action === "cancel" ? "❌ Cancelled" : "📍 Changed address on"}{" "}
+                    {c.action === "cancel" ? t("requests.changes.cancelled") : t("requests.changes.addressChanged")}{" "}
                     <Button variant="plain" url={orderAdminUrl(c.orderId)} target="_top">
-                      {c.orderName || "order"}
+                      {c.orderName || t("requests.changes.order")}
                     </Button>
                   </Text>
                   <Text as="span" tone="subdued" variant="bodySm">
-                    {new Date(c.createdAt).toLocaleString()}
+                    {new Date(c.createdAt).toLocaleString(lang)}
                   </Text>
                 </InlineStack>
               ))}

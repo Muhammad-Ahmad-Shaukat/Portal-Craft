@@ -2,6 +2,7 @@ import "@shopify/ui-extensions/preact";
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { api, money } from "./api";
+import { tr } from "../../account-pages/src/shared/i18n";
 
 export default async () => {
   render(<ActionModal />, document.body);
@@ -53,7 +54,7 @@ function ActionModal() {
   }, []);
 
   const order = data?.order;
-  const heading = order ? `Change order ${order.name}` : "Change your order";
+  const heading = order ? tr("Change order {name}", { name: order.name }) : tr("Change your order");
 
   const run = async (body: Record<string, unknown>, msg: string) => {
     setBusy(true);
@@ -80,9 +81,9 @@ function ActionModal() {
   if (!order || !data?.eligible) {
     return (
       <s-customer-account-action heading={heading}>
-        <s-paragraph>{err || "Sorry, this order can no longer be changed. Please contact us if you need help."}</s-paragraph>
+        <s-paragraph>{err || tr("Sorry, this order can no longer be changed. Please contact us if you need help.")}</s-paragraph>
         <s-button slot="primary-action" onClick={() => shopify.close()}>
-          Close
+          {tr("Close")}
         </s-button>
       </s-customer-account-action>
     );
@@ -91,11 +92,11 @@ function ActionModal() {
   if (mode === "done") {
     return (
       <s-customer-account-action heading={heading}>
-        <s-banner tone="success" heading="All done">
+        <s-banner tone="success" heading={tr("All done")}>
           <s-paragraph>{doneMsg}</s-paragraph>
         </s-banner>
         <s-button slot="primary-action" onClick={() => shopify.close()}>
-          Close
+          {tr("Close")}
         </s-button>
       </s-customer-account-action>
     );
@@ -103,12 +104,12 @@ function ActionModal() {
 
   if (mode === "cancel") {
     return (
-      <s-customer-account-action heading={`Cancel order ${order.name}?`}>
+      <s-customer-account-action heading={tr("Cancel order {name}?", { name: order.name })}>
         <s-stack direction="block" gap="base">
           <s-paragraph>
             {data?.refundOnCancel
-              ? `This can't be undone. If you've already paid ${money(order.total)}, it goes back to your original payment method.`
-              : "This can't be undone. If you've already paid, the store will contact you about your refund."}
+              ? tr("This can't be undone. If you've already paid {amount}, it goes back to your original payment method.", { amount: money(order.total) })
+              : tr("This can't be undone. If you've already paid, the store will contact you about your refund.")}
           </s-paragraph>
           {err ? (
             <s-banner tone="critical">
@@ -120,12 +121,12 @@ function ActionModal() {
           slot="primary-action"
           tone="critical"
           loading={busy}
-          onClick={() => run({ action: "cancel" }, `Order ${order.name} is cancelled. We've sent you a confirmation email.`)}
+          onClick={() => run({ action: "cancel" }, tr("Order {name} is cancelled. We've sent you a confirmation email.", { name: order.name }))}
         >
-          Yes, cancel order
+          {tr("Yes, cancel order")}
         </s-button>
         <s-button slot="secondary-actions" disabled={busy} onClick={() => setMode("choose")}>
-          Go back
+          {tr("Go back")}
         </s-button>
       </s-customer-account-action>
     );
@@ -142,22 +143,21 @@ function ActionModal() {
       />
     );
     return (
-      <s-customer-account-action heading="New delivery address">
+      <s-customer-account-action heading={tr("New delivery address")}>
         <s-stack direction="block" gap="small">
           <s-grid gridTemplateColumns="1fr 1fr" gap="small">
-            {field("firstName", "First name")}
-            {field("lastName", "Last name")}
+            {field("firstName", tr("First name"))}
+            {field("lastName", tr("Last name"))}
           </s-grid>
-          {field("address1", "Street address", true)}
-          {field("address2", "Apartment, suite, etc. (optional)")}
+          {field("address1", tr("Street address"), true)}
+          {field("address2", tr("Apartment, suite, etc. (optional)"))}
           <s-grid gridTemplateColumns="1fr 1fr" gap="small">
-            {field("city", "City", true)}
-            {field("zip", "Postcode / ZIP", true)}
+            {field("city", tr("City"), true)}
+            {field("zip", tr("Postcode / ZIP"), true)}
           </s-grid>
-          {field("phone", "Phone (optional)")}
+          {field("phone", tr("Phone (optional)"))}
           <s-text color="subdued">
-            Country: {a.country || "unchanged"}
-            {a.province ? `, ${a.province}` : ""} (can't be changed here)
+            {tr("Country: {country} (can't be changed here)", { country: [a.country || tr("unchanged"), a.province].filter(Boolean).join(", ") })}
           </s-text>
           {err ? (
             <s-banner tone="critical">
@@ -168,12 +168,12 @@ function ActionModal() {
         <s-button
           slot="primary-action"
           loading={busy}
-          onClick={() => run({ action: "address", address: form }, `The delivery address for order ${order.name} is updated.`)}
+          onClick={() => run({ action: "address", address: form }, tr("The delivery address for order {name} is updated.", { name: order.name }))}
         >
-          Save address
+          {tr("Save address")}
         </s-button>
         <s-button slot="secondary-actions" disabled={busy} onClick={() => setMode("choose")}>
-          Go back
+          {tr("Go back")}
         </s-button>
       </s-customer-account-action>
     );
@@ -184,24 +184,25 @@ function ActionModal() {
     <s-customer-account-action heading={heading}>
       <s-stack direction="block" gap="base">
         <s-paragraph>
-          You have about {mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`} left to change this
-          order. What would you like to do?
+          {tr("You have about {time} left to change this order. What would you like to do?", {
+            time: mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`,
+          })}
         </s-paragraph>
         <s-stack direction="block" gap="small">
           {order.canEditAddress ? (
             <s-button variant="secondary" inlineSize="fill" onClick={() => setMode("address")}>
-              Change delivery address
+              {tr("Change delivery address")}
             </s-button>
           ) : null}
           {order.canCancel ? (
             <s-button variant="secondary" tone="critical" inlineSize="fill" onClick={() => setMode("cancel")}>
-              Cancel order
+              {tr("Cancel order")}
             </s-button>
           ) : null}
         </s-stack>
       </s-stack>
       <s-button slot="primary-action" variant="secondary" onClick={() => shopify.close()}>
-        Close
+        {tr("Close")}
       </s-button>
     </s-customer-account-action>
   );

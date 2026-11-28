@@ -1,6 +1,7 @@
 import type { LoaderFunctionArgs, ActionFunctionArgs } from "@remix-run/node";
 import { handle, requireCustomer, signInvoice } from "../lib/storefront.server";
 import { listCustomerOrders } from "../lib/orders.server";
+import { customerLang } from "../i18n/server";
 
 /** Recent orders for tracking / invoices / order-change blocks. ?count=5 */
 export const loader = async ({ request }: LoaderFunctionArgs) =>
@@ -11,7 +12,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) =>
     return {
       windowMinutes: shopRow.orderEditWindowMinutes,
       refundOnCancel: shopRow.refundOnCancel,
-      orders: orders.map((o: any) => ({ ...o, invoiceUrl: signInvoice(shop, o.id, cid) })),
+      orders: orders.map((o: any) => ({ ...o, invoiceUrl: signInvoice(shop, o.id, cid, undefined, customerLang(request)) })),
     };
   });
 

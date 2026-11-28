@@ -26,6 +26,9 @@ import { authenticate } from "../shopify.server";
 import prisma from "../db.server";
 import { getShop } from "../models/shop.server";
 import { hasPlan, PLANS, type PlanId } from "../lib/plans";
+import { makeT } from "../i18n/core";
+import { adminLang } from "../i18n/server";
+import { useT } from "../i18n/react";
 
 type DiscountOption = { id: string; title: string; code: string; status: string };
 
@@ -84,21 +87,22 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   const shop = session.shop;
   const shopRow = await getShop(shop);
   const isPro = hasPlan(shopRow.plan as PlanId, "pro");
+  const t = makeT(adminLang(request, shopRow));
   const body = await request.json();
 
   if (body.intent === "delete") {
     await prisma.deal.deleteMany({ where: { id: body.id, shop } });
-    return json({ ok: true, message: "Deal deleted" });
+    return json({ ok: true, message: t("deals.messages.deleted") });
   }
   if (body.intent === "toggle") {
     const d = await prisma.deal.findFirst({ where: { id: body.id, shop } });
     if (d) await prisma.deal.update({ where: { id: d.id }, data: { active: !d.active } });
-    return json({ ok: true, message: d?.active ? "Deal paused" : "Deal is showing again" });
+    return json({ ok: true, message: d?.active ? t("deals.messages.paused") : t("deals.messages.showingAgain") });
   }
 
   const title = String(body.title || "").trim().slice(0, 80);
   const code = String(body.code || "").trim().slice(0, 60);
-  if (!title || !code) return json({ error: "Please add a title and choose a discount code." }, { status: 400 });
+  if (!title || !code) return json({ error: t("deals.messages.missingFields") }, { status: 400 });
 
   const data = {
     title,
@@ -106,7 +110,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     discountId: body.discountId || null,
     description: String(body.description || "").slice(0, 400),
     imageUrl: String(body.imageUrl || "").trim() || null,
-    buttonLabel: String(body.buttonLabel || "Shop now").slice(0, 30),
+    buttonLabel: String(body.buttonLabel || t("deals.form.defaultButton")).slice(0, 30),
     buttonUrl: String(body.buttonUrl || "").trim() || null,
     active: body.active !== false,
     customerTags: isPro
@@ -126,9 +130,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     const count = await prisma.deal.count({ where: { shop } });
     await prisma.deal.create({ data: { ...data, shop, position: count } });
   }
-  return json({ ok: true, message: "Deal saved", saved: true });
+  return json({ ok: true, message: t("deals.messages.saved"), saved: true });
 };
 
+/** Blank form. buttonLabel is filled with the translated "Shop now" when the form opens. */
 const EMPTY = {
   id: "",
   title: "",
@@ -136,7 +141,7 @@ const EMPTY = {
   code: "",
   discountId: "",
   imageUrl: "",
-  buttonLabel: "Shop now",
+  buttonLabel: "",
   buttonUrl: "",
   customerTags: "",
   startsAt: "",
@@ -146,6 +151,7 @@ const EMPTY = {
 
 export default function Deals() {
   const { deals, discounts, plan } = useLoaderData<typeof loader>();
+  const { t } = useT();
   // One fetcher for the add/edit form, one for the Pause/Delete buttons on each card
   const fetcher = useFetcher<{ ok?: boolean; error?: string; message?: string; saved?: boolean }>({ key: "deal-form" });
   const rowFetcher = useFetcher<{ ok?: boolean; message?: string }>({ key: "deal-row" });
@@ -161,6 +167,7 @@ export default function Deals() {
   };
   const isAdvanced = hasPlan(plan, "advanced");
   const isPro = hasPlan(plan, "pro");
+  const blank = () => ({ ...EMPTY, buttonLabel: t("deals.form.defaultButton") });
 
   useEffect(() => {
     if (fetcher.state !== "idle" || !fetcher.data || handled.current === fetcher.data) return;
@@ -194,14 +201,14 @@ export default function Deals() {
 
   if (!isAdvanced) {
     return (
-      <Page title="Special deals">
+      <Page title={t("deals.title")}>
         <Card>
           <EmptyState
-            heading="Show special deals to your customers"
-            action={{ content: "Upgrade to Advance", url: "/app/plans" }}
+            heading={t("deals.locked.heading")}
+            action={{ content: t("deals.locked.action"), url: "/app/plans" }}
             image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
           >
-            <p>Put your discount codes in front of logged-in customers on a “Special deals for you” page.</p>
+            <p>{t("deals.locked.body")}</p>
           </EmptyState>
         </Card>
       </Page>
@@ -209,40 +216,44 @@ export default function Deals() {
   }
 
   const discountOptions = [
-    { label: discounts.length ? "Choose a discount…" : "No discount codes found", value: "" },
-    ...discounts.map((d) => ({
-      label: `${d.code} — ${d.title}${d.status !== "ACTIVE" ? ` (${d.status.toLowerCase()})` : ""}`,
-      value: d.id,
-    })),
+    { label: discounts.length ? t("deals.form.chooseDiscount") : t("deals.form.noDiscounts"), value: "" },
+    ...discounts.map((d) => {
+      const statusKey = d.status.toLowerCase();
+      const statusText = ["active", "expired", "scheduled"].includes(statusKey) ? t(`deals.discountStatus.${statusKey}`) : statusKey;
+      return {
+        label: `${d.code} — ${d.title}${d.status !== "ACTIVE" ? ` (${statusText})` : ""}`,
+        value: d.id,
+      };
+    }),
   ];
 
   return (
     <Page
-      title="Special deals"
-      subtitle="Discount codes shown on your “Special deals for you” page"
-      primaryAction={{ content: "Add deal", onAction: () => {
+      title={t("deals.title")}
+      subtitle={t("deals.subtitle")}
+      primaryAction={{ content: t("deals.addDeal"), onAction: () => {
           setManual(false);
-          setForm({ ...EMPTY });
+          setForm(blank());
         },
       }}
     >
       <BlockStack gap="400">
         <Banner tone="info">
           <p>
-            Deals show up on any page that has a <strong>Special deals</strong> block. Create the discount codes themselves
-            in <strong>Discounts</strong> in your Shopify admin, then pick them here.
+            {t("deals.banner.beforeBlock")} <strong>{t("deals.banner.block")}</strong> {t("deals.banner.afterBlock")}{" "}
+            <strong>{t("deals.banner.discounts")}</strong> {t("deals.banner.afterDiscounts")}
           </p>
         </Banner>
 
         {deals.length === 0 ? (
           <Card>
             <EmptyState
-              heading="No deals yet"
-              action={{ content: "Add your first deal", onAction: () => setForm({ ...EMPTY }) }}
-              secondaryAction={{ content: "Create a discount code", url: "shopify:admin/discounts/new", target: "_top" } as any}
+              heading={t("deals.empty.heading")}
+              action={{ content: t("deals.empty.action"), onAction: () => setForm(blank()) }}
+              secondaryAction={{ content: t("deals.empty.secondaryAction"), url: "shopify:admin/discounts/new", target: "_top" } as any}
               image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
             >
-              <p>Pick one of your discount codes and give it a friendly title.</p>
+              <p>{t("deals.empty.body")}</p>
             </EmptyState>
           </Card>
         ) : (
@@ -258,20 +269,20 @@ export default function Deals() {
                           {d.title}
                         </Text>
                         <Text as="span" tone="subdued" variant="bodySm">
-                          Code: <strong>{d.code}</strong>
+                          {t("deals.card.code")} <strong>{d.code}</strong>
                         </Text>
                       </BlockStack>
                     </InlineStack>
-                    {d.active ? <Badge tone="success">Showing</Badge> : <Badge>Paused</Badge>}
+                    {d.active ? <Badge tone="success">{t("deals.card.showing")}</Badge> : <Badge>{t("deals.card.paused")}</Badge>}
                   </InlineStack>
                   {d.description ? <Text as="p">{d.description}</Text> : null}
                   <InlineStack gap="200">
                     {d.customerTags.length ? (
-                      <Badge tone="info">{`Only for: ${d.customerTags.join(", ")}`}</Badge>
+                      <Badge tone="info">{t("deals.card.onlyFor", { tags: d.customerTags.join(", ") })}</Badge>
                     ) : (
-                      <Badge>Everyone</Badge>
+                      <Badge>{t("deals.card.everyone")}</Badge>
                     )}
-                    {d.endsAt ? <Badge tone="attention">{`Ends ${d.endsAt}`}</Badge> : null}
+                    {d.endsAt ? <Badge tone="attention">{t("deals.card.ends", { date: d.endsAt })}</Badge> : null}
                   </InlineStack>
                   <InlineStack gap="200">
                     <Button
@@ -287,13 +298,13 @@ export default function Deals() {
                         });
                       }}
                     >
-                      Edit
+                      {t("common.edit")}
                     </Button>
                     <Button loading={rowBusy("toggle", d.id)} onClick={() => rowAction("toggle", d.id)}>
-                      {d.active ? "Pause" : "Show again"}
+                      {d.active ? t("deals.card.pause") : t("deals.card.showAgain")}
                     </Button>
                     <Button tone="critical" variant="plain" onClick={() => setToDelete({ id: d.id, title: d.title })}>
-                      Delete
+                      {t("common.delete")}
                     </Button>
                   </InlineStack>
                 </BlockStack>
@@ -306,9 +317,9 @@ export default function Deals() {
       <Modal
         open={Boolean(form)}
         onClose={() => setForm(null)}
-        title={form?.id ? "Edit deal" : "Add a deal"}
-        primaryAction={{ content: "Save deal", loading: fetcher.state !== "idle", onAction: () => form && submit(form) }}
-        secondaryActions={[{ content: "Cancel", onAction: () => setForm(null) }]}
+        title={form?.id ? t("deals.form.editTitle") : t("deals.form.addTitle")}
+        primaryAction={{ content: t("deals.form.save"), loading: fetcher.state !== "idle", onAction: () => form && submit(form) }}
+        secondaryActions={[{ content: t("common.cancel"), onAction: () => setForm(null) }]}
       >
         {form ? (
           <>
@@ -321,7 +332,7 @@ export default function Deals() {
                 ) : null}
                 {!manual ? (
                   <Select
-                    label="Discount code"
+                    label={t("deals.form.discountCode")}
                     options={discountOptions}
                     value={form.discountId}
                     onChange={(id) => {
@@ -330,78 +341,98 @@ export default function Deals() {
                     }}
                     helpText={
                       <Button variant="plain" onClick={() => setManual(true)}>
-                        Type a code instead
+                        {t("deals.form.typeCode")}
                       </Button>
                     }
                   />
                 ) : (
                   <TextField
-                    label="Discount code"
+                    label={t("deals.form.discountCode")}
                     value={form.code}
                     onChange={(v) => setForm((f) => (f ? { ...f, code: v.toUpperCase(), discountId: "" } : f))}
                     autoComplete="off"
                     helpText={
                       discounts.length ? (
                         <Button variant="plain" onClick={() => setManual(false)}>
-                          Pick from my discounts
+                          {t("deals.form.pickFromDiscounts")}
                         </Button>
                       ) : (
-                        "Make sure this code exists in Discounts."
+                        t("deals.form.codeMustExist")
                       )
                     }
                   />
                 )}
-                <TextField label="Title customers see" value={form.title} onChange={set("title")} autoComplete="off" placeholder="20% off your next order" />
-                <TextField label="Short description" value={form.description} onChange={set("description")} multiline={2} autoComplete="off" />
                 <TextField
-                  label="Image link (optional)"
+                  label={t("deals.form.titleLabel")}
+                  value={form.title}
+                  onChange={set("title")}
+                  autoComplete="off"
+                  placeholder={t("deals.form.titlePlaceholder")}
+                />
+                <TextField label={t("deals.form.description")} value={form.description} onChange={set("description")} multiline={2} autoComplete="off" />
+                <TextField
+                  label={t("deals.form.imageUrl")}
                   value={form.imageUrl}
                   onChange={set("imageUrl")}
                   autoComplete="off"
                   placeholder="https://cdn.shopify.com/..."
                 />
                 <InlineGrid columns={2} gap="300">
-                  <TextField label="Button text" value={form.buttonLabel} onChange={set("buttonLabel")} autoComplete="off" />
+                  <TextField label={t("deals.form.buttonText")} value={form.buttonLabel} onChange={set("buttonLabel")} autoComplete="off" />
                   <TextField
-                    label="Button link (optional)"
+                    label={t("deals.form.buttonUrl")}
                     value={form.buttonUrl}
                     onChange={set("buttonUrl")}
                     autoComplete="off"
-                    helpText="Leave empty to apply the code and open your store."
+                    helpText={t("deals.form.buttonUrlHelp")}
                   />
                 </InlineGrid>
-                <Checkbox label="Show this deal" checked={form.active} onChange={set("active")} />
+                <Checkbox label={t("deals.form.show")} checked={form.active} onChange={set("active")} />
               </BlockStack>
             </Modal.Section>
             <Modal.Section>
               <BlockStack gap="300">
                 <InlineStack gap="200" blockAlign="center">
                   <Text as="h3" variant="headingSm">
-                    Who sees it and when
+                    {t("deals.form.whoAndWhen")}
                   </Text>
                   {!isPro ? (
                     <Badge tone="info" icon={LockIcon}>
-                      {`${PLANS.pro.name} plan`}
+                      {t("deals.form.planBadge", { plan: PLANS.pro.name })}
                     </Badge>
                   ) : null}
                 </InlineStack>
                 <TextField
-                  label="Only show to customers tagged"
+                  label={t("deals.form.tagsLabel")}
                   value={form.customerTags}
                   onChange={set("customerTags")}
                   disabled={!isPro}
-                  placeholder="VIP, Wholesale"
-                  helpText="Separate tags with commas. Leave empty to show to everyone."
+                  placeholder={t("deals.form.tagsPlaceholder")}
+                  helpText={t("deals.form.tagsHelp")}
                   autoComplete="off"
                 />
                 <InlineGrid columns={2} gap="300">
-                  <TextField label="Start date" type="date" value={form.startsAt} onChange={set("startsAt")} disabled={!isPro} autoComplete="off" />
-                  <TextField label="End date" type="date" value={form.endsAt} onChange={set("endsAt")} disabled={!isPro} autoComplete="off" />
+                  <TextField
+                    label={t("deals.form.startDate")}
+                    type="date"
+                    value={form.startsAt}
+                    onChange={set("startsAt")}
+                    disabled={!isPro}
+                    autoComplete="off"
+                  />
+                  <TextField
+                    label={t("deals.form.endDate")}
+                    type="date"
+                    value={form.endsAt}
+                    onChange={set("endsAt")}
+                    disabled={!isPro}
+                    autoComplete="off"
+                  />
                 </InlineGrid>
                 {!isPro ? (
                   <Box>
                     <Button variant="plain" url="/app/plans">
-                      Upgrade to Pro to target VIPs and schedule deals
+                      {t("deals.form.upgradePro")}
                     </Button>
                   </Box>
                 ) : null}
@@ -413,22 +444,19 @@ export default function Deals() {
       <Modal
         open={Boolean(toDelete)}
         onClose={() => setToDelete(null)}
-        title={`Delete “${toDelete?.title}”?`}
+        title={t("deals.deleteModal.title", { title: toDelete?.title ?? "" })}
         primaryAction={{
-          content: "Delete deal",
+          content: t("deals.deleteModal.action"),
           destructive: true,
           onAction: () => {
             if (toDelete) rowAction("delete", toDelete.id);
             setToDelete(null);
           },
         }}
-        secondaryActions={[{ content: "Keep it", onAction: () => setToDelete(null) }]}
+        secondaryActions={[{ content: t("common.keepIt"), onAction: () => setToDelete(null) }]}
       >
         <Modal.Section>
-          <Text as="p">
-            Customers won't see this deal anymore. The discount code itself stays in Shopify. To show it only for a while, use
-            “Pause” instead.
-          </Text>
+          <Text as="p">{t("deals.deleteModal.body")}</Text>
         </Modal.Section>
       </Modal>
     </Page>

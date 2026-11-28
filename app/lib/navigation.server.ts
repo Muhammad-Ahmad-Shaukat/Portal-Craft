@@ -3,6 +3,7 @@ import prisma from "../db.server";
 import { allowedPageIds } from "../models/pages.server";
 import { MENU_SLOTS } from "./slots";
 import type { PlanId } from "./plans";
+import type { T } from "../i18n/core";
 
 type Admin = {
   graphql: (query: string, opts?: { variables?: Record<string, unknown> }) => Promise<Response>;
@@ -73,7 +74,8 @@ export type SyncResult = {
   removed: number;
   /** Live pages Shopify doesn't know yet (the app version with that link isn't released) */
   missing: number;
-  error?: string;
+  /** What went wrong; syncMessage turns it into text in the merchant's language */
+  error?: "noPermission" | "failed";
 };
 
 /**
@@ -174,20 +176,20 @@ export async function syncCustomerMenus(admin: Admin, shop: string): Promise<Syn
     console.error("Menu sync failed", e);
     result.ok = false;
     result.error = /access|scope|permission/i.test(String(e?.message))
-      ? "AccountCraft needs permission to edit your menus. Open the app again and approve the new permissions."
-      : "We couldn't update your customer account menu right now.";
+      ? "noPermission"
+      : "failed";
   }
   return result;
 }
 
 /** Short message for toasts after a page change. */
-export function syncMessage(r: SyncResult): string | null {
-  if (!r.ok) return r.error ?? null;
-  const parts = [];
-  if (r.added) parts.push(`${r.added} added`);
-  if (r.renamed) parts.push(`${r.renamed} renamed`);
-  if (r.removed) parts.push(`${r.removed} removed`);
-  return parts.length ? `Customer account menu updated (${parts.join(", ")})` : null;
+export function syncMessage(r: SyncResult, t: T): string | null {
+  if (!r.ok) return r.error ? t(`menu.errors.${r.error}`) : null;
+  const parts: string[] = [];
+  if (r.added) parts.push(t("menu.added", { count: r.added }));
+  if (r.renamed) parts.push(t("menu.renamed", { count: r.renamed }));
+  if (r.removed) parts.push(t("menu.removed", { count: r.removed }));
+  return parts.length ? t("menu.updated", { changes: parts.join(t("menu.listSeparator")) }) : null;
 }
 
 // ---------------------------------------------------------------- editor deep link

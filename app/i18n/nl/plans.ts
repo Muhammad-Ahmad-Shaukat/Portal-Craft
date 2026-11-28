@@ -1,0 +1,61 @@
+// Plans screen (app/routes/app.plans.tsx). Plan names (Basic, Advance, Pro) stay in English.
+export const plans = {
+  title: "Abonnementen",
+  subtitle: "Altijd te wijzigen of op te zeggen. Kosten staan op je Shopify-factuur.",
+  monthly: "Maandelijks",
+  yearly: "Jaarlijks — bespaar tot 18%",
+  yourPlan: "Je abonnement",
+  mostPopular: "Populairst",
+  free: "Gratis",
+  perYear: "/ jaar",
+  perMonth: "/ maand",
+  save: "Bespaar {percent}%",
+  trialBadge: "{days} dagen gratis proberen",
+  freeForever: "Altijd gratis",
+  currentPlan: "Huidig abonnement",
+  startTrial: "Probeer {days} dagen gratis",
+  upgradeTo: "Upgraden naar {plan}",
+  switchTo: "Overstappen naar {plan}",
+  goodToKnow: {
+    title: "Goed om te weten",
+    approve:
+      "• Als je op een abonnement klikt, opent de beveiligde abonnementspagina van Shopify, waar je de kosten goedkeurt. Daar kun je kiezen voor maandelijkse of jaarlijkse betaling.",
+    downgrade:
+      "• Als je downgradet, wordt er niets verwijderd — extra pagina's en functies worden voor klanten verborgen tot je weer upgradet.",
+    devStores: "• Ontwikkelwinkels kunnen elk abonnement gratis testen.",
+  },
+  /** Taglines and feature lists per plan id (English copies also live in app/lib/plans.ts for non-UI code) */
+  defs: {
+    free: {
+      tagline: "Begin met de basis",
+      features: [
+        "2 accountpagina's",
+        "Templates voor Bestelling volgen, Facturen, Helpcentrum en Contact",
+        "Blokken voor tekst, afbeelding, knop, veelgestelde vragen en bestellingen",
+        "Pagina's nemen automatisch de kleuren en lettertypen van je winkel over",
+      ],
+    },
+    advanced: {
+      tagline: "Alles wat een groeiende winkel nodig heeft",
+      features: [
+        "10 accountpagina's",
+        "Alle 8 paginatemplates",
+        "Pagina met speciale aanbiedingen en je kortingscodes",
+        "Verlanglijst, retouren en supportverzoeken",
+        "Klanten kunnen binnen een tijdslimiet annuleren of hun adres wijzigen",
+        "Inbox voor verzoeken in je beheeromgeving",
+      ],
+    },
+    pro: {
+      tagline: "Persoonlijke ervaringen op grote schaal",
+      features: [
+        "Onbeperkt accountpagina's",
+        "Alles uit Advance",
+        "Toon aanbiedingen alleen aan klanten met een tag (bijv. VIP, Groothandel)",
+        "Plan aanbiedingen in met een start- en einddatum",
+        "Verwijder het kleine label “Powered by AccountCraft”",
+        "Support met voorrang",
+      ],
+    },
+  },
+};

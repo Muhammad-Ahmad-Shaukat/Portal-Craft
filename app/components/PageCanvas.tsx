@@ -1,9 +1,10 @@
 import { Badge, Button, ButtonGroup, Text, Tooltip } from "@shopify/polaris";
 import { ArrowDownIcon, ArrowUpIcon, DeleteIcon, DuplicateIcon, PlusIcon } from "@shopify/polaris-icons";
 import type { Block } from "../lib/catalog";
-import { BLOCK_MAP } from "../lib/catalog";
+import { localizedBlockMap } from "../lib/catalog";
 import { hasPlan, PLANS, type PlanId } from "../lib/plans";
 import { PreviewBlock } from "./PagePreview";
+import { useT } from "../i18n/react";
 
 interface Props {
   title: string;
@@ -42,15 +43,17 @@ const css = `
  * click one to edit it, hover between blocks to insert a new one.
  */
 export function PageCanvas(p: Props) {
+  const { t, lang } = useT();
+  const blockMap = localizedBlockMap(lang);
   return (
     <div className="acc-canvas">
       <style>{css}</style>
       <div className="acc-canvas__bar">
-        <strong style={{ color: "#1a1a1a", fontSize: 13 }}>Your store</strong>
-        <span>Orders</span>
-        <span>Profile</span>
+        <strong style={{ color: "#1a1a1a", fontSize: 13 }}>{t("builder.canvas.yourStore")}</strong>
+        <span>{t("builder.canvas.orders")}</span>
+        <span>{t("builder.canvas.profile")}</span>
         <span style={{ color: "#1a1a1a", fontWeight: 600, borderBottom: "2px solid #1a1a1a", paddingBottom: 2 }}>
-          {p.title || "Untitled page"}
+          {p.title || t("builder.canvas.untitled")}
         </span>
       </div>
       <div
@@ -59,23 +62,23 @@ export function PageCanvas(p: Props) {
           if (e.target === e.currentTarget) p.onSelect(null);
         }}
       >
-        <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-0.01em", marginBottom: 8 }}>{p.title || "Untitled page"}</div>
+        <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-0.01em", marginBottom: 8 }}>{p.title || t("builder.canvas.untitled")}</div>
 
         {p.blocks.length === 0 ? (
           <div style={{ border: "2px dashed var(--p-color-border)", borderRadius: 12, padding: 40, textAlign: "center" }}>
             <Text as="p" tone="subdued">
-              This page is empty.
+              {t("builder.canvas.empty")}
             </Text>
             <div style={{ marginTop: 12 }}>
               <Button variant="primary" icon={PlusIcon} onClick={() => p.onInsert(0)}>
-                Add your first block
+                {t("builder.canvas.addFirst")}
               </Button>
             </div>
           </div>
         ) : null}
 
         {p.blocks.map((b, i) => {
-          const def = BLOCK_MAP[b.type];
+          const def = blockMap[b.type];
           const locked = def && !hasPlan(p.plan, def.minPlan);
           const selected = p.selectedId === b.id;
           return (
@@ -86,7 +89,7 @@ export function PageCanvas(p: Props) {
                 data-selected={selected}
                 role="button"
                 tabIndex={0}
-                aria-label={`Edit ${def?.name ?? "block"}`}
+                aria-label={t("builder.canvas.editBlock", { block: def?.name ?? t("builder.canvas.block") })}
                 onClick={(e) => {
                   e.stopPropagation();
                   p.onSelect(b.id);
@@ -99,29 +102,46 @@ export function PageCanvas(p: Props) {
                   <Badge tone={selected ? "info" : undefined}>{def?.name ?? b.type}</Badge>
                   {locked ? (
                     <span style={{ marginLeft: 6 }}>
-                      <Badge tone="warning">{`Needs ${PLANS[def.minPlan].name}`}</Badge>
+                      <Badge tone="warning">{t("builder.canvas.needsPlan", { plan: PLANS[def.minPlan].name })}</Badge>
                     </span>
                   ) : null}
                 </div>
                 <div className="acc-block__tools" onClick={(e) => e.stopPropagation()}>
                   <ButtonGroup variant="segmented">
-                    <Tooltip content="Move up">
-                      <Button size="slim" icon={ArrowUpIcon} disabled={i === 0} accessibilityLabel="Move up" onClick={() => p.onMove(i, -1)} />
+                    <Tooltip content={t("builder.canvas.moveUp")}>
+                      <Button
+                        size="slim"
+                        icon={ArrowUpIcon}
+                        disabled={i === 0}
+                        accessibilityLabel={t("builder.canvas.moveUp")}
+                        onClick={() => p.onMove(i, -1)}
+                      />
                     </Tooltip>
-                    <Tooltip content="Move down">
+                    <Tooltip content={t("builder.canvas.moveDown")}>
                       <Button
                         size="slim"
                         icon={ArrowDownIcon}
                         disabled={i === p.blocks.length - 1}
-                        accessibilityLabel="Move down"
+                        accessibilityLabel={t("builder.canvas.moveDown")}
                         onClick={() => p.onMove(i, 1)}
                       />
                     </Tooltip>
-                    <Tooltip content="Duplicate">
-                      <Button size="slim" icon={DuplicateIcon} accessibilityLabel="Duplicate" onClick={() => p.onDuplicate(i)} />
+                    <Tooltip content={t("builder.canvas.duplicate")}>
+                      <Button
+                        size="slim"
+                        icon={DuplicateIcon}
+                        accessibilityLabel={t("builder.canvas.duplicate")}
+                        onClick={() => p.onDuplicate(i)}
+                      />
                     </Tooltip>
-                    <Tooltip content="Remove">
-                      <Button size="slim" icon={DeleteIcon} tone="critical" accessibilityLabel="Remove" onClick={() => p.onRemove(b.id)} />
+                    <Tooltip content={t("builder.canvas.remove")}>
+                      <Button
+                        size="slim"
+                        icon={DeleteIcon}
+                        tone="critical"
+                        accessibilityLabel={t("builder.canvas.remove")}
+                        onClick={() => p.onRemove(b.id)}
+                      />
                     </Tooltip>
                   </ButtonGroup>
                 </div>
@@ -134,7 +154,7 @@ export function PageCanvas(p: Props) {
         {p.blocks.length > 0 ? (
           <div style={{ marginTop: 16, textAlign: "center" }}>
             <Button icon={PlusIcon} onClick={() => p.onInsert(p.blocks.length)}>
-              Add block
+              {t("builder.canvas.addBlock")}
             </Button>
           </div>
         ) : null}
@@ -144,10 +164,11 @@ export function PageCanvas(p: Props) {
 }
 
 function InsertLine({ onClick }: { onClick: () => void }) {
+  const { t } = useT();
   return (
     <div className="acc-insert">
-      <Button size="micro" icon={PlusIcon} accessibilityLabel="Insert a block here" onClick={onClick}>
-        Insert
+      <Button size="micro" icon={PlusIcon} accessibilityLabel={t("builder.canvas.insertHere")} onClick={onClick}>
+        {t("builder.canvas.insert")}
       </Button>
     </div>
   );

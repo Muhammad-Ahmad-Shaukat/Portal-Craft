@@ -1,0 +1,37 @@
+// Settings screen (app/routes/app.settings.tsx)
+export const settings = {
+  title: "Settings",
+  saved: "Settings saved",
+  windows: {
+    m5: "5 minutes",
+    m15: "15 minutes",
+    m30: "30 minutes",
+    h1: "1 hour",
+    h2: "2 hours",
+    h6: "6 hours",
+    h12: "12 hours",
+    h24: "24 hours",
+    custom: "Custom…",
+  },
+  orders: {
+    title: "Edit or cancel orders",
+    description: "Give customers a short window after ordering to fix mistakes themselves — fewer support emails for you.",
+    locked: "Self-service order changes are part of the Advance and Pro plans.",
+    windowLabel: "How long can customers make changes?",
+    minutes: "Minutes",
+    minutesError: "Enter a number from 1 to 10080 (7 days)",
+    windowHelp: "Counted from when the order is placed. Once an order is shipped it can't be changed, even inside the window.",
+    allowCancel: "Customers can cancel their order",
+    refund: "Refund the payment automatically",
+    refundHelp: "Uncheck to refund manually yourself.",
+    restock: "Put the items back in stock",
+    allowAddress: "Customers can change the delivery address",
+    allowAddressHelp: "Street, city, postcode and phone. Country stays the same so shipping costs don't change.",
+  },
+  look: {
+    title: "Look and feel",
+    description: "Your account pages automatically use your store's fonts and colours from the checkout & accounts editor.",
+    automatic: "Automatic",
+    body: "To change colours or fonts, open Settings › Checkout › Customize in your Shopify admin and edit the branding. Your account pages will match.",
+  },
+} as const;

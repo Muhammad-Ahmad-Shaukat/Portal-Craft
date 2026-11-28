@@ -39,6 +39,9 @@ import { TEMPLATES } from "../lib/catalog";
 import { PLANS, formatLimit, type PlanId } from "../lib/plans";
 import { iconFor } from "../components/icons";
 import { AccountSetupCard } from "../components/AccountSetupCard";
+import { makeT } from "../i18n/core";
+import { adminLang } from "../i18n/server";
+import { useT } from "../i18n/react";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { session } = await authenticate.admin(request);
@@ -72,15 +75,17 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   const form = await request.formData();
   const intent = String(form.get("intent"));
   const id = String(form.get("id"));
+  const shopRow = await getShop(shop);
+  const t = makeT(adminLang(request, shopRow));
   const page = await prisma.page.findFirst({ where: { id, shop } });
-  if (!page) return json({ error: "Page not found" }, { status: 404 });
+  if (!page) return json({ error: t("pages.toast.notFound") }, { status: 404 });
 
   if (intent === "delete") {
     await prisma.page.delete({ where: { id } });
     const menu = await syncCustomerMenus(admin, shop);
     return json({
       ok: true,
-      message: menu.ok && menu.menus ? `“${page.title}” deleted and removed from your menu` : `“${page.title}” deleted`,
+      message: t(menu.ok && menu.menus ? "pages.toast.deletedFromMenu" : "pages.toast.deleted", { title: page.title }),
     });
   } else if (intent === "toggle-published") {
     await prisma.page.update({
@@ -88,19 +93,22 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       data: { published: !page.published },
     });
     const menu = await syncCustomerMenus(admin, shop);
-    const where = menu.ok && menu.menus ? (page.published ? " and removed from your menu" : " and added to your menu") : "";
-    return json({
-      ok: true,
-      message: page.published ? `“${page.title}” is now hidden${where}` : `“${page.title}” is now live${where}`,
-    });
+    const inMenu = menu.ok && menu.menus;
+    const key = page.published
+      ? inMenu
+        ? "pages.toast.hiddenFromMenu"
+        : "pages.toast.hidden"
+      : inMenu
+        ? "pages.toast.liveInMenu"
+        : "pages.toast.live";
+    return json({ ok: true, message: t(key, { title: page.title }) });
   } else if (intent === "duplicate") {
-    const shopRow = await getShop(shop);
     const count = await prisma.page.count({ where: { shop } });
     const plan = PLANS[shopRow.plan as PlanId];
     if (count >= plan.maxPages) {
       return json(
         {
-          error: `Your ${plan.name} plan includes ${plan.maxPages} pages. Upgrade to add more.`,
+          error: t("pages.limit.pages", { plan: plan.name, max: plan.maxPages }),
         },
         { status: 400 },
       );
@@ -109,7 +117,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     await prisma.page.create({
       data: {
         shop,
-        title: `${page.title} (copy)`,
+        title: t("pages.copySuffix", { title: page.title }),
         slug: await uniqueSlug(shop, `${page.slug}-copy`),
         template: page.template,
         blocks: page.blocks as any,
@@ -119,9 +127,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     });
     return json({
       ok: true,
-      message: slot
-        ? "Copy created. It's hidden until you click “Make live”."
-        : "Copy created (hidden). Open it and choose a menu link to show it.",
+      message: t(slot ? "pages.toast.copyCreated" : "pages.toast.copyCreatedNoSlot"),
     });
   }
   return json({ ok: true });
@@ -131,6 +137,7 @@ type Row = ReturnType<typeof useLoaderData<typeof loader>>["pages"][number];
 
 export default function PagesIndex() {
   const { pages, plan } = useLoaderData<typeof loader>();
+  const { t } = useT();
   const fetcher = useFetcher<{ error?: string; message?: string }>();
   const shopify = useAppBridge();
   const navigate = useNavigate();
@@ -154,17 +161,21 @@ export default function PagesIndex() {
 
   return (
     <Page
-      title="Account pages"
-      subtitle={`${pages.length} of ${formatLimit(limit)} pages used on the ${PLANS[plan].name} plan`}
+      title={t("pages.title")}
+      subtitle={t("pages.subtitle", {
+        used: pages.length,
+        limit: Number.isFinite(limit) ? formatLimit(limit) : t("pages.unlimited"),
+        plan: PLANS[plan].name,
+      })}
       primaryAction={{
-        content: atLimit ? "Upgrade to add more pages" : "Add page",
+        content: atLimit ? t("pages.upgradeToAdd") : t("pages.addPage"),
         icon: atLimit ? undefined : PlusIcon,
         onAction: () => navigate(atLimit ? "/app/plans" : "/app/pages/new"),
       }}
     >
       <BlockStack gap="400">
         {fetcher.data?.error ? (
-          <Banner tone="warning" action={{ content: "See plans", url: "/app/plans" }}>
+          <Banner tone="warning" action={{ content: t("common.seePlans"), url: "/app/plans" }}>
             <p>{fetcher.data.error}</p>
           </Banner>
         ) : null}
@@ -172,20 +183,17 @@ export default function PagesIndex() {
         {visible.length === 0 ? (
           <Card>
             <EmptyState
-              heading="Create your first account page"
-              action={{ content: "Choose a template", url: "/app/pages/new" }}
+              heading={t("pages.empty.heading")}
+              action={{ content: t("pages.empty.action"), url: "/app/pages/new" }}
               image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
             >
-              <p>
-                Pick a ready-made page like Order tracking, Invoices or Special deals. It goes live and into your customer menu as
-                soon as you create it.
-              </p>
+              <p>{t("pages.empty.body")}</p>
             </EmptyState>
           </Card>
         ) : (
           <Card padding="0">
             {visible.map((p, i) => {
-              const tpl = TEMPLATES.find((t) => t.id === p.template);
+              const tpl = TEMPLATES.find((x) => x.id === p.template); // icon only
               const inMenu = p.published && !p.overLimit && p.slot >= 1;
               return (
                 <Box key={p.id} padding="400" borderBlockStartWidth={i ? "025" : "0"} borderColor="border">
@@ -213,44 +221,49 @@ export default function PagesIndex() {
                               {p.title}
                             </Text>
                             {p.overLimit ? (
-                              <Badge tone="critical">Over plan limit</Badge>
+                              <Badge tone="critical">{t("pages.badge.overLimit")}</Badge>
                             ) : inMenu ? (
-                              <Badge tone="success">Live · in menu</Badge>
+                              <Badge tone="success">{t("pages.badge.liveInMenu")}</Badge>
                             ) : p.published ? (
-                              <Badge tone="attention">Live · not in menu</Badge>
+                              <Badge tone="attention">{t("pages.badge.liveNotInMenu")}</Badge>
                             ) : (
-                              <Badge>Hidden</Badge>
+                              <Badge>{t("pages.badge.hidden")}</Badge>
                             )}
                           </InlineStack>
                           <Text as="span" tone="subdued" variant="bodySm">
-                            {p.blockCount} {p.blockCount === 1 ? "block" : "blocks"}
-                            {p.slot ? ` · ${slotName(p.slot)}` : " · no menu link (open the page to choose one)"}
+                            {t(p.blockCount === 1 ? "pages.blockOne" : "pages.blockOther", { count: p.blockCount })}
+                            {` · ${p.slot ? slotName(p.slot) : t("pages.noMenuLink")}`}
                           </Text>
                         </BlockStack>
                       </InlineStack>
                     </button>
                     <InlineStack gap="200" blockAlign="center">
                       {p.overLimit ? (
-                        <Button url="/app/plans">Upgrade to show</Button>
+                        <Button url="/app/plans">{t("pages.upgradeToShow")}</Button>
                       ) : (
                         <Button loading={busy(p.id, "toggle-published")} onClick={() => post("toggle-published", p.id)}>
-                          {p.published ? "Hide" : "Make live"}
+                          {p.published ? t("pages.hide") : t("pages.makeLive")}
                         </Button>
                       )}
-                      <Tooltip content={atLimit ? "Your plan's page limit is reached" : "Duplicate"}>
+                      <Tooltip content={atLimit ? t("pages.limitReached") : t("pages.duplicate")}>
                         <Button
                           icon={DuplicateIcon}
-                          accessibilityLabel="Duplicate"
+                          accessibilityLabel={t("pages.duplicate")}
                           disabled={atLimit}
                           loading={busy(p.id, "duplicate")}
                           onClick={() => post("duplicate", p.id)}
                         />
                       </Tooltip>
-                      <Tooltip content="Delete">
-                        <Button icon={DeleteIcon} tone="critical" accessibilityLabel="Delete" onClick={() => setToDelete(p)} />
+                      <Tooltip content={t("common.delete")}>
+                        <Button
+                          icon={DeleteIcon}
+                          tone="critical"
+                          accessibilityLabel={t("common.delete")}
+                          onClick={() => setToDelete(p)}
+                        />
                       </Tooltip>
                       <Button variant="primary" icon={EditIcon} onClick={() => navigate(`/app/pages/${p.id}`)}>
-                        Edit
+                        {t("common.edit")}
                       </Button>
                     </InlineStack>
                   </InlineStack>
@@ -266,22 +279,19 @@ export default function PagesIndex() {
       <Modal
         open={Boolean(toDelete)}
         onClose={() => setToDelete(null)}
-        title={`Delete “${toDelete?.title}”?`}
+        title={t("pages.deleteModal.title", { title: toDelete?.title ?? "" })}
         primaryAction={{
-          content: "Delete page",
+          content: t("pages.deleteModal.action"),
           destructive: true,
           onAction: () => {
             if (toDelete) post("delete", toDelete.id);
             setToDelete(null);
           },
         }}
-        secondaryActions={[{ content: "Keep it", onAction: () => setToDelete(null) }]}
+        secondaryActions={[{ content: t("common.keepIt"), onAction: () => setToDelete(null) }]}
       >
         <Modal.Section>
-          <Text as="p">
-            The page is removed for customers and taken out of your customer account menu. This can't be undone. To remove it
-            only for a while, use “Hide” instead.
-          </Text>
+          <Text as="p">{t("pages.deleteModal.body")}</Text>
         </Modal.Section>
       </Modal>
     </Page>

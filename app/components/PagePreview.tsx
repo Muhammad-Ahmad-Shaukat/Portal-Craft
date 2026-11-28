@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Block } from "../lib/catalog";
+import { useT } from "../i18n/react";
 
 /**
  * An approximate preview of how the page looks in the customer account.
@@ -29,12 +30,14 @@ const card: CSSProperties = {
   padding: 14,
 };
 
+// Text keys are under builder.preview.sample
 const SAMPLE_ORDERS = [
-  { name: "#1042", date: "Nov 24", status: "On its way", tone: "#2c6ecb", total: "$84.00" },
-  { name: "#1039", date: "Nov 12", status: "Delivered", tone: "#29845a", total: "$129.50" },
+  { name: "#1042", date: "date1", status: "onItsWay", tone: "#2c6ecb", total: "$84.00" },
+  { name: "#1039", date: "date2", status: "delivered", tone: "#29845a", total: "$129.50" },
 ];
 
 export function PagePreview({ title, blocks, selectedId, onSelect, otherPages = [] }: Props) {
+  const { t } = useT();
   return (
     <div
       style={{
@@ -48,19 +51,19 @@ export function PagePreview({ title, blocks, selectedId, onSelect, otherPages = 
     >
       {/* Fake account header */}
       <div style={{ background: c.surface, borderBottom: `1px solid ${c.line}`, padding: "10px 14px", display: "flex", gap: 14, fontSize: 12, color: c.muted, alignItems: "center" }}>
-        <strong style={{ color: c.ink, fontSize: 13 }}>Your store</strong>
-        <span>Orders</span>
-        <span>Profile</span>
+        <strong style={{ color: c.ink, fontSize: 13 }}>{t("builder.canvas.yourStore")}</strong>
+        <span>{t("builder.canvas.orders")}</span>
+        <span>{t("builder.canvas.profile")}</span>
         <span style={{ color: c.ink, fontWeight: 600, borderBottom: `2px solid ${c.ink}`, paddingBottom: 2 }}>
-          {title || "Untitled"}
+          {title || t("builder.preview.untitled")}
         </span>
       </div>
 
       <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12, maxHeight: 640, overflowY: "auto" }}>
-        <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em" }}>{title || "Untitled page"}</div>
+        <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em" }}>{title || t("builder.preview.untitledPage")}</div>
         {blocks.length === 0 && (
           <div style={{ ...card, textAlign: "center", color: c.muted, padding: 32 }}>
-            Your page is empty. Add a block to get started.
+            {t("builder.preview.empty")}
           </div>
         )}
         {blocks.map((b) => (
@@ -77,7 +80,7 @@ export function PagePreview({ title, blocks, selectedId, onSelect, otherPages = 
               borderRadius: 12,
               transition: "outline-color .15s",
             }}
-            title="Click to edit this block"
+            title={t("builder.preview.clickToEdit")}
           >
             <PreviewBlock block={b} otherPages={otherPages} />
           </div>
@@ -124,7 +127,9 @@ function Btn({ children, primary = true }: { children: ReactNode; primary?: bool
 }
 
 export function PreviewBlock({ block, otherPages }: { block: Block; otherPages: string[] }) {
+  const { t } = useT();
   const s = block.settings || {};
+  const sample = (key: string) => t(`builder.preview.sample.${key}`);
   switch (block.type) {
     case "heading":
       return <div style={{ fontSize: 17, fontWeight: 700 }}>{s.text}</div>;
@@ -135,13 +140,13 @@ export function PreviewBlock({ block, otherPages }: { block: Block; otherPages: 
         <img src={s.url} alt={s.alt || ""} style={{ width: "100%", borderRadius: 12, display: "block" }} />
       ) : (
         <div style={{ ...card, height: 120, display: "grid", placeItems: "center", color: c.muted, borderStyle: "dashed" }}>
-          Image — add a link in the block settings
+          {t("builder.preview.imagePlaceholder")}
         </div>
       );
     case "button":
       return (
         <div>
-          <Btn primary={s.style !== "secondary"}>{s.label || "Button"}</Btn>
+          <Btn primary={s.style !== "secondary"}>{s.label || t("builder.preview.button")}</Btn>
         </div>
       );
     case "banner": {
@@ -160,7 +165,7 @@ export function PreviewBlock({ block, otherPages }: { block: Block; otherPages: 
         <Section title={s.title}>
           {(s.items || []).map((it: any, i: number) => (
             <div key={i} style={{ borderTop: i ? `1px solid ${c.line}` : "none", padding: "8px 0", display: "flex", justifyContent: "space-between", fontSize: 14 }}>
-              <span>{it.q || "Question"}</span>
+              <span>{it.q || t("builder.preview.question")}</span>
               <span style={{ color: c.muted }}>＋</span>
             </div>
           ))}
@@ -170,7 +175,7 @@ export function PreviewBlock({ block, otherPages }: { block: Block; otherPages: 
       return (
         <Section title={s.title}>
           <div style={{ fontSize: 13, display: "grid", gap: 4 }}>
-            {s.email ? <div>✉️ {s.email}</div> : <div style={{ color: c.muted }}>✉️ your@email.com</div>}
+            {s.email ? <div>✉️ {s.email}</div> : <div style={{ color: c.muted }}>✉️ {t("builder.preview.emailPlaceholder")}</div>}
             {s.phone ? <div>📞 {s.phone}</div> : null}
             {s.hours ? <div>🕘 {s.hours}</div> : null}
           </div>
@@ -180,7 +185,7 @@ export function PreviewBlock({ block, otherPages }: { block: Block; otherPages: 
       return (
         <Section title={s.title}>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {(otherPages.length ? otherPages : ["Your other pages"]).map((p) => (
+            {(otherPages.length ? otherPages : [t("builder.preview.otherPages")]).map((p) => (
               <Btn key={p} primary={false}>
                 {p} →
               </Btn>
@@ -194,12 +199,12 @@ export function PreviewBlock({ block, otherPages }: { block: Block; otherPages: 
           {SAMPLE_ORDERS.map((o) => (
             <div key={o.name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderTop: `1px solid ${c.line}` }}>
               <div>
-                <div style={{ fontWeight: 600, fontSize: 14 }}>Order {o.name}</div>
-                <div style={{ fontSize: 12, color: c.muted }}>{o.date}</div>
+                <div style={{ fontWeight: 600, fontSize: 14 }}>{t("builder.preview.order", { name: o.name })}</div>
+                <div style={{ fontSize: 12, color: c.muted }}>{sample(o.date)}</div>
               </div>
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <Pill color={o.tone}>{o.status}</Pill>
-                <Btn primary={false}>Track</Btn>
+                <Pill color={o.tone}>{sample(o.status)}</Pill>
+                <Btn primary={false}>{t("builder.preview.track")}</Btn>
               </div>
             </div>
           ))}
@@ -211,9 +216,9 @@ export function PreviewBlock({ block, otherPages }: { block: Block; otherPages: 
           {SAMPLE_ORDERS.map((o) => (
             <div key={o.name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderTop: `1px solid ${c.line}` }}>
               <div style={{ fontSize: 14 }}>
-                <strong>Order {o.name}</strong> · {o.total}
+                <strong>{t("builder.preview.order", { name: o.name })}</strong> · {o.total}
               </div>
-              <Btn primary={false}>View invoice</Btn>
+              <Btn primary={false}>{t("builder.preview.viewInvoice")}</Btn>
             </div>
           ))}
         </Section>
@@ -224,12 +229,12 @@ export function PreviewBlock({ block, otherPages }: { block: Block; otherPages: 
           <div style={{ fontSize: 13, color: "#333", marginBottom: 8 }}>{s.intro}</div>
           <div style={{ ...card, background: "#fafafa" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <strong style={{ fontSize: 14 }}>Order #1043</strong>
-              <Pill color="#b28400">12 min left to change</Pill>
+              <strong style={{ fontSize: 14 }}>{t("builder.preview.order", { name: "#1043" })}</strong>
+              <Pill color="#b28400">{t("builder.preview.minutesLeft", { count: 12 })}</Pill>
             </div>
             <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-              <Btn primary={false}>Change address</Btn>
-              <Btn primary={false}>Cancel order</Btn>
+              <Btn primary={false}>{t("builder.preview.changeAddress")}</Btn>
+              <Btn primary={false}>{t("builder.preview.cancelOrder")}</Btn>
             </div>
           </div>
         </Section>
@@ -238,14 +243,14 @@ export function PreviewBlock({ block, otherPages }: { block: Block; otherPages: 
       return (
         <Section title={s.title}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-            {["20% off sneakers", "Free shipping"].map((d, i) => (
+            {[sample("deal1"), sample("deal2")].map((d, i) => (
               <div key={d} style={{ border: `1px dashed ${c.line}`, borderRadius: 10, padding: 10 }}>
                 <div style={{ fontWeight: 600, fontSize: 13 }}>{d}</div>
                 <div style={{ fontFamily: "monospace", fontSize: 12, background: "#f1f1f1", display: "inline-block", padding: "2px 6px", borderRadius: 4, margin: "6px 0" }}>
                   {i ? "SHIPFREE" : "VIP20"}
                 </div>
                 <div>
-                  <Btn>Shop now</Btn>
+                  <Btn>{t("builder.preview.shopNow")}</Btn>
                 </div>
               </div>
             ))}
@@ -256,7 +261,7 @@ export function PreviewBlock({ block, otherPages }: { block: Block; otherPages: 
       return (
         <Section title={s.title}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-            {["Linen shirt", "Leather bag", "Sunglasses"].map((p) => (
+            {[sample("wish1"), sample("wish2"), sample("wish3")].map((p) => (
               <div key={p} style={{ fontSize: 12 }}>
                 <div style={{ aspectRatio: "1", background: "#ececec", borderRadius: 8, marginBottom: 4 }} />
                 {p}
@@ -269,12 +274,12 @@ export function PreviewBlock({ block, otherPages }: { block: Block; otherPages: 
       return (
         <Section title={s.title}>
           <div style={{ fontSize: 13, color: "#333", marginBottom: 8 }}>{s.intro}</div>
-          {["What do you need?", "Order number", "Tell us more"].map((l) => (
+          {[sample("formNeed"), sample("formOrder"), sample("formMore")].map((l) => (
             <div key={l} style={{ border: `1px solid ${c.line}`, borderRadius: 8, padding: "8px 10px", fontSize: 13, color: c.muted, marginBottom: 6 }}>
               {l}
             </div>
           ))}
-          <Btn>Send request</Btn>
+          <Btn>{t("builder.preview.sendRequest")}</Btn>
         </Section>
       );
     default:

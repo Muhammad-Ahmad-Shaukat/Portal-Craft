@@ -1,13 +1,16 @@
 import type { Api } from "@shopify/ui-extensions/customer-account.page.render";
 import { APP_URL } from "./config";
+import { customerLang, customerLocale, tr } from "./i18n";
 
 // Every customer account extension exposes the same session token API on the global `shopify` object
 const sdk = () => (globalThis as unknown as { shopify: Pick<Api, "sessionToken"> }).shopify;
 
-/** Calls the app backend with the customer's session token. */
+/** Calls the app backend with the customer's session token (and language, so server messages match). */
 export async function api<T = any>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const token = await sdk().sessionToken.get();
-  const res = await fetch(`${APP_URL}${path}`, {
+  // Sent as a query parameter (not a header) so no extra CORS permission is needed
+  const sep = path.includes("?") ? "&" : "?";
+  const res = await fetch(`${APP_URL}${path}${sep}lang=${customerLang()}`, {
     method: init.method ?? "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -21,14 +24,14 @@ export async function api<T = any>(path: string, init: { method?: string; body?:
   } catch {
     /* empty */
   }
-  if (!res.ok) throw new Error(data?.error || "Something went wrong. Please try again.");
+  if (!res.ok) throw new Error(data?.error || tr("Something went wrong. Please try again."));
   return data as T;
 }
 
 export function money(m?: { amount: string; currencyCode: string } | null) {
   if (!m) return "";
   try {
-    return new Intl.NumberFormat(undefined, { style: "currency", currency: m.currencyCode }).format(Number(m.amount));
+    return new Intl.NumberFormat(customerLocale(), { style: "currency", currency: m.currencyCode }).format(Number(m.amount));
   } catch {
     return `${m.amount} ${m.currencyCode}`;
   }
@@ -36,7 +39,7 @@ export function money(m?: { amount: string; currencyCode: string } | null) {
 
 export function niceDate(iso: string) {
   try {
-    return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    return new Date(iso).toLocaleDateString(customerLocale(), { month: "short", day: "numeric", year: "numeric" });
   } catch {
     return iso;
   }

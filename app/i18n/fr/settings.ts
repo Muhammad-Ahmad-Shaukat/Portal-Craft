@@ -1,0 +1,37 @@
+// Settings screen (app/routes/app.settings.tsx)
+export const settings = {
+  title: "Paramètres",
+  saved: "Paramètres enregistrés",
+  windows: {
+    m5: "5 minutes",
+    m15: "15 minutes",
+    m30: "30 minutes",
+    h1: "1 heure",
+    h2: "2 heures",
+    h6: "6 heures",
+    h12: "12 heures",
+    h24: "24 heures",
+    custom: "Personnalisé…",
+  },
+  orders: {
+    title: "Modifier ou annuler des commandes",
+    description: "Laissez aux clients un court délai après leur commande pour corriger eux-mêmes leurs erreurs : moins d'e-mails d'assistance pour vous.",
+    locked: "Les modifications de commande en libre-service font partie des forfaits Advance et Pro.",
+    windowLabel: "Pendant combien de temps les clients peuvent-ils modifier leur commande ?",
+    minutes: "Minutes",
+    minutesError: "Saisissez un nombre entre 1 et 10080 (7 jours)",
+    windowHelp: "Calculé à partir du moment où la commande est passée. Une fois expédiée, une commande ne peut plus être modifiée, même pendant ce délai.",
+    allowCancel: "Les clients peuvent annuler leur commande",
+    refund: "Rembourser le paiement automatiquement",
+    refundHelp: "Décochez pour effectuer le remboursement vous-même.",
+    restock: "Remettre les articles en stock",
+    allowAddress: "Les clients peuvent modifier l'adresse de livraison",
+    allowAddressHelp: "Rue, ville, code postal et téléphone. Le pays reste le même pour que les frais d'expédition ne changent pas.",
+  },
+  look: {
+    title: "Apparence",
+    description: "Vos pages de compte utilisent automatiquement les polices et couleurs de votre boutique définies dans l'éditeur de paiement et de comptes.",
+    automatic: "Automatique",
+    body: "Pour changer les couleurs ou les polices, ouvrez Paramètres › Paiement › Personnaliser dans votre interface administrateur Shopify et modifiez l'image de marque. Vos pages de compte suivront.",
+  },
+};

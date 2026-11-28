@@ -24,10 +24,12 @@ import { syncCustomerMenus } from "../lib/navigation.server";
 import prisma from "../db.server";
 import { getShop } from "../models/shop.server";
 import { createPage, LimitError } from "../models/pages.server";
-import { TEMPLATES } from "../lib/catalog";
+import { localizedTemplates } from "../lib/catalog";
 import { PLANS, formatLimit, hasPlan, type PlanId } from "../lib/plans";
 import { iconFor } from "../components/icons";
 import { AccountSetupCard } from "../components/AccountSetupCard";
+import { LanguagePicker } from "../components/LanguagePicker";
+import { useT } from "../i18n/react";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { session } = await authenticate.admin(request);
@@ -63,7 +65,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   if (intent === "create") {
     const shopRow = await getShop(session.shop);
     try {
-      const page = await createPage(session.shop, shopRow.plan as PlanId, String(form.get("template") || "") || null);
+      const page = await createPage(session.shop, shopRow.plan as PlanId, String(form.get("template") || "") || null, 0, request);
       await syncCustomerMenus(admin, session.shop); // a new live page shows up in the menu right away
       return redirect(`/app/pages/${page.id}?created=1`);
     } catch (e) {
@@ -78,8 +80,9 @@ export default function Home() {
   const data = useLoaderData<typeof loader>();
   const fetcher = useFetcher<{ error?: string }>();
   const navigate = useNavigate();
+  const { t, lang } = useT();
   const plan = PLANS[data.plan];
-  const quick = TEMPLATES.slice(0, 8);
+  const quick = localizedTemplates(lang).slice(0, 8);
   // Which template card is being created right now (only that card shows a spinner)
   const creating =
     fetcher.state !== "idle" && fetcher.formData?.get("intent") === "create" ? String(fetcher.formData.get("template")) : null;
@@ -90,31 +93,34 @@ export default function Home() {
       <BlockStack gap="500">
         <BlockStack gap="100">
           <Text as="h1" variant="headingXl">
-            Welcome to AccountCraft 👋
+            {t("home.welcome")}
           </Text>
           <Text as="p" tone="subdued">
-            Add helpful pages to your customers' accounts — invoices, order tracking, special deals and more. No coding needed.
+            {t("home.intro")}
           </Text>
-          <InlineStack gap="200">
+          <InlineStack gap="400" blockAlign="center" align="space-between">
+            <Box minWidth="180px">
+              <LanguagePicker labelHidden />
+            </Box>
             <Button variant="plain" url="/app/help">
-              New here? Read the user guide
+              {t("home.readGuide")}
             </Button>
           </InlineStack>
         </BlockStack>
 
         {fetcher.data?.error ? (
-          <Banner tone="warning" title="Upgrade needed" action={{ content: "See plans", url: "/app/plans" }}>
+          <Banner tone="warning" title={t("home.upgradeNeeded")} action={{ content: t("common.seePlans"), url: "/app/plans" }}>
             <p>{fetcher.data.error}</p>
           </Banner>
         ) : null}
 
         {data.pageCount === 0 ? (
           <CalloutCard
-            title="Start with your first page"
+            title={t("home.firstPage.title")}
             illustration="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
-            primaryAction={{ content: "Choose a template", url: "/app/pages/new" }}
+            primaryAction={{ content: t("home.firstPage.action"), url: "/app/pages/new" }}
           >
-            <p>Pick a ready-made page like Order tracking, Invoices or Special deals. You can change every word later.</p>
+            <p>{t("home.firstPage.body")}</p>
           </CalloutCard>
         ) : null}
 
@@ -122,14 +128,22 @@ export default function Home() {
 
         <InlineGrid columns={{ xs: 1, sm: 2, md: 4 }} gap="400">
           <Stat
-            label="Pages used"
+            label={t("home.stats.pagesUsed")}
             value={`${data.pageCount} / ${formatLimit(plan.maxPages)}`}
             progress={Number.isFinite(plan.maxPages) ? (data.pageCount / plan.maxPages) * 100 : undefined}
-            action={{ label: "Manage pages", url: "/app/pages" }}
+            action={{ label: t("home.stats.managePages"), url: "/app/pages" }}
           />
-          <Stat label="Open requests" value={String(data.openRequests)} action={{ label: "View inbox", url: "/app/requests" }} />
-          <Stat label="Active deals" value={String(data.activeDeals)} action={{ label: "Manage deals", url: "/app/deals" }} />
-          <Stat label="Your plan" value={plan.name} action={{ label: "Compare plans", url: "/app/plans" }} />
+          <Stat
+            label={t("home.stats.openRequests")}
+            value={String(data.openRequests)}
+            action={{ label: t("home.stats.viewInbox"), url: "/app/requests" }}
+          />
+          <Stat
+            label={t("home.stats.activeDeals")}
+            value={String(data.activeDeals)}
+            action={{ label: t("home.stats.manageDeals"), url: "/app/deals" }}
+          />
+          <Stat label={t("home.stats.yourPlan")} value={plan.name} action={{ label: t("home.stats.comparePlans"), url: "/app/plans" }} />
         </InlineGrid>
 
         <Layout>
@@ -138,29 +152,29 @@ export default function Home() {
               <BlockStack gap="400">
                 <InlineStack align="space-between">
                   <Text as="h2" variant="headingMd">
-                    Start from a template
+                    {t("home.templates.title")}
                   </Text>
                   <Button variant="plain" url="/app/pages/new">
-                    See all
+                    {t("home.templates.seeAll")}
                   </Button>
                 </InlineStack>
                 <InlineGrid columns={{ xs: 1, sm: 2, md: 4 }} gap="300">
-                  {quick.map((t) => {
-                    const locked = !hasPlan(data.plan, t.minPlan);
+                  {quick.map((tpl) => {
+                    const locked = !hasPlan(data.plan, tpl.minPlan);
                     return (
-                      <fetcher.Form method="post" key={t.id}>
+                      <fetcher.Form method="post" key={tpl.id}>
                         <input type="hidden" name="intent" value="create" />
-                        <input type="hidden" name="template" value={t.id} />
+                        <input type="hidden" name="template" value={tpl.id} />
                         <button
                           type={locked ? "button" : "submit"}
                           disabled={Boolean(creating)}
-                          aria-busy={creating === t.id}
+                          aria-busy={creating === tpl.id}
                           onClick={locked ? () => navigate("/app/plans") : undefined}
                           style={{
                             all: "unset",
                             textAlign: "left",
                             cursor: creating ? "wait" : "pointer",
-                            opacity: creating && creating !== t.id ? 0.5 : 1,
+                            opacity: creating && creating !== tpl.id ? 0.5 : 1,
                             display: "block",
                             width: "100%",
                             boxSizing: "border-box",
@@ -170,16 +184,16 @@ export default function Home() {
                             <BlockStack gap="200">
                               <InlineStack align="space-between">
                                 <Box background="bg-fill-secondary" borderRadius="200" padding="150">
-                                  <Icon source={iconFor(t.icon)} />
+                                  <Icon source={iconFor(tpl.icon)} />
                                 </Box>
-                                {creating === t.id ? (
-                                  <Spinner size="small" accessibilityLabel="Creating page" />
+                                {creating === tpl.id ? (
+                                  <Spinner size="small" accessibilityLabel={t("home.templates.creating")} />
                                 ) : locked ? (
-                                  <Badge tone="info">{PLANS[t.minPlan].name}</Badge>
+                                  <Badge tone="info">{PLANS[tpl.minPlan].name}</Badge>
                                 ) : null}
                               </InlineStack>
                               <Text as="span" variant="headingSm">
-                                {t.name}
+                                {tpl.name}
                               </Text>
                             </BlockStack>
                           </Box>

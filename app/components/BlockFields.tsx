@@ -1,7 +1,8 @@
 import { BlockStack, Button, Card, Checkbox, InlineStack, Select, Text, TextField } from "@shopify/polaris";
 import { DeleteIcon, PlusIcon } from "@shopify/polaris-icons";
 import type { Block, FaqItem, FieldDef } from "../lib/catalog";
-import { BLOCK_MAP } from "../lib/catalog";
+import { BLOCK_MAP, localizeBlock } from "../lib/catalog";
+import { useT } from "../i18n/react";
 
 interface Props {
   block: Block;
@@ -10,12 +11,14 @@ interface Props {
 
 /** Renders the settings form for one block, driven by the block's field definitions. */
 export function BlockFields({ block, onChange }: Props) {
-  const def = BLOCK_MAP[block.type];
-  if (!def) return null;
+  const { t, lang } = useT();
+  const base = BLOCK_MAP[block.type];
+  if (!base) return null;
+  const def = localizeBlock(base, lang);
   if (!def.fields.length) {
     return (
       <Text as="p" tone="subdued">
-        Nothing to set up — this block just works.
+        {t("builder.fields.nothingToSetUp")}
       </Text>
     );
   }
@@ -74,33 +77,41 @@ function Field({ field: f, value, onChange }: { field: FieldDef; value: any; onC
 }
 
 function FaqEditor({ items, onChange }: { items: FaqItem[]; onChange: (v: FaqItem[]) => void }) {
+  const { t } = useT();
   const update = (i: number, patch: Partial<FaqItem>) =>
     onChange(items.map((it, idx) => (idx === i ? { ...it, ...patch } : it)));
   return (
     <BlockStack gap="200">
       <Text as="span" variant="bodyMd">
-        Questions & answers
+        {t("builder.fields.faqTitle")}
       </Text>
       {items.map((it, i) => (
         <Card key={i} background="bg-surface-secondary" padding="300">
           <BlockStack gap="200">
             <InlineStack align="space-between" blockAlign="center">
               <Text as="span" variant="bodySm" tone="subdued">
-                Question {i + 1}
+                {t("builder.fields.questionNumber", { n: i + 1 })}
               </Text>
               <Button
                 icon={DeleteIcon}
                 variant="tertiary"
                 tone="critical"
-                accessibilityLabel={`Remove question ${i + 1}`}
+                accessibilityLabel={t("builder.fields.removeQuestion", { n: i + 1 })}
                 onClick={() => onChange(items.filter((_, idx) => idx !== i))}
               />
             </InlineStack>
-            <TextField label="Question" labelHidden placeholder="Question" value={it.q} onChange={(q) => update(i, { q })} autoComplete="off" />
             <TextField
-              label="Answer"
+              label={t("builder.fields.question")}
               labelHidden
-              placeholder="Answer"
+              placeholder={t("builder.fields.question")}
+              value={it.q}
+              onChange={(q) => update(i, { q })}
+              autoComplete="off"
+            />
+            <TextField
+              label={t("builder.fields.answer")}
+              labelHidden
+              placeholder={t("builder.fields.answer")}
               value={it.a}
               onChange={(a) => update(i, { a })}
               multiline={2}
@@ -111,7 +122,7 @@ function FaqEditor({ items, onChange }: { items: FaqItem[]; onChange: (v: FaqIte
       ))}
       <InlineStack>
         <Button icon={PlusIcon} onClick={() => onChange([...items, { q: "", a: "" }])}>
-          Add a question
+          {t("builder.fields.addQuestion")}
         </Button>
       </InlineStack>
     </BlockStack>

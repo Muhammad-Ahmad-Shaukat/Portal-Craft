@@ -42,6 +42,8 @@ model Shop {
   refundOnCancel         Boolean  @default(true)
   supportEmail           String?
   setupDismissed         Boolean  @default(false)
+  /// Admin language chosen by the merchant ("en", "es", "fr", "nl"). Empty = follow the Shopify admin language
+  language               String   @default("")
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
 }

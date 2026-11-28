@@ -1,6 +1,8 @@
 import { MENU_SLOTS } from "../lib/slots";
 import prisma from "../db.server";
-import { blocksFromTemplate, slugify, TEMPLATES, BLOCK_MAP, type Block } from "../lib/catalog";
+import { localizedTemplateBlocks, localizeTemplate, slugify, TEMPLATES, BLOCK_MAP, type Block } from "../lib/catalog";
+import { makeT, type Lang } from "../i18n/core";
+import { adminLang } from "../i18n/server";
 import { hasPlan, PLANS, type PlanId } from "../lib/plans";
 
 export class LimitError extends Error {}
@@ -19,25 +21,39 @@ export async function uniqueSlug(shop: string, base: string, excludeId?: string)
   return `${root}-${Date.now().toString(36)}`;
 }
 
-export async function createPage(shop: string, plan: PlanId, templateId: string | null, preferredSlot = 0) {
+/**
+ * Creates a page from a template (or blank). Text is created in the merchant's language:
+ * pass the language, or the admin request to work it out from the shop's settings.
+ */
+export async function createPage(
+  shop: string,
+  plan: PlanId,
+  templateId: string | null,
+  preferredSlot = 0,
+  langOrRequest: Lang | Request = "en",
+) {
+  const lang =
+    typeof langOrRequest === "string"
+      ? langOrRequest
+      : adminLang(langOrRequest, await prisma.shop.findUnique({ where: { shop }, select: { language: true } }));
+  const t = makeT(lang);
   const count = await prisma.page.count({ where: { shop } });
   if (count >= PLANS[plan].maxPages) {
-    throw new LimitError(
-      `Your ${PLANS[plan].name} plan includes ${PLANS[plan].maxPages} pages. Upgrade to add more.`,
-    );
+    throw new LimitError(t("pages.limit.pages", { plan: PLANS[plan].name, max: PLANS[plan].maxPages }));
   }
-  const template = templateId ? TEMPLATES.find((t) => t.id === templateId) : null;
-  if (template && !hasPlan(plan, template.minPlan)) {
-    throw new LimitError(`The “${template.name}” template needs the ${PLANS[template.minPlan].name} plan.`);
+  const template = templateId ? TEMPLATES.find((tpl) => tpl.id === templateId) : null;
+  const localized = template ? localizeTemplate(template, lang) : null;
+  if (template && localized && !hasPlan(plan, template.minPlan)) {
+    throw new LimitError(t("pages.limit.template", { template: localized.name, plan: PLANS[template.minPlan].name }));
   }
-  const title = template?.title ?? "New page";
+  const title = localized?.title ?? t("pages.newPageTitle");
   const page = await prisma.page.create({
     data: {
       shop,
       title,
       slug: await uniqueSlug(shop, template?.slug ?? title),
       template: template?.id ?? null,
-      blocks: (template ? blocksFromTemplate(template) : []) as any,
+      blocks: (template ? localizedTemplateBlocks(template, lang) : []) as any,
       position: await pickSlot(shop, preferredSlot),
     },
   });

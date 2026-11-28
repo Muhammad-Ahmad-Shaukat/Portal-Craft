@@ -80,3 +80,15 @@ npm run typecheck        # app + both extensions
 npm run lint
 npm run graphql-codegen  # validates every Admin GraphQL query against the 2026-04 schema
 ```
+
+## Languages (English, Spanish, French, Dutch)
+
+| What | Where | Language follows |
+| --- | --- | --- |
+| Admin screens | `app/i18n/en/*.ts` (source) → `app/i18n/{es,fr,nl}/*.ts` | Merchant's choice in **Settings › Language** (first visit: Shopify admin language) |
+| Block & template content | `app/lib/catalog.ts` (source) → `app/i18n/catalog/{es,fr,nl}.ts` | Merchant's language when a page/block is created |
+| Customer pages + order popup | `tr("…")` in the extensions → `extensions/account-pages/src/shared/tr-{es,fr,nl}.ts` | Each customer's account language |
+| Customer error messages, invoice | `app/i18n/customer.ts` | Customer's language (`?lang=` sent by the extension) |
+| App Store listing | `branding/listing-{es,fr,nl}.md` | — |
+
+TypeScript fails the build if a language misses an admin key. Run `npm run i18n:check` to verify every used key exists and every customer text is translated.

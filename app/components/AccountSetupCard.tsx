@@ -3,6 +3,7 @@ import { useFetcher } from "@remix-run/react";
 import { Badge, BlockStack, Box, Button, Card, Icon, InlineStack, Text } from "@shopify/polaris";
 import { CheckCircleIcon, ExternalIcon, RefreshIcon } from "@shopify/polaris-icons";
 import { useAppBridge } from "@shopify/app-bridge-react";
+import { useT } from "../i18n/react";
 
 const DONE_KEY = "acct-editor-added";
 
@@ -13,6 +14,7 @@ const DONE_KEY = "acct-editor-added";
  */
 export function AccountSetupCard({ compact = false }: { compact?: boolean }) {
   const shopify = useAppBridge();
+  const { t } = useT();
   const link = useFetcher<{ url: string }>({ key: "editor-link" });
   const sync = useFetcher<{ ok?: boolean; message?: string; error?: string; missing?: number }>({ key: "menu-sync" });
   const wantsOpen = useRef(false);
@@ -60,24 +62,24 @@ export function AccountSetupCard({ compact = false }: { compact?: boolean }) {
       <Card>
         <BlockStack gap="200">
           <Text as="h2" variant="headingSm">
-            Where customers find it
+            {t("setup.compact.title")}
           </Text>
           <Text as="p" tone="subdued">
-            Live pages are added to your customer account menu automatically, using the page name. Hidden pages are taken out.
+            {t("setup.compact.body")}
           </Text>
           {!editorDone ? (
             <Text as="p" tone="caution" variant="bodySm">
-              First time? Add AccountCraft to customer accounts once.
+              {t("setup.compact.firstTime")}
             </Text>
           ) : null}
           <InlineStack gap="200">
             {!editorDone ? (
               <Button icon={ExternalIcon} onClick={openEditor} loading={link.state !== "idle"}>
-                Open the editor
+                {t("setup.openEditor")}
               </Button>
             ) : null}
             <Button variant="plain" icon={RefreshIcon} loading={sync.state !== "idle"} onClick={() => sync.submit({}, { method: "post", action: "/app/menu" })}>
-              Sync menu now
+              {t("setup.syncNow")}
             </Button>
           </InlineStack>
         </BlockStack>
@@ -90,26 +92,26 @@ export function AccountSetupCard({ compact = false }: { compact?: boolean }) {
       <BlockStack gap="400">
         <BlockStack gap="100">
           <Text as="h2" variant="headingMd">
-            Show your pages to customers
+            {t("setup.title")}
           </Text>
           <Text as="p" tone="subdued">
-            One quick step, then everything is automatic.
+            {t("setup.subtitle")}
           </Text>
         </BlockStack>
 
         <Step
           n={1}
           done={editorDone}
-          title="Add AccountCraft to customer accounts (only once)"
-          body="We'll open Shopify's editor right at AccountCraft. Click “Add” next to AccountCraft pages, then click “Save”."
+          title={t("setup.steps.addApp.title")}
+          body={t("setup.steps.addApp.body")}
         >
           <InlineStack gap="200" blockAlign="center">
             <Button variant={editorDone ? "secondary" : "primary"} icon={ExternalIcon} onClick={openEditor} loading={link.state !== "idle"}>
-              {editorDone ? "Open the editor again" : "Open the editor"}
+              {editorDone ? t("setup.openEditorAgain") : t("setup.openEditor")}
             </Button>
             {!editorDone ? (
               <Button variant="plain" onClick={markDone}>
-                I've already done this
+                {t("setup.alreadyDone")}
               </Button>
             ) : null}
           </InlineStack>
@@ -119,12 +121,12 @@ export function AccountSetupCard({ compact = false }: { compact?: boolean }) {
           n={2}
           done={editorDone}
           auto
-          title="Your menu updates itself"
-          body="Every live page is added to your customer account menu with its name. Rename, hide or delete a page and the menu follows."
+          title={t("setup.steps.menu.title")}
+          body={t("setup.steps.menu.body")}
         >
           <InlineStack>
             <Button variant="plain" icon={RefreshIcon} loading={sync.state !== "idle"} onClick={() => sync.submit({}, { method: "post", action: "/app/menu" })}>
-              Sync menu now
+              {t("setup.syncNow")}
             </Button>
           </InlineStack>
         </Step>
@@ -148,6 +150,7 @@ function Step({
   body: string;
   children?: React.ReactNode;
 }) {
+  const { t } = useT();
   return (
     <Box padding="400" borderRadius="300" background={done ? "bg-surface-success" : "bg-surface-secondary"}>
       <InlineStack gap="300" wrap={false} blockAlign="start">
@@ -176,7 +179,7 @@ function Step({
             <Text as="h3" variant="headingSm">
               {title}
             </Text>
-            {auto ? <Badge tone="success">Automatic</Badge> : null}
+            {auto ? <Badge tone="success">{t("setup.automatic")}</Badge> : null}
           </InlineStack>
           <Text as="p" tone="subdued">
             {body}

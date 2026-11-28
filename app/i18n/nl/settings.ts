@@ -1,0 +1,37 @@
+// Settings screen (app/routes/app.settings.tsx)
+export const settings = {
+  title: "Instellingen",
+  saved: "Instellingen opgeslagen",
+  windows: {
+    m5: "5 minuten",
+    m15: "15 minuten",
+    m30: "30 minuten",
+    h1: "1 uur",
+    h2: "2 uur",
+    h6: "6 uur",
+    h12: "12 uur",
+    h24: "24 uur",
+    custom: "Aangepast…",
+  },
+  orders: {
+    title: "Bestellingen wijzigen of annuleren",
+    description: "Geef klanten kort na het bestellen de tijd om zelf foutjes te herstellen — dat scheelt jou supportmails.",
+    locked: "Zelf bestellingen wijzigen is onderdeel van de abonnementen Advance en Pro.",
+    windowLabel: "Hoelang kunnen klanten wijzigingen doorvoeren?",
+    minutes: "Minuten",
+    minutesError: "Voer een getal in van 1 tot 10080 (7 dagen)",
+    windowHelp: "Gerekend vanaf het moment van bestellen. Zodra een bestelling is verzonden, kan hij niet meer worden gewijzigd, ook niet binnen deze periode.",
+    allowCancel: "Klanten kunnen hun bestelling annuleren",
+    refund: "Betaling automatisch terugbetalen",
+    refundHelp: "Vink uit om zelf handmatig terug te betalen.",
+    restock: "Artikelen terug op voorraad zetten",
+    allowAddress: "Klanten kunnen het bezorgadres wijzigen",
+    allowAddressHelp: "Straat, plaats, postcode en telefoon. Het land blijft hetzelfde, zodat de verzendkosten niet veranderen.",
+  },
+  look: {
+    title: "Uiterlijk",
+    description: "Je accountpagina's gebruiken automatisch de lettertypen en kleuren van je winkel uit de editor voor checkout en accounts.",
+    automatic: "Automatisch",
+    body: "Wil je kleuren of lettertypen aanpassen? Open Instellingen › Checkout › Aanpassen in je Shopify-beheer en bewerk de branding. Je accountpagina's passen zich daarop aan.",
+  },
+};

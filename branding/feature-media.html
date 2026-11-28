@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AccountCraft feature media</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#16123a;--muted:#6b6790;--line:#ebe8f7;--violet:#5b3df5;--violet-2:#7c5cff;--gold:#ffb21e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1600px;height:900px;overflow:hidden}
+  body{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#fff;
+    background:radial-gradient(1100px 700px at 15% 10%,#8a6bff 0%,rgba(138,107,255,0) 60%),
+               radial-gradient(900px 700px at 100% 100%,#2a14b8 0%,rgba(42,20,184,0) 60%),
+               linear-gradient(135deg,#5536f0 0%,#3d20d6 55%,#2b16a8 100%);
+    position:relative}
+  .glow{position:absolute;border-radius:50%;filter:blur(60px);opacity:.45}
+  .g1{width:420px;height:420px;background:#a68cff;right:330px;top:-120px}
+  .g2{width:360px;height:360px;background:#ffb21e;right:80px;bottom:-200px;opacity:.18}
+
+  /* ---------- left copy ---------- */
+  .left{position:absolute;left:96px;top:0;bottom:0;width:620px;display:flex;flex-direction:column;justify-content:center;gap:30px}
+  .brand{display:flex;align-items:center;gap:18px}
+  .brand img{width:84px;height:84px;border-radius:22px;box-shadow:0 12px 30px rgba(10,4,60,.35)}
+  .brand span{font-size:34px;font-weight:800;letter-spacing:-.02em}
+  h1{font-size:66px;line-height:1.04;font-weight:800;letter-spacing:-.035em}
+  h1 em{font-style:normal;background:linear-gradient(90deg,#ffd36b,#ffb21e);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:24px;line-height:1.45;color:rgba(255,255,255,.86);max-width:600px;text-wrap:balance}
+  .chips{display:flex;flex-wrap:wrap;gap:12px;max-width:600px}
+  .chip{display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);font-size:19px;font-weight:600}
+  .chip svg{width:22px;height:22px}
+
+  /* ---------- right: customer account mock ---------- */
+  .stage{position:absolute;right:70px;top:120px;width:760px;height:600px}
+  .window{position:absolute;inset:0;background:#fff;border-radius:24px;box-shadow:0 40px 90px rgba(12,5,70,.45);overflow:hidden;color:var(--ink)}
+  .bar{height:46px;background:#f6f5fb;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 18px}
+  .dot{width:12px;height:12px;border-radius:50%}
+  .url{margin-left:16px;flex:1;height:26px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:13px;color:#9a96b8;display:flex;align-items:center;padding-left:12px}
+  .acct{display:flex;height:calc(100% - 46px)}
+  .nav{width:220px;padding:26px 0 0 28px;border-right:1px solid var(--line)}
+  .store{font-weight:800;font-size:19px;margin-bottom:26px}
+  .nav a{display:block;font-size:16px;color:#8d89ab;font-weight:500;padding:8px 0;text-decoration:none}
+  .nav a.on{color:var(--ink);font-weight:700;position:relative}
+  .nav a.on::before{content:"";position:absolute;left:-28px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--violet)}
+  .nav a.new{color:#4a4570}
+  .main{flex:1;padding:26px 30px;display:flex;flex-direction:column;gap:16px;background:#fcfcff}
+  .main h2{font-size:24px;font-weight:800;letter-spacing:-.02em}
+  .banner{border-radius:14px;padding:12px 16px;background:#ecfdf3;border:1px solid #bfeccf;color:#11663a;font-size:14px;font-weight:600;display:flex;gap:10px;align-items:center}
+  .deals{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .deal{border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+  .deal .art{height:84px;display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;letter-spacing:-.02em}
+  .deal .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:9px}
+  .deal .t{font-weight:700;font-size:15px}
+  .code{display:flex;gap:7px;align-items:center}
+  .code b{font-family:ui-monospace,Consolas,monospace;font-size:13px;border:1.5px dashed #c8c1f2;color:var(--violet);padding:5px 9px;border-radius:8px}
+  .btn{font-size:13px;font-weight:700;padding:7px 12px;border-radius:9px;background:var(--ink);color:#fff;white-space:nowrap}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .inv{border:1px solid var(--line);border-radius:16px;background:#fff;padding:14px 16px}
+  .inv .h{font-weight:700;font-size:15px;margin-bottom:10px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+  .row:first-of-type{border-top:0}
+  .row small{color:var(--muted);font-size:13px;display:block}
+
+  /* ---------- floating cards ---------- */
+  .float{position:absolute;background:#fff;color:var(--ink);border-radius:18px;box-shadow:0 26px 60px rgba(12,5,70,.4)}
+  .track{left:-120px;bottom:-46px;width:330px;padding:18px 20px}
+  .track .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .track .top b{font-size:16px}
+  .pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#e9e4ff;color:var(--violet)}
+  .steps{display:flex;align-items:center}
+  .step{width:16px;height:16px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 4px #e9e4ff}
+  .step.off{background:#d9d5ee;box-shadow:none}
+  .line{flex:1;height:4px;background:var(--violet);margin:0 4px;border-radius:4px}
+  .line.off{background:#e3e0f3}
+  .labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px}
+  .menuok{right:-34px;top:-38px;padding:14px 18px;display:flex;gap:12px;align-items:center;font-size:15px;font-weight:700}
+  .menuok .ic{width:34px;height:34px;border-radius:10px;background:#ecfdf3;display:grid;place-items:center}
+  .menuok small{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+  .cancel{right:-44px;bottom:-58px;width:262px;padding:14px 16px}
+  .cancel .t{font-size:14px;font-weight:700;margin-bottom:4px}
+  .cancel .s{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+  .cancel .acts{display:flex;gap:8px}
+  .timer{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#9a5b00;background:#fff4dc;padding:4px 9px;border-radius:999px;margin-bottom:8px}
+</style>
+</head>
+<body>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+
+  <section class="left">
+    <div class="brand">
+      <img src="accountcraft-icon-1200.png" alt="">
+      <span>AccountCraft</span>
+    </div>
+    <h1>Customer accounts<br>your shoppers <em>love</em></h1>
+    <p class="sub">Invoices, order tracking, VIP deals and more in every customer account. Set up in minutes, no code.</p>
+    <div class="chips">
+      <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd36b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>8 ready-made pages</div>
+      <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd36b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Auto-added to the menu</div>
+      <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd36b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>Fewer support emails</div>
+    </div>
+  </section>
+
+  <section class="stage">
+    <div class="window">
+      <div class="bar">
+        <span class="dot" style="background:#ff6b6b"></span><span class="dot" style="background:#ffc94d"></span><span class="dot" style="background:#4cd38a"></span>
+        <div class="url">yourstore.com/account/special-deals</div>
+      </div>
+      <div class="acct">
+        <nav class="nav">
+          <div class="store">Your Store</div>
+          <a>Orders</a>
+          <a>Profile</a>
+          <a class="new">Track orders</a>
+          <a class="new">Invoices</a>
+          <a class="on">Special deals for you</a>
+          <a class="new">Change an order</a>
+          <a class="new">Returns &amp; support</a>
+          <a class="new">Help center</a>
+        </nav>
+        <div class="main">
+          <h2>Special deals for you</h2>
+          <div class="banner">★ Members only — these offers are just for you</div>
+          <div class="deals">
+            <div class="deal">
+              <div class="art" style="background:linear-gradient(135deg,#7c5cff,#5b3df5)">20% OFF</div>
+              <div class="body">
+                <div class="t">VIP spring sale</div>
+                <div class="code"><b>VIP20</b><span class="btn ghost">Copy</span><span class="btn">Shop</span></div>
+              </div>
+            </div>
+            <div class="deal">
+              <div class="art" style="background:linear-gradient(135deg,#ffb21e,#ff7a59)">FREE SHIP</div>
+              <div class="body">
+                <div class="t">Free shipping weekend</div>
+                <div class="code"><b>FREESHIP</b><span class="btn ghost">Copy</span><span class="btn">Shop</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="inv">
+            <div class="h">Your invoices</div>
+            <div class="row"><span><b>Order #1042</b><small>Nov 24 · $84.00</small></span><span class="btn ghost">View invoice</span></div>
+            <div class="row"><span><b>Order #1039</b><small>Nov 12 · $129.50</small></span><span class="btn ghost">View invoice</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="float menuok">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#11a35a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
+      <div>Added to your menu<small>Automatically, with the page name</small></div>
+    </div>
+
+    <div class="float cancel">
+      <div class="timer">⏱ 12 min left</div>
+      <div class="t">Need to change order #1043?</div>
+      <div class="s">Update the address or cancel — no email needed.</div>
+      <div class="acts"><span class="btn ghost">Change address</span><span class="btn">Cancel</span></div>
+    </div>
+
+    <div class="float track">
+      <div class="top"><b>Order #1042</b><span class="pill">On its way</span></div>
+      <div class="steps"><span class="step"></span><span class="line"></span><span class="step"></span><span class="line"></span><span class="step"></span><span class="line off"></span><span class="step off"></span></div>
+      <div class="labels"><span>Ordered</span><span>Packed</span><span>Shipped</span><span>Delivered</span></div>
+    </div>
+  </section>
+</body>
+</html>

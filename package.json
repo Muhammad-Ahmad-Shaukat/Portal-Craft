@@ -18,7 +18,8 @@
     "graphql-codegen": "graphql-codegen",
     "vite": "vite",
     "vercel-build": "prisma generate && prisma migrate deploy && remix vite:build",
-    "typecheck": "tsc --noEmit && node scripts/typecheck-extensions.mjs"
+    "typecheck": "tsc --noEmit && node scripts/typecheck-extensions.mjs",
+    "i18n:check": "tsx scripts/i18n-keycheck.ts && tsx scripts/i18n-dyncheck.ts && node scripts/check-customer-translations.mjs"
   },
   "type": "module",
   "engines": {
@@ -56,6 +57,7 @@
     "eslint": "^8.42.0",
     "eslint-config-prettier": "^10.0.1",
     "prettier": "^3.2.4",
+    "tsx": "^4.23.15",
     "typescript": "^5.2.2",
     "vite": "^6.2.2"
   },

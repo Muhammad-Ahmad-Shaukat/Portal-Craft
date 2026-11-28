@@ -7,6 +7,7 @@ import { CheckIcon } from "@shopify/polaris-icons";
 import { authenticate } from "../shopify.server";
 import { getShop } from "../models/shop.server";
 import { PLAN_ORDER, PLANS, planRank, yearlySavingPercent, type PlanId } from "../lib/plans";
+import { useT } from "../i18n/react";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin, session } = await authenticate.admin(request);
@@ -33,19 +34,20 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
 export default function Plans() {
   const { plan, pricingUrl } = useLoaderData<typeof loader>();
+  const { t, tv } = useT();
   const [yearly, setYearly] = useState(false);
   const open = () => window.open(pricingUrl, "_top");
 
   return (
-    <Page title="Plans" subtitle="Change or cancel any time. Charges appear on your Shopify bill.">
+    <Page title={t("plans.title")} subtitle={t("plans.subtitle")}>
       <BlockStack gap="500">
         <InlineStack align="center">
           <ButtonGroup variant="segmented">
             <Button pressed={!yearly} onClick={() => setYearly(false)}>
-              Monthly
+              {t("plans.monthly")}
             </Button>
             <Button pressed={yearly} onClick={() => setYearly(true)}>
-              Yearly — save up to 18%
+              {t("plans.yearly")}
             </Button>
           </ButtonGroup>
         </InlineStack>
@@ -58,6 +60,7 @@ export default function Plans() {
             const popular = id === "advanced";
             const showYearly = yearly && p.yearlyPrice > 0;
             const saving = yearlySavingPercent(p);
+            const features = tv<readonly string[] | undefined>(`plans.defs.${id}.features`) ?? [];
             return (
               <div
                 key={id}
@@ -77,40 +80,48 @@ export default function Plans() {
                       <Text as="h2" variant="headingLg">
                         {p.name}
                       </Text>
-                      {current ? <Badge tone="success">Your plan</Badge> : popular ? <Badge tone="info">Most popular</Badge> : null}
+                      {current ? (
+                        <Badge tone="success">{t("plans.yourPlan")}</Badge>
+                      ) : popular ? (
+                        <Badge tone="info">{t("plans.mostPopular")}</Badge>
+                      ) : null}
                     </InlineStack>
                     <Text as="p" tone="subdued">
-                      {p.tagline}
+                      {t(`plans.defs.${id}.tagline`)}
                     </Text>
                     <BlockStack gap="100">
                       <InlineStack gap="100" blockAlign="end">
                         <Text as="span" variant="heading2xl">
-                          {p.price === 0 ? "Free" : `$${showYearly ? p.yearlyPrice : p.price}`}
+                          {p.price === 0 ? t("plans.free") : `$${showYearly ? p.yearlyPrice : p.price}`}
                         </Text>
                         {p.price ? (
                           <Text as="span" tone="subdued">
-                            {showYearly ? "/ year" : "/ month"}
+                            {showYearly ? t("plans.perYear") : t("plans.perMonth")}
                           </Text>
                         ) : null}
                       </InlineStack>
                       <InlineStack gap="200">
-                        {showYearly && saving ? <Badge tone="success">{`Save ${saving}%`}</Badge> : null}
-                        {p.trialDays ? <Badge>{`${p.trialDays}-day free trial`}</Badge> : null}
-                        {!p.price ? <Badge>Free forever</Badge> : null}
+                        {showYearly && saving ? <Badge tone="success">{t("plans.save", { percent: saving })}</Badge> : null}
+                        {p.trialDays ? <Badge>{t("plans.trialBadge", { days: p.trialDays })}</Badge> : null}
+                        {!p.price ? <Badge>{t("plans.freeForever")}</Badge> : null}
                       </InlineStack>
                     </BlockStack>
                     {current ? (
                       <Button disabled fullWidth>
-                        Current plan
+                        {t("plans.currentPlan")}
                       </Button>
                     ) : (
                       <Button fullWidth variant={higher ? "primary" : "secondary"} onClick={open}>
-                        {higher ? (p.trialDays ? `Start ${p.trialDays}-day free trial` : `Upgrade to ${p.name}`) : `Switch to ${p.name}`}
+                        {higher
+                          ? p.trialDays
+                            ? t("plans.startTrial", { days: p.trialDays })
+                            : t("plans.upgradeTo", { plan: p.name })
+                          : t("plans.switchTo", { plan: p.name })}
                       </Button>
                     )}
                     <Divider />
                     <BlockStack gap="200">
-                      {p.features.map((f) => (
+                      {features.map((f) => (
                         <InlineStack key={f} gap="200" wrap={false} blockAlign="start">
                           <Box>
                             <Icon source={CheckIcon} tone="success" />
@@ -129,17 +140,16 @@ export default function Plans() {
         <Card>
           <BlockStack gap="200">
             <Text as="h2" variant="headingSm">
-              Good to know
+              {t("plans.goodToKnow.title")}
             </Text>
             <Text as="p" tone="subdued">
-              • Clicking a plan opens Shopify's secure plan page, where you approve the charge. You can pick monthly or yearly
-              billing there.
+              {t("plans.goodToKnow.approve")}
             </Text>
             <Text as="p" tone="subdued">
-              • If you downgrade, nothing is deleted — extra pages and features are hidden from customers until you upgrade again.
+              {t("plans.goodToKnow.downgrade")}
             </Text>
             <Text as="p" tone="subdued">
-              • Development stores can test every plan for free.
+              {t("plans.goodToKnow.devStores")}
             </Text>
           </BlockStack>
         </Card>
