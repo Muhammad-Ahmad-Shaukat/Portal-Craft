@@ -20,6 +20,7 @@ import { ChevronDownIcon, ChevronUpIcon } from "@shopify/polaris-icons";
 import { localizedBlocks } from "../lib/catalog";
 import { PLANS } from "../lib/plans";
 import { iconFor } from "../components/icons";
+import { SUPPORT_EMAIL } from "../lib/support";
 import { useT } from "../i18n/react";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -256,6 +257,22 @@ export default function Help() {
                 ))}
               </BlockStack>
             </Section>
+
+            <Card>
+              <InlineStack align="space-between" blockAlign="center" gap="400">
+                <BlockStack gap="100">
+                  <Text as="h2" variant="headingMd">
+                    {t("help.contact.title")}
+                  </Text>
+                  <Text as="p" tone="subdued">
+                    {t("help.contact.body")}
+                  </Text>
+                </BlockStack>
+                <Button variant="primary" url={`mailto:${SUPPORT_EMAIL}`} target="_blank">
+                  {`${t("help.contact.button")} · ${SUPPORT_EMAIL}`}
+                </Button>
+              </InlineStack>
+            </Card>
           </BlockStack>
         </Layout.Section>
       </Layout>

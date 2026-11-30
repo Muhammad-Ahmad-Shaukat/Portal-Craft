@@ -5,22 +5,20 @@ Nombres de caractères calculés par script (chaque lettre accentuée ou puce co
 ## App name (≤30) — 29
 AccountCraft: Pages de compte
 
-## Subtitle (≤62) — 61
-Factures, suivi et offres dans les comptes clients, sans code
+## Subtitle (≤62) — 62
+Offrez des pages de compte utiles et recevez moins de demandes
 
 ## Introduction (≤100) — 90
 Ajoutez factures, suivi de commande, offres et plus encore aux comptes clients, sans code.
 
-## App details (≤500) — 497
-Donnez à vos clients plus de raisons de se connecter. AccountCraft ajoute des pages utiles aux nouveaux comptes clients Shopify : ils se débrouillent seuls et votre boîte mail respire.
+## App details (≤500) — 453
+(Plain paragraphs — Shopify doesn't display bullet lists here.)
 
-Choisissez un modèle, modifiez-le d'un clic : il apparaît dans le menu du compte, à vos couleurs.
+AccountCraft ajoute des pages utiles aux nouveaux comptes clients Shopify : vos clients trouvent leurs réponses seuls et vous recevez moins d'e-mails.
 
-• Factures imprimables et suivi de commande
-• Annulation ou changement d'adresse à temps
-• Offres réservées aux membres, ciblage VIP
-• Liste de souhaits, retours et demandes d'aide
-• Centre d'aide et page contact
+Ils peuvent imprimer leurs factures, suivre leurs commandes et les annuler ou corriger l'adresse dans le délai choisi. Ils profitent aussi d'offres réservées et d'une liste de souhaits.
+
+Choisissez un modèle, modifiez-le en un clic : il apparaît dans le menu du compte, aux couleurs de votre boutique.
 
 ## Features (≤80 each)
 1. (71) Pages prêtes : factures, suivi, offres, liste de souhaits, FAQ, contact

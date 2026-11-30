@@ -121,4 +121,9 @@ export const help = {
       },
     ],
   },
+  contact: {
+    title: "Need more help?",
+    body: "Email us and we'll get back to you, usually within one business day.",
+    button: "Email support",
+  },
 } as const;

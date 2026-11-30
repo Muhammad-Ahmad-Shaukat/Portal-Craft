@@ -7,22 +7,20 @@ AccountCraft: Página de cuenta
 
 > "AccountCraft: Páginas de cuenta" tiene 31 caracteres y no cabe, así que se usa el singular. Alternativa: mantener el nombre en inglés "AccountCraft: Account Pages" (27).
 
-## Subtitle (≤62) — 59
-Añade facturas, seguimiento y ofertas a cuentas, sin código
+## Subtitle (≤62) — 56
+Ofrece páginas de cuenta útiles y recibe menos consultas
 
 ## Introduction (≤100) — 92
 Añade facturas, seguimiento de pedidos, ofertas y más a las cuentas de clientes, sin código.
 
-## App details (≤500) — 496
-Da a tus clientes más motivos para iniciar sesión. AccountCraft añade páginas útiles a las nuevas cuentas de clientes de Shopify: los clientes se ayudan solos y tu bandeja respira.
+## App details (≤500) — 468
+(Plain paragraphs — Shopify doesn't display bullet lists here.)
 
-Elige una plantilla, edítala con un clic y aparece en el menú de la cuenta con el estilo de tu tienda.
+Da a tus clientes más motivos para iniciar sesión. AccountCraft añade páginas útiles a las nuevas cuentas de clientes de Shopify, para que tus clientes se ayuden solos.
 
-• Facturas imprimibles y seguimiento de pedidos
-• Cancelar o cambiar la dirección a tiempo
-• Ofertas exclusivas para clientes VIP
-• Lista de deseos, devoluciones y soporte
-• Centro de ayuda y página de contacto
+Pueden imprimir facturas, seguir pedidos y cancelarlos o corregir la dirección en el plazo que elijas. También ven ofertas exclusivas, su lista de deseos y un formulario de devoluciones.
+
+Elige una plantilla, edítala con un clic y aparecerá sola en el menú de la cuenta, con el estilo de tu tienda.
 
 ## Features (≤80 each)
 1. (78) Páginas listas: facturas, seguimiento, ofertas, lista de deseos, FAQ, contacto

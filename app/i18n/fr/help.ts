@@ -121,4 +121,9 @@ export const help = {
       },
     ],
   },
+  contact: {
+    title: "Besoin d'aide ?",
+    body: "Écrivez-nous et nous vous répondrons, généralement sous un jour ouvré.",
+    button: "Contacter le support",
+  },
 };

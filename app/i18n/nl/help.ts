@@ -121,4 +121,9 @@ export const help = {
       },
     ],
   },
+  contact: {
+    title: "Meer hulp nodig?",
+    body: "Mail ons en we reageren, meestal binnen één werkdag.",
+    button: "Support mailen",
+  },
 };

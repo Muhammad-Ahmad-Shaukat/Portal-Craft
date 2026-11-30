@@ -5,22 +5,20 @@ Character counts are in brackets (limit after the slash).
 ## App name (29/30)
 AccountCraft: Accountpagina's
 
-## Subtitle (62/62)
-Facturen, track & trace en deals in klantaccounts, zonder code
+## Subtitle (≤62) — 59
+Geef klanten handige accountpagina's en krijg minder vragen
 
 ## Introduction (87/100)
 Voeg facturen, track & trace, aanbiedingen en meer toe aan klantaccounts — zonder code.
 
-## App details (494/500)
-Geef klanten meer redenen om in te loggen. AccountCraft voegt handige pagina's toe aan de nieuwe klantaccounts van Shopify. Klanten helpen zichzelf en je inbox blijft rustig.
+## App details (≤500) — 446
+(Plain paragraphs — Shopify doesn't display bullet lists here.)
 
-Kies een template, bewerk hem door op tekst te klikken en hij staat in het accountmenu, in de stijl van je winkel.
+AccountCraft voegt handige pagina's toe aan de nieuwe klantaccounts van Shopify, zodat shoppers zichzelf helpen en je inbox rustig blijft.
 
-• Afdrukbare facturen en track & trace
-• Klanten annuleren of wijzigen hun adres op tijd
-• Deals voor leden, met VIP-targeting
-• Verlanglijst, retouren en supportverzoeken
-• Helpcentrum en contactpagina
+Klanten printen facturen, volgen bestellingen en annuleren of wijzigen het adres binnen de tijd die jij kiest. Ze zien ook exclusieve aanbiedingen, hun verlanglijst en een retourformulier.
+
+Kies een template, pas het met één klik aan en het verschijnt vanzelf in het accountmenu, in de stijl van je winkel.
 
 ## Features (each /80)
 1. (75) Kant-en-klaar: facturen, track & trace, deals, verlanglijst, FAQ en contact

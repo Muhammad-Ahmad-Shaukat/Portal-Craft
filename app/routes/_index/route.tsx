@@ -4,6 +4,7 @@ import { Form, useLoaderData } from "@remix-run/react";
 
 import { login } from "../../shopify.server";
 
+import { PRIVACY_POLICY_URL, SUPPORT_EMAIL } from "../../lib/support";
 import styles from "./styles.module.css";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -22,9 +23,10 @@ export default function App() {
   return (
     <div className={styles.index}>
       <div className={styles.content}>
-        <h1 className={styles.heading}>A short heading about [your app]</h1>
+        <h1 className={styles.heading}>AccountCraft: Account Pages</h1>
         <p className={styles.text}>
-          A tagline about [your app] that describes your value proposition.
+          Give customers helpful account pages — invoices, order tracking, special deals and more — so they need less
+          support.
         </p>
         {showForm && (
           <Form className={styles.form} method="post" action="/auth/login">
@@ -40,18 +42,20 @@ export default function App() {
         )}
         <ul className={styles.list}>
           <li>
-            <strong>Product feature</strong>. Some detail about your feature and
-            its benefit to your customer.
+            <strong>Ready-made pages</strong>. Invoices, order tracking, special deals, wishlist, returns and a help
+            center — live in your customer accounts in minutes.
           </li>
           <li>
-            <strong>Product feature</strong>. Some detail about your feature and
-            its benefit to your customer.
+            <strong>Self-service orders</strong>. Customers cancel or fix their address within the time you set, so
+            you answer fewer emails.
           </li>
           <li>
-            <strong>Product feature</strong>. Some detail about your feature and
-            its benefit to your customer.
+            <strong>No code</strong>. Click-to-edit builder, automatic account menu and your store's own branding.
           </li>
         </ul>
+        <p className={styles.text}>
+          <a href={PRIVACY_POLICY_URL}>Privacy policy</a> · <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+        </p>
       </div>
     </div>
   );
