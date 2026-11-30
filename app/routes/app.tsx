@@ -5,34 +5,36 @@ import { boundary } from "@shopify/shopify-app-remix/server";
 import { AppProvider } from "@shopify/shopify-app-remix/react";
 import { NavMenu } from "@shopify/app-bridge-react";
 import polarisStyles from "@shopify/polaris/build/esm/styles.css?url";
-import polarisEn from "@shopify/polaris/locales/en.json";
-import polarisEs from "@shopify/polaris/locales/es.json";
-import polarisFr from "@shopify/polaris/locales/fr.json";
-import polarisNl from "@shopify/polaris/locales/nl.json";
 
 import { authenticate } from "../shopify.server";
-import { getShop, syncPlan } from "../models/shop.server";
+import { getShop, syncPlanThrottled } from "../models/shop.server";
 import prisma from "../db.server";
 import { AdminLoadingBar, ScreenSkeleton, useScreenChange } from "../components/RouteLoading";
 import { adminLang } from "../i18n/server";
 import { I18nProvider, useT } from "../i18n/react";
-import type { Lang } from "../i18n/core";
+import { dictFor } from "../i18n/core";
+import { polarisTranslations } from "../i18n/polaris.server";
 
-export const links = () => [{ rel: "stylesheet", href: polarisStyles }];
-
-const POLARIS_TRANSLATIONS: Record<Lang, any> = { en: polarisEn, es: polarisEs, fr: polarisFr, nl: polarisNl };
+export const links = () => [
+  // Speed: open connections to Shopify's CDN early (App Bridge script, fonts, images)
+  { rel: "preconnect", href: "https://cdn.shopify.com" },
+  { rel: "dns-prefetch", href: "https://cdn.shopify.com" },
+  { rel: "stylesheet", href: polarisStyles },
+];
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin, session } = await authenticate.admin(request);
   // Keep the plan in sync with Shopify Managed Pricing on every admin visit
-  const [, shopRow] = await Promise.all([syncPlan(admin, session.shop), getShop(session.shop)]);
+  // The plan check is throttled (at most every 10 min); plan changes also arrive via webhook
+  const [, shopRow] = await Promise.all([syncPlanThrottled(admin, session.shop), getShop(session.shop)]);
   const lang = adminLang(request, shopRow);
   // First visit: remember the Shopify admin language so every screen (and server message) agrees.
   // The merchant can change it any time in Settings › Language.
   if (!shopRow.language) {
     await prisma.shop.update({ where: { shop: session.shop }, data: { language: lang } }).catch(() => undefined);
   }
-  return { apiKey: process.env.SHOPIFY_API_KEY || "", lang };
+  // Only the merchant's language is sent to the browser (app text + Polaris text)
+  return { apiKey: process.env.SHOPIFY_API_KEY || "", lang, messages: dictFor(lang), polaris: polarisTranslations(lang) };
 };
 
 // Speed: the plan sync (a Shopify API call) only runs when the app first opens,
@@ -63,11 +65,11 @@ function Nav() {
 }
 
 export default function App() {
-  const { apiKey, lang } = useLoaderData<typeof loader>();
+  const { apiKey, lang, messages, polaris } = useLoaderData<typeof loader>();
 
   return (
-    <AppProvider isEmbeddedApp apiKey={apiKey} i18n={POLARIS_TRANSLATIONS[lang] ?? polarisEn}>
-      <I18nProvider lang={lang}>
+    <AppProvider isEmbeddedApp apiKey={apiKey} i18n={polaris as any}>
+      <I18nProvider lang={lang} messages={messages}>
         <Nav />
         <AdminLoadingBar />
         <Screen />

@@ -25,9 +25,21 @@ export async function getShopCached(shop: string) {
   return row;
 }
 
+// Speed: ask Shopify for the plan at most once every 10 minutes per store (per server instance).
+// Plan changes still arrive instantly through the app_subscriptions/update webhook.
+const lastPlanSync = new Map<string, number>();
+const PLAN_SYNC_EVERY_MS = 10 * 60_000;
+
+export async function syncPlanThrottled(admin: AdminGraphql, shop: string): Promise<void> {
+  const last = lastPlanSync.get(shop) ?? 0;
+  if (Date.now() - last < PLAN_SYNC_EVERY_MS) return;
+  lastPlanSync.set(shop, Date.now());
+  await syncPlan(admin, shop);
+}
+
 /**
  * Reads the active subscription created by Shopify Managed Pricing and stores
- * the matching plan id. Called on every admin page load (cheap single query).
+ * the matching plan id.
  */
 export async function syncPlan(admin: AdminGraphql, shop: string): Promise<PlanId> {
   let plan: PlanId = "free";

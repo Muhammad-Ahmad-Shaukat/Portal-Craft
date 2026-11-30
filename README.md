@@ -92,3 +92,11 @@ npm run graphql-codegen  # validates every Admin GraphQL query against the 2026-
 | App Store listing | `branding/listing-{es,fr,nl}.md` | — |
 
 TypeScript fails the build if a language misses an admin key. Run `npm run i18n:check` to verify every used key exists and every customer text is translated.
+
+## Database keep-alive (Vercel Cron)
+
+Supabase pauses free projects after about a week without activity. `vercel.json` schedules
+`GET /api/cron/keepalive` once a day (06:00 UTC), which runs one small read query (`SELECT count(*)` on `Shop`).
+
+Set `CRON_SECRET` (any long random string) in Vercel › Settings › Environment Variables — Vercel then sends it
+automatically, and the route rejects any request without it. Check runs in Vercel › Settings › Cron Jobs.

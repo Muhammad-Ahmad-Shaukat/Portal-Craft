@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useFetcher } from "@remix-run/react";
 import { Select } from "@shopify/polaris";
 import { useAppBridge } from "@shopify/app-bridge-react";
-import { LANGS, LANG_LABELS, translate, type Lang } from "../i18n/core";
+import { LANGS, LANG_LABELS } from "../i18n/lang";
 import { useT } from "../i18n/react";
 
 /** Language dropdown. Saves per store; every screen switches right away. */
@@ -17,9 +17,9 @@ export function LanguagePicker({ labelHidden = false }: { labelHidden?: boolean 
   useEffect(() => {
     if (fetcher.state !== "idle" || !fetcher.data?.ok || handled.current === fetcher.data) return;
     handled.current = fetcher.data;
-    // Confirm in the newly chosen language
-    shopify.toast.show(translate((fetcher.data.language || lang) as Lang, "common.languageSaved"));
-  }, [fetcher.state, fetcher.data, shopify, lang]);
+    // The app has already reloaded its text in the new language by now
+    shopify.toast.show(t("common.languageSaved"));
+  }, [fetcher.state, fetcher.data, shopify, t]);
 
   return (
     <Select

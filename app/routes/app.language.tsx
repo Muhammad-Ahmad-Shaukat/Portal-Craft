@@ -2,7 +2,7 @@ import type { ActionFunctionArgs } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { authenticate } from "../shopify.server";
 import prisma from "../db.server";
-import { LANGS } from "../i18n/core";
+import { LANGS } from "../i18n/lang";
 
 /** POST { language: "en" | "es" | "fr" | "nl" | "" } — "" means follow the Shopify admin language */
 export const action = async ({ request }: ActionFunctionArgs) => {
