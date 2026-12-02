@@ -1,17 +1,18 @@
 import type { ActionFunctionArgs } from "@remix-run/node";
-import { authenticate } from "../shopify.server";
+import { verifyWebhook } from "../lib/webhook.server";
 import db from "../db.server";
 
 export const action = async ({ request }: ActionFunctionArgs) => {
-  const { shop, session, topic } = await authenticate.webhook(request);
-
+  // Signature check only: the shop's token can't be refreshed after uninstall (see verifyWebhook).
+  const { shop, topic } = await verifyWebhook(request);
   console.log(`Received ${topic} webhook for ${shop}`);
 
-  // Webhook requests can trigger multiple times and after an app has already been uninstalled.
-  // If this webhook already ran, the session may have been deleted previously.
-  if (session) {
+  // Can run more than once, and after sessions are already gone — deleteMany is safe either way.
+  try {
     await db.session.deleteMany({ where: { shop } });
+  } catch (e) {
+    console.error(`Failed to delete sessions for ${shop}`, e);
+    return new Response(undefined, { status: 500 }); // let Shopify retry
   }
-
   return new Response();
 };

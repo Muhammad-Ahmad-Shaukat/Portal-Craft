@@ -1,10 +1,11 @@
 import type { ActionFunctionArgs } from "@remix-run/node";
-import { authenticate } from "../shopify.server";
+import { verifyWebhook } from "../lib/webhook.server";
 import db from "../db.server";
 
 /** Mandatory GDPR webhooks: customers/data_request, customers/redact, shop/redact */
+// Signature check only (no session load): shop/redact arrives after uninstall, when the token can no longer be refreshed.
 export const action = async ({ request }: ActionFunctionArgs) => {
-  const { shop, topic, payload } = await authenticate.webhook(request);
+  const { shop, topic, payload } = await verifyWebhook(request);
   const p = payload as any;
 
   switch (topic) {
