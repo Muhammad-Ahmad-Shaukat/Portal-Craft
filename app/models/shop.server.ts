@@ -5,11 +5,22 @@ type AdminGraphql = {
   graphql: (query: string, opts?: { variables?: Record<string, unknown> }) => Promise<Response>;
 };
 
+/**
+ * Creates the shop's settings row if it doesn't exist yet. Safe to call many times at once:
+ * on first install several loaders run in parallel, and two plain upserts racing for the same
+ * new row can fail with a unique-key error (P2002), which showed as "Application Error" until reload.
+ * `skipDuplicates` makes the insert "ON CONFLICT DO NOTHING", so the loser just carries on.
+ */
+export async function ensureShop(shop: string) {
+  await prisma.shop.createMany({ data: [{ shop }], skipDuplicates: true });
+}
+
 /** Reads the shop's settings row, creating it the first time. (A plain read is much faster than an upsert.) */
 export async function getShop(shop: string) {
   const existing = await prisma.shop.findUnique({ where: { shop } });
   if (existing) return existing;
-  return prisma.shop.upsert({ where: { shop }, update: {}, create: { shop } });
+  await ensureShop(shop);
+  return prisma.shop.findUniqueOrThrow({ where: { shop } });
 }
 
 // Short in-memory cache for the customer-facing API (each server instance keeps its own copy).
@@ -62,11 +73,8 @@ export async function syncPlan(admin: AdminGraphql, shop: string): Promise<PlanI
     const existing = await getShop(shop);
     return existing.plan as PlanId;
   }
-  await prisma.shop.upsert({
-    where: { shop },
-    update: { plan },
-    create: { shop, plan },
-  });
+  await ensureShop(shop);
+  await prisma.shop.update({ where: { shop }, data: { plan } });
   return plan;
 }
 
