@@ -463,9 +463,10 @@ function OrderChanges({ title, intro }: { title?: string; intro?: string }) {
                   <AddressForm
                     order={o}
                     onClose={() => setMode(null)}
-                    onDone={() => {
+                    onDone={(taxChanged) => {
                       setMode(null);
-                      setDone(tr("The delivery address for order {name} has been updated.", { name: o.name }));
+                      const msg = tr("The delivery address for order {name} has been updated.", { name: o.name });
+                      setDone(taxChanged ? `${msg} ${tr("Tax is different at your new address, so your order total has changed slightly. The store will contact you if anything is needed.")}` : msg);
                       reload();
                     }}
                   />
@@ -530,7 +531,7 @@ function CancelConfirm({
   );
 }
 
-function AddressForm({ order, onClose, onDone }: { order: Order; onClose: () => void; onDone: () => void }) {
+function AddressForm({ order, onClose, onDone }: { order: Order; onClose: () => void; onDone: (taxChanged: boolean) => void }) {
   const a = order.shippingAddress || {};
   const [form, setForm] = useState({
     firstName: a.firstName || "",
@@ -556,8 +557,8 @@ function AddressForm({ order, onClose, onDone }: { order: Order; onClose: () => 
     setBusy(true);
     setErr(null);
     try {
-      await api("/api/order-change", { method: "POST", body: { orderId: order.id, action: "address", address: form } });
-      onDone();
+      const res = await api<{ taxChanged?: boolean }>("/api/order-change", { method: "POST", body: { orderId: order.id, action: "address", address: form } });
+      onDone(Boolean(res?.taxChanged));
     } catch (e: any) {
       setErr(e.message);
       setBusy(false);

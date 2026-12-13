@@ -60,8 +60,8 @@ function ActionModal() {
     setBusy(true);
     setErr(null);
     try {
-      await api("/api/order-change", { method: "POST", body: { orderId: shopify.orderId, ...body } });
-      setDoneMsg(msg);
+      const res = await api<{ taxChanged?: boolean }>("/api/order-change", { method: "POST", body: { orderId: shopify.orderId, ...body } });
+      setDoneMsg(res?.taxChanged ? `${msg} ${tr("Tax is different at your new address, so your order total has changed slightly. The store will contact you if anything is needed.")}` : msg);
       setMode("done");
     } catch (e: any) {
       setErr(e.message);
