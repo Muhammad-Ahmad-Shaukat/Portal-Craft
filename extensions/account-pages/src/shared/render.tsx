@@ -293,14 +293,16 @@ function ResponsiveTable({
   rowKey?: (i: number) => string;
   action?: (i: number) => preact.ComponentChildren;
 }) {
-  const template = columns.map(() => "1fr").join(" ") + (action ? " auto" : "");
+  // Every row is its own grid, so all sizes must be fixed: "auto" would make the button column
+  // wider in rows than in the (empty) header and push the headings out of line.
+  const template = columns.map(() => "minmax(0, 1fr)").join(" ") + (action ? " 140px" : "");
   return (
     <s-query-container containerName="account-table">
       {/* Table layout */}
       <s-box display={`${WIDE} auto, none`}>
-        <s-grid gridTemplateColumns={template} columnGap="base" alignItems="center">
+        <s-grid gridTemplateColumns={template} columnGap="base" alignItems="center" paddingBlock="small-200" paddingInline="small-300">
           {columns.map((c, i) => (
-            <s-box key={`h${i}`} paddingBlock="small-200">
+            <s-box key={`h${i}`}>
               <s-text type="strong" color="subdued">
                 {c}
               </s-text>
@@ -315,7 +317,11 @@ function ResponsiveTable({
               {columns.map((_, ci) => (
                 <s-text key={ci}>{r[ci] || "—"}</s-text>
               ))}
-              {action ? <s-box>{action(ri)}</s-box> : null}
+              {action ? (
+                <s-stack direction="inline" justifyContent="end">
+                  {action(ri)}
+                </s-stack>
+              ) : null}
             </s-grid>
           </s-box>
         ))}
@@ -374,8 +380,8 @@ function InvoiceTable({ title, pageSize, search }: { title?: string; pageSize: n
     <s-section heading={title || undefined}>
       <s-stack direction="block" gap="base">
         {search ? (
-          <s-stack direction="inline" gap="small" alignItems="end">
-            <s-box inlineSize="100%">
+          <s-grid gridTemplateColumns={applied ? "minmax(0, 1fr) auto auto" : "minmax(0, 1fr) auto"} columnGap="small" alignItems="end">
+            <s-box>
               <s-text-field
                 label={tr("Search by order or PO number")}
                 value={query}
@@ -398,7 +404,7 @@ function InvoiceTable({ title, pageSize, search }: { title?: string; pageSize: n
                 {tr("Clear")}
               </s-button>
             ) : null}
-          </s-stack>
+          </s-grid>
         ) : null}
         {loading ? <Loading /> : null}
         {error ? <ErrorNote error={error} retry={reload} /> : null}
