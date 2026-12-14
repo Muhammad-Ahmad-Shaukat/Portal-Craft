@@ -17,8 +17,8 @@ import prisma from "../db.server";
  *   body: { topic, shop, sent_at, test, order: <Shopify's order webhook payload> }
  */
 
-/** Total time we wait for the merchant's server. Shopify only waits a few seconds for our reply,
- * so this has to stay short (we always answer Shopify with 200, whatever the merchant's server does). */
+/** Time we wait for the merchant's server on each try. Failed tries are retried by the queue
+ * (app/lib/order-queue.server.ts), so a slow server is never a lost order. */
 const TIMEOUT_MS = 4000;
 const USER_AGENT = "AccountCraft-Webhooks/1.0";
 
@@ -98,6 +98,9 @@ type DeliverArgs = {
   eventId?: string | null;
   orderId?: string | null;
   orderName?: string | null;
+  /** Queue job this call belongs to, and which try it is (for the delivery log) */
+  jobId?: string | null;
+  attempt?: number;
 };
 
 export type DeliveryResult = { ok: boolean; status: number | null; error: string | null; durationMs: number };
@@ -143,6 +146,8 @@ export async function deliverOrderWebhook(a: DeliverArgs): Promise<DeliveryResul
     .create({
       data: {
         shop: a.shop,
+        jobId: a.jobId || null,
+        attempt: a.attempt ?? 1,
         eventId: a.eventId || null,
         orderId: a.orderId || null,
         orderName: a.orderName || null,

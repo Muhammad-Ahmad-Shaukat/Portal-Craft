@@ -28,6 +28,7 @@ import {
   sampleOrder,
   trimDeliveries,
 } from "../lib/order-webhook.server";
+import { processJob, retryFailed } from "../lib/order-queue.server";
 import { useT } from "../i18n/react";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -37,20 +38,31 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     where: { shop: session.shop },
     orderBy: { createdAt: "desc" },
     take: 20,
-    select: { id: true, orderName: true, test: true, ok: true, status: true, error: true, durationMs: true, createdAt: true },
+    select: { id: true, orderName: true, test: true, ok: true, status: true, error: true, durationMs: true, attempt: true, createdAt: true },
   });
+  const [waiting, failed] = await Promise.all([
+    prisma.orderWebhookJob.count({ where: { shop: session.shop, status: { in: ["pending", "processing"] } } }),
+    prisma.orderWebhookJob.findMany({
+      where: { shop: session.shop, status: "failed" },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: { id: true, orderName: true, attempts: true, lastError: true, lastStatus: true, createdAt: true },
+    }),
+  ]);
   return json({
     plan: s.plan as PlanId,
     url: s.orderWebhookUrl ?? "",
     enabled: s.orderWebhookEnabled,
     secret: s.orderWebhookSecret ?? "",
     deliveries,
+    queue: { waiting, failed },
   });
 };
 
 type ActionData =
   | { intent: "save"; ok: true }
   | { intent: "rotate"; ok: true }
+  | { intent: "retry"; ok: true; count: number }
   | { intent: "test"; ok: boolean; status: number | null; error: string | null }
   | { intent: string; ok: false; error: string };
 
@@ -85,6 +97,20 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     return json<ActionData>({ intent, ok: true });
   }
 
+  if (intent === "retry") {
+    const jobId = b.jobId ? String(b.jobId) : undefined;
+    const count = await retryFailed(shop, jobId);
+    // Send a few straight away; the queue (cron every 5 minutes) sends the rest
+    const ids = await prisma.orderWebhookJob.findMany({
+      where: { shop, status: "pending", ...(jobId ? { id: jobId } : {}) },
+      orderBy: { createdAt: "asc" },
+      take: 10,
+      select: { id: true },
+    });
+    for (const { id } of ids) await processJob(id);
+    return json<ActionData>({ intent, ok: true, count });
+  }
+
   if (intent === "test") {
     if (!s.orderWebhookUrl || !s.orderWebhookSecret) return json<ActionData>({ intent, ok: false, error: "needUrl" });
     const order = sampleOrder(shop);
@@ -111,6 +137,7 @@ export default function Webhooks() {
   const save = useFetcher<ActionData>({ key: "webhook-save" });
   const rotate = useFetcher<ActionData>({ key: "webhook-rotate" });
   const test = useFetcher<ActionData>({ key: "webhook-test" });
+  const retry = useFetcher<ActionData>({ key: "webhook-retry" });
   const [url, setUrl] = useState(data.url);
   const [enabled, setEnabled] = useState(data.url ? data.enabled : true);
   const [urlError, setUrlError] = useState<string | undefined>();
@@ -119,7 +146,7 @@ export default function Webhooks() {
 
   // Show one toast / error per server reply
   useEffect(() => {
-    for (const f of [save, rotate, test]) {
+    for (const f of [save, rotate, test, retry]) {
       const d = f.data;
       if (f.state !== "idle" || !d || handled.current.has(d)) continue;
       handled.current.add(d);
@@ -130,6 +157,8 @@ export default function Webhooks() {
         } else if ("error" in d && d.error) {
           setUrlError(t(`webhooks.errors.${d.error}`));
         }
+      } else if (d.intent === "retry" && d.ok) {
+        shopify.toast.show(t("webhooks.queue.retried", { count: "count" in d ? d.count : 0 }));
       } else if (d.intent === "rotate" && d.ok) {
         shopify.toast.show(t("webhooks.secret.rotated"));
       } else if (d.intent === "test") {
@@ -142,7 +171,7 @@ export default function Webhooks() {
           });
       }
     }
-  }, [save.state, save.data, rotate.state, rotate.data, test.state, test.data, shopify, t]);
+  }, [save.state, save.data, rotate.state, rotate.data, test.state, test.data, retry.state, retry.data, shopify, t]);
 
   const post = (f: typeof save, body: Record<string, unknown>) =>
     f.submit(JSON.stringify(body) as any, { method: "post", encType: "application/json" });
@@ -262,6 +291,54 @@ export default function Webhooks() {
           </Card>
         </Layout.AnnotatedSection>
 
+        <Layout.AnnotatedSection title={t("webhooks.queue.title")} description={t("webhooks.queue.description")}>
+          <Card>
+            <BlockStack gap="300">
+              <InlineStack gap="200">
+                <Badge tone={data.queue.waiting ? "attention" : undefined}>
+                  {t("webhooks.queue.waiting", { count: data.queue.waiting })}
+                </Badge>
+                <Badge tone={data.queue.failed.length ? "critical" : "success"}>
+                  {t("webhooks.queue.failed", { count: data.queue.failed.length })}
+                </Badge>
+              </InlineStack>
+              {data.queue.failed.length ? (
+                <BlockStack gap="200">
+                  {data.queue.failed.map((j) => (
+                    <InlineStack key={j.id} align="space-between" blockAlign="center" gap="200" wrap={false}>
+                      <BlockStack gap="050">
+                        <Text as="span" fontWeight="semibold">
+                          {j.orderName || "—"}
+                        </Text>
+                        <Text as="span" tone="subdued" variant="bodySm">
+                          {new Date(j.createdAt).toLocaleString(lang)} · {t("webhooks.queue.tries", { count: j.attempts })}
+                          {j.lastError ? ` · ${t(`webhooks.errors.${j.lastError}`)}` : ""}
+                        </Text>
+                      </BlockStack>
+                      <Button
+                        size="slim"
+                        disabled={locked}
+                        onClick={() => post(retry, { intent: "retry", jobId: j.id })}
+                      >
+                        {t("webhooks.queue.retry")}
+                      </Button>
+                    </InlineStack>
+                  ))}
+                  <InlineStack>
+                    <Button disabled={locked} loading={retry.state !== "idle"} onClick={() => post(retry, { intent: "retry" })}>
+                      {t("webhooks.queue.retryAll")}
+                    </Button>
+                  </InlineStack>
+                </BlockStack>
+              ) : (
+                <Text as="p" tone="subdued">
+                  {t("webhooks.queue.allGood")}
+                </Text>
+              )}
+            </BlockStack>
+          </Card>
+        </Layout.AnnotatedSection>
+
         <Layout.AnnotatedSection title={t("webhooks.log.title")} description={t("webhooks.log.description")}>
           <Card padding="0">
             {data.deliveries.length === 0 ? (
@@ -287,6 +364,7 @@ export default function Webhooks() {
                             {d.orderName || "—"}
                           </Text>
                           {d.test ? <Badge size="small">{t("webhooks.log.test")}</Badge> : null}
+                          {d.attempt > 1 ? <Badge size="small">{t("webhooks.log.attempt", { n: d.attempt })}</Badge> : null}
                         </InlineStack>
                         <Text as="span" tone="subdued" variant="bodySm">
                           {new Date(d.createdAt).toLocaleString(lang)} · {t("webhooks.log.time", { ms: d.durationMs })}

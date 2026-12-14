@@ -34,6 +34,17 @@ export const webhooks = {
     failed: "La prueba falló: {reason}",
     needUrl: "Primero guarda una URL.",
   },
+  queue: {
+    title: "Cola",
+    description: "Cada pedido nuevo se guarda aquí primero, para que no se pierda ninguno. Si tu servidor no responde, lo seguimos intentando durante unos 2 días.",
+    waiting: "Pendientes de enviar: {count}",
+    failed: "Fallidos: {count}",
+    allGood: "Nada ha fallado. Todos los pedidos se entregaron o están en camino.",
+    tries: "{count} intentos",
+    retry: "Volver a enviar",
+    retryAll: "Volver a enviar todos los fallidos",
+    retried: "{count} pedido(s) enviado(s) de nuevo",
+  },
   log: {
     title: "Envíos recientes",
     description: "Las últimas 20 llamadas a tu URL. Aquí no se guarda el contenido de los pedidos.",
@@ -45,6 +56,7 @@ export const webhooks = {
     success: "Entregado",
     failed: "Fallido",
     time: "{ms} ms",
+    attempt: "Intento {n}",
   },
   dev: {
     title: "Para tu desarrollador",
@@ -53,7 +65,7 @@ export const webhooks = {
     body: "El cuerpo contiene topic, shop, sent_at, test y order. El pedido usa el formato estándar del webhook de pedidos de Shopify.",
     verify: "Para comprobar una llamada, calcula un HMAC-SHA256 del cuerpo sin procesar con tu clave, codifícalo en base64 y compáralo con X-AccountCraft-Hmac-Sha256.",
     retries:
-      "Tu servidor debe responder con un estado 2xx en menos de 4 segundos. Las llamadas fallidas se muestran arriba y no se vuelven a enviar.",
+      "Si tu servidor no responde con un estado 2xx en 4 segundos, lo intentamos de nuevo tras unos 5, 15 y 30 minutos, y después con menos frecuencia durante hasta 2 días. Los pedidos que sigan fallando aparecen en Cola, donde puedes volver a enviarlos. En casos poco frecuentes, el mismo pedido puede llegar dos veces; usa X-AccountCraft-Webhook-Id para ignorar repeticiones.",
   },
   errors: {
     url_invalid: "No parece una dirección web válida.",
@@ -64,6 +76,7 @@ export const webhooks = {
     network: "no pudimos conectar con tu servidor",
     redirect: "tu servidor respondió con una redirección; usa la URL final",
     http_status: "tu servidor respondió con un error",
+    disabled: "los webhooks de pedidos se desactivaron",
     locked: "Esto requiere el plan Premium.",
   },
 };

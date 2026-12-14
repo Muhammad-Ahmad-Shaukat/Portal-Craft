@@ -21,7 +21,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       await db.orderChange.deleteMany({ where: { shop, customerId } });
       // Order webhook log rows hold only the order id/number, but remove them for the customer's orders too
       const orderIds: string[] = (p?.orders_to_redact ?? []).map((id: number | string) => `gid://shopify/Order/${id}`);
-      if (orderIds.length) await db.webhookDelivery.deleteMany({ where: { shop, orderId: { in: orderIds } } });
+      if (orderIds.length) {
+        await db.webhookDelivery.deleteMany({ where: { shop, orderId: { in: orderIds } } });
+        await db.orderWebhookJob.deleteMany({ where: { shop, orderId: { in: orderIds } } });
+      }
       break;
     }
     case "SHOP_REDACT":
@@ -32,6 +35,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         db.supportRequest.deleteMany({ where: { shop } }),
         db.orderChange.deleteMany({ where: { shop } }),
         db.webhookDelivery.deleteMany({ where: { shop } }),
+        db.orderWebhookJob.deleteMany({ where: { shop } }),
         db.session.deleteMany({ where: { shop } }),
         db.shop.deleteMany({ where: { shop } }),
       ]);

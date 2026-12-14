@@ -34,6 +34,17 @@ export const webhooks = {
     failed: "Échec du test : {reason}",
     needUrl: "Enregistrez d'abord une URL.",
   },
+  queue: {
+    title: "File d'attente",
+    description: "Chaque nouvelle commande est d'abord enregistrée ici, pour qu'aucune ne soit perdue. Si votre serveur est indisponible, nous réessayons pendant environ 2 jours.",
+    waiting: "En attente d'envoi : {count}",
+    failed: "En échec : {count}",
+    allGood: "Aucun échec. Toutes les commandes ont été envoyées ou sont en cours d'envoi.",
+    tries: "{count} essais",
+    retry: "Renvoyer",
+    retryAll: "Renvoyer toutes les commandes en échec",
+    retried: "{count} commande(s) renvoyée(s)",
+  },
   log: {
     title: "Envois récents",
     description: "Les 20 derniers appels vers votre URL. Le contenu des commandes n'est pas conservé ici.",
@@ -45,6 +56,7 @@ export const webhooks = {
     success: "Envoyé",
     failed: "Échec",
     time: "{ms} ms",
+    attempt: "Essai {n}",
   },
   dev: {
     title: "Pour votre développeur",
@@ -53,7 +65,7 @@ export const webhooks = {
     body: "Le corps contient topic, shop, sent_at, test et order. La commande suit le format standard des webhooks de commande Shopify.",
     verify: "Pour vérifier un appel, calculez un HMAC-SHA256 du corps brut avec votre clé, encodez-le en base64 et comparez-le à X-AccountCraft-Hmac-Sha256.",
     retries:
-      "Votre serveur doit répondre avec un statut 2xx en moins de 4 secondes. Les appels en échec sont affichés ci-dessus et ne sont pas renvoyés.",
+      "Si votre serveur ne répond pas avec un statut 2xx en moins de 4 secondes, nous réessayons après environ 5, 15 et 30 minutes, puis moins souvent pendant 2 jours maximum. Les commandes toujours en échec apparaissent dans File d'attente, où vous pouvez les renvoyer. Dans de rares cas, une même commande peut arriver deux fois ; utilisez X-AccountCraft-Webhook-Id pour ignorer les doublons.",
   },
   errors: {
     url_invalid: "Cette adresse web ne semble pas valide.",
@@ -64,6 +76,7 @@ export const webhooks = {
     network: "impossible de se connecter à votre serveur",
     redirect: "votre serveur a répondu par une redirection ; utilisez plutôt l'URL finale",
     http_status: "votre serveur a répondu par une erreur",
+    disabled: "les webhooks de commande ont été désactivés",
     locked: "Cette fonction nécessite le forfait Premium.",
   },
 };

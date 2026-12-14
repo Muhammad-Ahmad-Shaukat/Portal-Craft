@@ -34,6 +34,17 @@ export const webhooks = {
     failed: "Test mislukt: {reason}",
     needUrl: "Sla eerst een URL op.",
   },
+  queue: {
+    title: "Wachtrij",
+    description: "Elke nieuwe bestelling wordt eerst hier opgeslagen, zodat er geen verloren gaat. Als je server niet bereikbaar is, blijven we het ongeveer 2 dagen proberen.",
+    waiting: "Wacht op verzending: {count}",
+    failed: "Mislukt: {count}",
+    allGood: "Niets mislukt. Alle bestellingen zijn afgeleverd of onderweg.",
+    tries: "{count} pogingen",
+    retry: "Opnieuw versturen",
+    retryAll: "Alle mislukte opnieuw versturen",
+    retried: "{count} bestelling(en) opnieuw verstuurd",
+  },
   log: {
     title: "Recente verzendingen",
     description: "De laatste 20 oproepen naar je URL. De inhoud van bestellingen wordt hier niet bewaard.",
@@ -45,6 +56,7 @@ export const webhooks = {
     success: "Afgeleverd",
     failed: "Mislukt",
     time: "{ms} ms",
+    attempt: "Poging {n}",
   },
   dev: {
     title: "Voor je ontwikkelaar",
@@ -53,7 +65,7 @@ export const webhooks = {
     body: "De body bevat topic, shop, sent_at, test en order. De bestelling heeft het standaardformaat van de Shopify-bestellingswebhook.",
     verify: "Controleer een oproep door een HMAC-SHA256 van de ruwe body te berekenen met je sleutel, die in base64 te coderen en te vergelijken met X-AccountCraft-Hmac-Sha256.",
     retries:
-      "Je server moet binnen 4 seconden antwoorden met een 2xx-status. Mislukte oproepen staan hierboven en worden niet opnieuw verstuurd.",
+      "Als je server niet binnen 4 seconden antwoordt met een 2xx-status, proberen we het opnieuw na ongeveer 5, 15 en 30 minuten, en daarna minder vaak tot 2 dagen lang. Bestellingen die blijven mislukken staan onder Wachtrij, waar je ze opnieuw kunt versturen. In zeldzame gevallen kan dezelfde bestelling twee keer aankomen; gebruik X-AccountCraft-Webhook-Id om herhalingen te negeren.",
   },
   errors: {
     url_invalid: "Dat lijkt geen geldig webadres.",
@@ -64,6 +76,7 @@ export const webhooks = {
     network: "we konden geen verbinding maken met je server",
     redirect: "je server antwoordde met een doorverwijzing; gebruik de uiteindelijke URL",
     http_status: "je server antwoordde met een fout",
+    disabled: "bestellingswebhooks zijn uitgezet",
     locked: "Hiervoor is het Premium-abonnement nodig.",
   },
 };

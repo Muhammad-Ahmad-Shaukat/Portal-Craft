@@ -6,7 +6,7 @@ import { Badge, BlockStack, Box, Button, ButtonGroup, Card, Divider, Icon, Inlin
 import { CheckIcon } from "@shopify/polaris-icons";
 import { authenticate } from "../shopify.server";
 import { syncPlan } from "../models/shop.server";
-import { PLAN_ORDER, PLANS, planRank, yearlySavingPercent, type PlanId } from "../lib/plans";
+import { PLAN_ORDER, PLANS, planRank, yearlySavingPercent } from "../lib/plans";
 import { useT } from "../i18n/react";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {

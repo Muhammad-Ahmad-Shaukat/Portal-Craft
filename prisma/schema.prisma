@@ -135,11 +135,42 @@ model OrderChange {
   @@index([shop, createdAt])
 }
 
+/// Premium: queue of orders waiting to be sent to the merchant's webhook URL.
+/// Every new order is saved here first, so nothing is lost if their server is down: failed sends
+/// are retried with growing gaps. The order contents are deleted once delivered.
+model OrderWebhookJob {
+  id            String    @id @default(cuid())
+  shop          String
+  /// X-Shopify-Webhook-Id, so an order Shopify notifies twice is only queued once
+  eventId       String
+  orderId       String?
+  orderName     String?
+  /// The order as Shopify sent it. Cleared after delivery
+  payload       Json?
+  /// pending | processing | delivered | failed | skipped
+  status        String    @default("pending")
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now())
+  lockedAt      DateTime?
+  lastError     String?
+  lastStatus    Int?
+  deliveredAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([shop, eventId])
+  @@index([status, nextAttemptAt])
+  @@index([shop, status])
+}
+
 /// Premium: one row per call to the merchant's order webhook (no order contents are stored)
 model WebhookDelivery {
   id         String   @id @default(cuid())
   shop       String
-  /// X-Shopify-Webhook-Id, so a webhook Shopify sends twice is only forwarded once. Empty for test calls
+  /// The queued order this attempt belongs to (empty for test calls)
+  jobId      String?
+  attempt    Int      @default(1)
+  /// X-Shopify-Webhook-Id of the order event. Empty for test calls
   eventId    String?
   orderId    String?
   orderName  String?
@@ -151,6 +182,5 @@ model WebhookDelivery {
   durationMs Int      @default(0)
   createdAt  DateTime @default(now())
 
-  @@unique([shop, eventId])
   @@index([shop, createdAt])
 }

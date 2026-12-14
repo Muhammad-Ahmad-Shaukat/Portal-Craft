@@ -34,6 +34,17 @@ export const webhooks = {
     failed: "Test failed: {reason}",
     needUrl: "Save a URL first.",
   },
+  queue: {
+    title: "Queue",
+    description: "Every new order is saved here first, so none are lost. If your server is down, we keep trying for about 2 days.",
+    waiting: "Waiting to send: {count}",
+    failed: "Failed: {count}",
+    allGood: "Nothing failed. All orders were delivered or are on their way.",
+    tries: "{count} tries",
+    retry: "Send again",
+    retryAll: "Send all failed again",
+    retried: "{count} order(s) sent again",
+  },
   log: {
     title: "Recent deliveries",
     description: "The last 20 calls to your URL. Order contents are not stored here.",
@@ -45,6 +56,7 @@ export const webhooks = {
     success: "Delivered",
     failed: "Failed",
     time: "{ms} ms",
+    attempt: "Try {n}",
   },
   dev: {
     title: "For your developer",
@@ -53,7 +65,7 @@ export const webhooks = {
     body: "The body contains topic, shop, sent_at, test and order. The order is Shopify's standard order webhook payload.",
     verify: "To check a call, compute an HMAC-SHA256 of the raw body using your secret, base64-encode it, and compare it with X-AccountCraft-Hmac-Sha256.",
     retries:
-      "Your server should reply with a 2xx status within 4 seconds. Calls that fail are shown above and are not sent again.",
+      "If your server doesn't reply with a 2xx status within 4 seconds, we try again after about 5, 15 and 30 minutes, then less often for up to 2 days. Orders that still fail are listed under Queue, where you can send them again. The same order can arrive twice in rare cases; use X-AccountCraft-Webhook-Id to ignore repeats.",
   },
   errors: {
     url_invalid: "That doesn't look like a valid web address.",
@@ -64,6 +76,7 @@ export const webhooks = {
     network: "we couldn't connect to your server",
     redirect: "your server replied with a redirect; use the final URL instead",
     http_status: "your server replied with an error",
+    disabled: "order webhooks were switched off",
     locked: "This needs the Premium plan.",
   },
 } as const;
