@@ -2,6 +2,8 @@ import type { LoaderFunctionArgs, ActionFunctionArgs } from "@remix-run/node";
 import { handle, HttpError, requireCustomer, signInvoice } from "../lib/storefront.server";
 import { hasPlan } from "../lib/plans";
 import { getInvoiceSettings, listInvoiceRows } from "../lib/invoice-module.server";
+import { isExternalSource } from "../lib/external-orders";
+import { listExternalRows } from "../lib/external-orders.server";
 import { customerLang } from "../i18n/server";
 
 /**
@@ -15,12 +17,11 @@ export const loader = async ({ request }: LoaderFunctionArgs) =>
     const p = new URL(request.url).searchParams;
     const lang = customerLang(request);
     const settings = await getInvoiceSettings(shop);
-    const result = await listInvoiceRows(admin, cid, settings, {
-      size: Number(p.get("size")) || 10,
-      after: p.get("after") || undefined,
-      q: p.get("q") || "",
-      lang,
-    });
+    const opts = { size: Number(p.get("size")) || 10, after: p.get("after") || undefined, q: p.get("q") || "", lang };
+    // Orders sent through the Orders API (options 2 and 3), or the customer's Shopify orders (option 1)
+    const result = isExternalSource(settings.orderSource)
+      ? await listExternalRows(admin, shop, cid, settings, opts)
+      : await listInvoiceRows(admin, cid, settings, opts);
     return {
       ...result,
       rows: result.rows.map((r: { id: string; cells: string[] }) => ({ ...r, invoiceUrl: signInvoice(shop, r.id, cid, undefined, lang) })),

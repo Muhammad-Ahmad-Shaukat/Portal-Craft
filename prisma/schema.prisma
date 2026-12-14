@@ -200,6 +200,45 @@ model InvoiceSettings {
   /// Custom invoice design (HTML + CSS + Liquid)
   template        String?
   templateEnabled Boolean  @default(false)
+  /// Where the invoice table's orders come from: "shopify" | "external_products" | "external"
+  orderSource     String   @default("shopify")
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+}
+
+/// Orders that live outside Shopify, sent by the merchant's system through /api/v1/orders (Premium).
+model ExternalOrder {
+  id                String   @id @default(cuid())
+  shop              String
+  /// The merchant's own order id; sending it again updates the order
+  externalId        String
+  /// Order number customers see (defaults to externalId)
+  name              String
+  poNumber          String?
+  /// Whose order it is: matched to the logged-in customer by Shopify customer id or email
+  customerId        String?
+  customerEmail     String?
+  customerName      String?
+  company           String?
+  currency          String
+  issuedAt          DateTime
+  financialStatus   String
+  fulfillmentStatus String?
+  /// Line items, addresses, money totals, tax lines, note and custom field values
+  data              Json
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([shop, externalId])
+  @@index([shop, customerId, issuedAt])
+  @@index([shop, customerEmail, issuedAt])
+}
+
+/// Call counters for the merchant APIs, per store and time window ("m:2026-12-14T10:05", "d:2026-12-14")
+model ApiUsage {
+  shop   String
+  window String
+  count  Int    @default(0)
+
+  @@id([shop, window])
 }

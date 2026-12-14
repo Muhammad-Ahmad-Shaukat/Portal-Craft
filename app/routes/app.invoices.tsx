@@ -10,6 +10,7 @@ import {
   Button,
   Card,
   Checkbox,
+  ChoiceList,
   InlineStack,
   Layout,
   Page,
@@ -39,10 +40,20 @@ import { getInvoiceOrder } from "../lib/orders.server";
 import { INVOICE_LABELS } from "../i18n/customer";
 import { normalizeLang } from "../i18n/core";
 import { useT } from "../i18n/react";
+import prisma from "../db.server";
+import { usageToday } from "../lib/api-auth.server";
+import { ORDER_SOURCES, isExternalSource, type OrderSource } from "../lib/external-orders";
+import { OrdersApiGuide } from "../components/OrdersApiGuide";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { session } = await authenticate.admin(request);
-  const [s, settings] = await Promise.all([getShop(session.shop), getInvoiceSettings(session.shop)]);
+  const [s, settings, usedToday, stored] = await Promise.all([
+    getShop(session.shop),
+    getInvoiceSettings(session.shop),
+    usageToday(session.shop),
+    prisma.externalOrder.count({ where: { shop: session.shop } }),
+  ]);
+  const appUrl = (process.env.SHOPIFY_APP_URL || "").replace(/\/$/, "");
   return json({
     plan: s.plan as PlanId,
     columns: settings.columns,
@@ -52,8 +63,12 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     template: settings.template ?? "",
     templateEnabled: settings.templateEnabled,
     starter: STARTER_TEMPLATE,
-    apiUrl: `${(process.env.SHOPIFY_APP_URL || "").replace(/\/$/, "")}/api/v1/invoice-fields`,
+    apiUrl: `${appUrl}/api/v1/invoice-fields`,
+    appUrl,
     shop: session.shop,
+    orderSource: settings.orderSource as OrderSource,
+    usedToday,
+    stored,
   });
 };
 
@@ -114,7 +129,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       const err = checkTemplate(template);
       if (err) return json<ActionData>({ intent, ok: false, error: "template", templateError: err });
     }
-    await saveInvoiceSettings(shop, { fields, columns, template: template.trim() ? template : null, templateEnabled });
+    const orderSource = ORDER_SOURCES.includes(b.orderSource) ? (b.orderSource as OrderSource) : "shopify";
+    await saveInvoiceSettings(shop, { fields, columns, template: template.trim() ? template : null, templateEnabled, orderSource });
     return json<ActionData>({ intent, ok: true });
   }
 
@@ -162,17 +178,19 @@ export default function InvoiceModule() {
   const keyF = useFetcher<ActionData>({ key: "invoice-key" });
   const preview = useFetcher<ActionData>({ key: "invoice-preview" });
 
-  const initial = { columns: data.columns, fields: data.fields, template: data.template, templateEnabled: data.templateEnabled };
+  const initial = { columns: data.columns, fields: data.fields, template: data.template, templateEnabled: data.templateEnabled, orderSource: data.orderSource };
   const [saved, setSaved] = useState(initial);
   const [columns, setColumns] = useState<InvoiceColumn[]>(data.columns);
   const [fields, setFields] = useState<InvoiceField[]>(data.fields);
   const [template, setTemplate] = useState(data.template);
   const [templateEnabled, setTemplateEnabled] = useState(data.templateEnabled);
+  const [orderSource, setOrderSource] = useState<OrderSource>(data.orderSource);
   const [previewOrder, setPreviewOrder] = useState("");
   const [newKey, setNewKey] = useState<string | null>(null);
   const [templateError, setTemplateError] = useState<string | null>(null);
   const handled = useRef(new Set<unknown>());
-  const draft = { columns, fields, template, templateEnabled };
+  const draft = { columns, fields, template, templateEnabled, orderSource };
+  const external = isExternalSource(orderSource);
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
 
   useEffect(() => {
@@ -204,6 +222,15 @@ export default function InvoiceModule() {
     setFields(saved.fields);
     setTemplate(saved.template);
     setTemplateEnabled(saved.templateEnabled);
+    setOrderSource(saved.orderSource);
+  };
+  const copyText = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      shopify.toast.show(t("invoiceModule.orders.copied"));
+    } catch {
+      /* clipboard blocked: the text is on screen to select */
+    }
   };
 
   // ---- columns
@@ -241,6 +268,36 @@ export default function InvoiceModule() {
             </Banner>
           </Layout.Section>
         ) : null}
+
+        {/* ---------------- Where the orders come from ---------------- */}
+        <Layout.AnnotatedSection title={t("invoiceModule.source.title")} description={t("invoiceModule.source.description")}>
+          <Card>
+            <BlockStack gap="300">
+              <ChoiceList
+                title={t("invoiceModule.source.title")}
+                titleHidden
+                disabled={locked}
+                choices={ORDER_SOURCES.map((src, i) => ({
+                  value: src,
+                  label: (
+                    <InlineStack gap="200" blockAlign="center">
+                      <Text as="span" fontWeight="semibold">{`${i + 1}. ${t(`invoiceModule.source.${src}.label`)}`}</Text>
+                      {src === "shopify" ? <Badge>{t("invoiceModule.source.default")}</Badge> : <Badge tone="info">{t("invoiceModule.source.usesApi")}</Badge>}
+                    </InlineStack>
+                  ),
+                  helpText: t(`invoiceModule.source.${src}.help`),
+                }))}
+                selected={[orderSource]}
+                onChange={(v) => setOrderSource(v[0] as OrderSource)}
+              />
+              {orderSource !== data.orderSource ? (
+                <Banner tone="warning">
+                  <p>{t("invoiceModule.source.unsaved")}</p>
+                </Banner>
+              ) : null}
+            </BlockStack>
+          </Card>
+        </Layout.AnnotatedSection>
 
         {/* ---------------- Columns ---------------- */}
         <Layout.AnnotatedSection title={t("invoiceModule.columns.title")} description={t("invoiceModule.columns.description")}>
@@ -323,6 +380,11 @@ export default function InvoiceModule() {
               <Text as="p" tone="subdued" variant="bodySm">
                 {t("invoiceModule.columns.howToShow")}
               </Text>
+              {external && columns.some((c) => c.source.startsWith("mf:")) ? (
+                <Banner tone="warning">
+                  <p>{t("invoiceModule.columns.externalMf")}</p>
+                </Banner>
+              ) : null}
             </BlockStack>
           </Card>
         </Layout.AnnotatedSection>
@@ -452,6 +514,13 @@ export default function InvoiceModule() {
                   {data.hasKey ? t("invoiceModule.api.rotate") : t("invoiceModule.api.create")}
                 </Button>
               </InlineStack>
+              {external ? (
+                <Text as="p" variant="bodySm" tone="subdued">
+                  {t("invoiceModule.api.externalNote")}
+                </Text>
+              ) : null}
+              {external ? null : (
+                <>
               <Text as="p" variant="bodySm" tone="subdued">
                 {t("invoiceModule.api.howTo")}
               </Text>
@@ -470,9 +539,30 @@ export default function InvoiceModule() {
               <Text as="p" variant="bodySm" tone="subdued">
                 {t("invoiceModule.api.rules", { bytes: INVOICE_LIMITS.payloadBytes })}
               </Text>
+                </>
+              )}
             </BlockStack>
           </Card>
         </Layout.AnnotatedSection>
+
+        {/* ---------------- Orders API (options 2 and 3) ---------------- */}
+        {external ? (
+          <Layout.AnnotatedSection title={t("invoiceModule.orders.title")} description={t(`invoiceModule.orders.description.${orderSource}`)}>
+            <Card>
+              <OrdersApiGuide
+                source={orderSource}
+                apiBase={data.appUrl}
+                shop={data.shop}
+                fields={fields}
+                usedToday={data.usedToday}
+                stored={data.stored}
+                hasKey={data.hasKey || Boolean(newKey)}
+                t={t}
+                copy={copyText}
+              />
+            </Card>
+          </Layout.AnnotatedSection>
+        ) : null}
 
         {/* ---------------- Custom invoice design ---------------- */}
         <Layout.AnnotatedSection title={t("invoiceModule.design.title")} description={t("invoiceModule.design.description")}>

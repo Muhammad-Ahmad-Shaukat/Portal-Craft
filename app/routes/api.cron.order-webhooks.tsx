@@ -3,6 +3,7 @@ import { json } from "@remix-run/node";
 import { cleanupJobs, processDueJobs } from "../lib/order-queue.server";
 import { trimDeliveries } from "../lib/order-webhook.server";
 import prisma from "../db.server";
+import { cleanupUsage } from "../lib/api-auth.server";
 
 // Give the queue worker up to a minute per run
 export const config = { maxDuration: 60 };
@@ -24,6 +25,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     // Keep each store's delivery log short
     const shops = await prisma.webhookDelivery.groupBy({ by: ["shop"], _count: { _all: true }, having: { shop: { _count: { gt: 200 } } } });
     await Promise.all(shops.map((s) => trimDeliveries(s.shop)));
+    // Old API call counters (rate limits)
+    await cleanupUsage();
     if (result.sent || result.failed) console.log("Order webhook queue run", result);
     return json({ ok: true, ...result, ...cleaned }, { headers: noStore });
   } catch (e) {

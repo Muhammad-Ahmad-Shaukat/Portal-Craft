@@ -36,6 +36,7 @@ export type InvoiceSettingsView = {
   apiKeyHint: string | null;
   template: string | null;
   templateEnabled: boolean;
+  orderSource: string;
 };
 
 export async function getInvoiceSettings(shop: string): Promise<InvoiceSettingsView> {
@@ -48,21 +49,30 @@ export async function getInvoiceSettings(shop: string): Promise<InvoiceSettingsV
     apiKeyHint: row?.apiKeyHint ?? null,
     template: row?.template ?? null,
     templateEnabled: Boolean(row?.templateEnabled),
+    orderSource: row?.orderSource ?? "shopify",
   };
 }
 
 export async function saveInvoiceSettings(
   shop: string,
-  data: Partial<{ columns: InvoiceColumn[]; fields: InvoiceField[]; template: string | null; templateEnabled: boolean }>,
+  data: Partial<{ columns: InvoiceColumn[]; fields: InvoiceField[]; template: string | null; templateEnabled: boolean; orderSource: string }>,
 ) {
   await prisma.invoiceSettings.upsert({
     where: { shop },
-    create: { shop, columns: (data.columns ?? []) as any, fields: (data.fields ?? []) as any, template: data.template, templateEnabled: data.templateEnabled ?? false },
+    create: {
+      shop,
+      columns: (data.columns ?? []) as any,
+      fields: (data.fields ?? []) as any,
+      template: data.template,
+      templateEnabled: data.templateEnabled ?? false,
+      orderSource: data.orderSource ?? "shopify",
+    },
     update: {
       ...(data.columns ? { columns: data.columns as any } : {}),
       ...(data.fields ? { fields: data.fields as any } : {}),
       ...(data.template !== undefined ? { template: data.template } : {}),
       ...(data.templateEnabled !== undefined ? { templateEnabled: data.templateEnabled } : {}),
+      ...(data.orderSource ? { orderSource: data.orderSource } : {}),
     },
   });
 }

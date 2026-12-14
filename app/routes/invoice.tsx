@@ -2,6 +2,7 @@ import type { LoaderFunctionArgs } from "@remix-run/node";
 import { unauthenticated } from "../shopify.server";
 import { verifyInvoice } from "../lib/storefront.server";
 import { getInvoiceOrder } from "../lib/orders.server";
+import { getExternalInvoice } from "../lib/external-orders.server";
 import { normalizeLang } from "../i18n/core";
 import { customerText, INVOICE_LABELS, PAYMENT_STATUS } from "../i18n/customer";
 import prisma from "../db.server";
@@ -45,7 +46,10 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   }
 
   const { admin } = await unauthenticated.admin(v.shop);
-  const data: any = await getInvoiceOrder(admin, v.orderId);
+  // "ext_…" = an order sent through the Orders API (stored by us); otherwise a Shopify order
+  const data: any = v.orderId.startsWith("ext_")
+    ? await getExternalInvoice(admin, v.shop, v.orderId, v.customerId)
+    : await getInvoiceOrder(admin, v.orderId);
   const o = data?.order;
   if (!o || o.customer?.id !== v.customerId) return new Response("Not found", { status: 404 });
   const shop = data.shop;

@@ -1,10 +1,8 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
-import { unauthenticated } from "../shopify.server";
-import prisma from "../db.server";
 import { HttpError } from "../lib/storefront.server";
-import { hasPlan, type PlanId } from "../lib/plans";
 import { validateFieldValues } from "../lib/invoice-module";
-import { resolveOrder, shopForApiKey, writeOrderFields } from "../lib/invoice-module.server";
+import { resolveOrder, writeOrderFields } from "../lib/invoice-module.server";
+import { apiReply, authenticateApi } from "../lib/api-auth.server";
 
 /**
  * Invoice fields API (Premium). For the merchant's own systems, not for browsers.
@@ -21,42 +19,9 @@ import { resolveOrder, shopForApiKey, writeOrderFields } from "../lib/invoice-mo
  * $app.invoice_fields metafield in Shopify (not in our database).
  */
 
-const reply = (status: number, data: unknown) =>
-  new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
-
-// Simple per-key rate limit (per server instance): 120 calls a minute
-const hits = new Map<string, { at: number; n: number }>();
-function rateLimited(key: string) {
-  const now = Date.now();
-  const h = hits.get(key);
-  if (!h || now - h.at > 60_000) {
-    hits.set(key, { at: now, n: 1 });
-    return false;
-  }
-  h.n++;
-  return h.n > 120;
-}
-
-/** "https://Shop.myshopify.com/" → "shop.myshopify.com"; anything that isn't a myshopify domain → "" */
-function normalizeShop(v: string | null) {
-  const d = (v || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-  return /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(d) ? d : "";
-}
-
-async function auth(request: Request) {
-  const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
-  const found = key ? await shopForApiKey(key) : null;
-  if (!found) throw reply(401, { error: "Invalid or missing API key. Send it as: Authorization: Bearer acik_..." });
-  // The store must be named too, and must be the store the key belongs to: a key can never act on another store
-  const shopHeader = normalizeShop(request.headers.get("x-shop-domain"));
-  if (!shopHeader) throw reply(400, { error: "Missing store. Send it as: X-Shop-Domain: your-store.myshopify.com" });
-  if (shopHeader !== found.shop) throw reply(401, { error: "This API key doesn't belong to that store." });
-  if (rateLimited(key)) throw reply(429, { error: "Too many requests. Max 120 per minute." });
-  const shop = await prisma.shop.findUnique({ where: { shop: found.shop }, select: { plan: true } });
-  if (!shop || !hasPlan(shop.plan as PlanId, "premium")) throw reply(403, { error: "The invoice fields API needs the Premium plan." });
-  const { admin } = await unauthenticated.admin(found.shop);
-  return { shop: found.shop, fields: found.fields, admin };
-}
+const reply = (status: number, data: unknown) => apiReply(status, data);
+// Login, store check, plan and the shared call limits live in api-auth.server.ts (also used by the Orders API)
+const auth = (request: Request) => authenticateApi(request);
 
 function fail(e: unknown) {
   if (e instanceof Response) return e;
