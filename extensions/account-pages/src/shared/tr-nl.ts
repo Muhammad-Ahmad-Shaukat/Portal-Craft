@@ -107,6 +107,8 @@ export const nl: Record<string, string> = {
   "Thanks — we've got your request": "Bedankt — we hebben je verzoek ontvangen",
   "The delivery address for order {name} has been updated.": "Het bezorgadres voor bestelling {name} is bijgewerkt.",
   "The delivery address for order {name} is updated.": "Het bezorgadres voor bestelling {name} is bijgewerkt.",
+  "Tax is different at your new address, so your order total has changed slightly. The store will contact you if anything is needed.":
+    "De belasting is anders op je nieuwe adres, dus het totaal van je bestelling is iets veranderd. De winkel neemt contact met je op als er iets nodig is.",
   "There are no special deals right now. We'll have new offers for you soon — keep an eye on this page!":
     "Er zijn op dit moment geen speciale aanbiedingen. Binnenkort hebben we nieuwe aanbiedingen voor je — houd deze pagina in de gaten!",
   "This can't be undone. If you've already paid {amount}, it goes back to your original payment method.":

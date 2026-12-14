@@ -1,11 +1,11 @@
 import { HttpError } from "./storefront.server";
 
 type Admin = {
-  graphql: (query: string, opts?: { variables?: Record<string, unknown> }) => Promise<Response>;
+  graphql: (query: string, opts?: { variables?: Record<string, unknown>; apiVersion?: any }) => Promise<Response>;
 };
 
-async function gql<T = any>(admin: Admin, query: string, variables?: Record<string, unknown>): Promise<T> {
-  const res = await admin.graphql(query, { variables });
+async function gql<T = any>(admin: Admin, query: string, variables?: Record<string, unknown>, apiVersion?: string): Promise<T> {
+  const res = await admin.graphql(query, apiVersion ? { variables, apiVersion } : { variables });
   const body: any = await res.json();
   if (body.errors) {
     console.error(JSON.stringify(body.errors));
@@ -197,8 +197,70 @@ export interface AddressChange {
   phone?: string;
 }
 
-export async function updateShippingAddress(admin: Admin, order: any, change: AddressChange) {
+// Shipping-address changes use API 2026-10, where Shopify recalculates the order's taxes for the new
+// address (older versions kept the old tax lines). Our installed library predates 2026-10, so it only
+// logs a "not supported" warning for this version; the request itself works.
+// https://shopify.dev/changelog (Updating an order's shipping address recalculates taxes as of 2026-10)
+const ADDRESS_API_VERSION = "2026-10";
+export const TAX_CHANGED_TAG = "AccountCraft: tax changed";
+
+type Money = { amount: string; currencyCode: string };
+export type TaxChange = { direction: "up" | "down"; taxDifference: Money; balanceDue: Money } | null;
+
+async function readOrderTotals(admin: Admin, orderId: string) {
+  const data = await gql(
+    admin,
+    `#graphql
+    query AddressTotals($id: ID!) {
+      order(id: $id) {
+        note
+        totalTaxSet { shopMoney { amount currencyCode } }
+        totalOutstandingSet { shopMoney { amount currencyCode } }
+      }
+    }`,
+    { id: orderId },
+    ADDRESS_API_VERSION,
+  );
+  const o = data?.order;
+  return {
+    note: (o?.note as string | null) ?? "",
+    tax: Number(o?.totalTaxSet?.shopMoney?.amount ?? 0),
+    outstanding: Number(o?.totalOutstandingSet?.shopMoney?.amount ?? 0),
+    currency: (o?.totalTaxSet?.shopMoney?.currencyCode ?? o?.totalOutstandingSet?.shopMoney?.currencyCode ?? "") as string,
+  };
+}
+
+const fmt = (n: number, currency: string) => `${Math.abs(n).toFixed(2)} ${currency}`.trim();
+
+/** Merchant-facing order note, in the app's language when we have it. */
+function taxNote(lang: string, up: boolean, diff: string, balance: string) {
+  const date = new Date().toISOString().slice(0, 10);
+  const L: Record<string, { up: string; down: string }> = {
+    en: {
+      up: `The customer changed the delivery address from their account. Tax at the new address is ${diff} higher, so the order now has a balance due of ${balance}. To collect it, send an invoice from this order. To absorb it, mark the order as paid.`,
+      down: `The customer changed the delivery address from their account. Tax at the new address is ${diff} lower. You can refund the difference to the customer from this order.`,
+    },
+    fr: {
+      up: `Le client a modifié l'adresse de livraison depuis son compte. La taxe à la nouvelle adresse est plus élevée de ${diff} : la commande a maintenant un solde dû de ${balance}. Pour l'encaisser, envoyez une facture depuis cette commande. Pour l'absorber, marquez la commande comme payée.`,
+      down: `Le client a modifié l'adresse de livraison depuis son compte. La taxe à la nouvelle adresse est plus basse de ${diff}. Vous pouvez rembourser la différence au client depuis cette commande.`,
+    },
+    es: {
+      up: `El cliente cambió la dirección de envío desde su cuenta. El impuesto en la nueva dirección es ${diff} más alto, así que el pedido tiene un saldo pendiente de ${balance}. Para cobrarlo, envía una factura desde este pedido. Para asumirlo, marca el pedido como pagado.`,
+      down: `El cliente cambió la dirección de envío desde su cuenta. El impuesto en la nueva dirección es ${diff} más bajo. Puedes reembolsar la diferencia al cliente desde este pedido.`,
+    },
+    nl: {
+      up: `De klant heeft het bezorgadres via het klantaccount gewijzigd. De belasting op het nieuwe adres is ${diff} hoger, dus de bestelling heeft nu een openstaand saldo van ${balance}. Stuur een factuur vanuit deze bestelling om het te innen, of markeer de bestelling als betaald om het zelf te dragen.`,
+      down: `De klant heeft het bezorgadres via het klantaccount gewijzigd. De belasting op het nieuwe adres is ${diff} lager. Je kunt het verschil vanuit deze bestelling terugbetalen aan de klant.`,
+    },
+  };
+  const t = L[lang] ?? L.en;
+  return `[AccountCraft ${date}] ${up ? t.up : t.down}`;
+}
+
+export async function updateShippingAddress(admin: Admin, order: any, change: AddressChange, lang = "en"): Promise<TaxChange> {
   const current = order.shippingAddress || {};
+  const before = await readOrderTotals(admin, order.id);
+
   const data = await gql(
     admin,
     `#graphql
@@ -219,15 +281,49 @@ export async function updateShippingAddress(admin: Admin, order: any, change: Ad
           city: change.city,
           zip: change.zip,
           phone: change.phone ?? current.phone,
-          // Country and region stay the same so shipping rates and taxes don't change
+          // Country and region stay the same so shipping rates don't change. Local taxes (e.g. US city
+          // or ZIP rates) can still differ; Shopify recalculates them and we flag any difference below.
           countryCode: current.countryCodeV2,
           provinceCode: current.provinceCode,
         },
       },
     },
+    ADDRESS_API_VERSION,
   );
   const errs = data?.orderUpdate?.userErrors ?? [];
   if (errs.length) throw new HttpError(400, errs[0].message);
+
+  // The address is saved at this point. Flagging is best effort: never fail the customer's request over it.
+  try {
+    const after = await readOrderTotals(admin, order.id);
+    const diff = Math.round((after.tax - before.tax) * 100) / 100;
+    if (diff === 0) return null;
+
+    const currency = after.currency || before.currency;
+    const up = diff > 0;
+    const note = taxNote(lang, up, fmt(diff, currency), fmt(after.outstanding, currency));
+    const flag = await gql(
+      admin,
+      `#graphql
+      mutation FlagTaxChange($id: ID!, $tags: [String!]!, $input: OrderInput!) {
+        tagsAdd(id: $id, tags: $tags) { userErrors { message } }
+        orderUpdate(input: $input) { userErrors { message } }
+      }`,
+      { id: order.id, tags: [TAX_CHANGED_TAG], input: { id: order.id, note: after.note ? `${after.note}\n\n${note}` : note } },
+      ADDRESS_API_VERSION,
+    );
+    const flagErrs = [...(flag?.tagsAdd?.userErrors ?? []), ...(flag?.orderUpdate?.userErrors ?? [])];
+    if (flagErrs.length) console.error(`Tax-change flag failed for ${order.id}: ${flagErrs[0].message}`);
+
+    return {
+      direction: up ? "up" : "down",
+      taxDifference: { amount: Math.abs(diff).toFixed(2), currencyCode: currency },
+      balanceDue: { amount: Math.max(after.outstanding, 0).toFixed(2), currencyCode: currency },
+    };
+  } catch (e) {
+    console.error(`Tax-change check failed for ${order.id}`, e);
+    return null;
+  }
 }
 
 export async function getCustomerTags(admin: Admin, customerId: string): Promise<string[]> {

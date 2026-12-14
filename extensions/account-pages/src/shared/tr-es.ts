@@ -107,6 +107,8 @@ export const es: Record<string, string> = {
   "Thanks — we've got your request": "Gracias, hemos recibido tu solicitud",
   "The delivery address for order {name} has been updated.": "Se ha actualizado la dirección de envío del pedido {name}.",
   "The delivery address for order {name} is updated.": "La dirección de envío del pedido {name} está actualizada.",
+  "Tax is different at your new address, so your order total has changed slightly. The store will contact you if anything is needed.":
+    "El impuesto es diferente en tu nueva dirección, así que el total de tu pedido ha cambiado ligeramente. La tienda se pondrá en contacto contigo si hace falta algo.",
   "There are no special deals right now. We'll have new offers for you soon — keep an eye on this page!":
     "Ahora mismo no hay ofertas especiales. Pronto tendremos nuevas ofertas para ti: ¡no pierdas de vista esta página!",
   "This can't be undone. If you've already paid {amount}, it goes back to your original payment method.":

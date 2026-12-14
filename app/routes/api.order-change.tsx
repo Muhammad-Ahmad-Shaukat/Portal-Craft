@@ -1,7 +1,7 @@
 import type { LoaderFunctionArgs, ActionFunctionArgs } from "@remix-run/node";
 import prisma from "../db.server";
 import { handle, HttpError, requireCustomer } from "../lib/storefront.server";
-import { cancelOrder, getCustomerOrder, shapeOrder, updateShippingAddress } from "../lib/orders.server";
+import { cancelOrder, getCustomerOrder, shapeOrder, updateShippingAddress, type TaxChange } from "../lib/orders.server";
 import { hasPlan } from "../lib/plans";
 
 // OPTIONS preflight lands here
@@ -21,6 +21,7 @@ export const action = async ({ request }: ActionFunctionArgs) =>
 
     const raw = await getCustomerOrder(admin, orderId, cid);
     const order = shapeOrder(raw, shopRow);
+    let taxChange: TaxChange = null;
 
     if (body.action === "cancel") {
       if (!order.canCancel) throw new HttpError(400, "Sorry, this order can no longer be cancelled.");
@@ -31,7 +32,7 @@ export const action = async ({ request }: ActionFunctionArgs) =>
       for (const k of ["address1", "city", "zip"]) {
         if (!String(a[k] || "").trim()) throw new HttpError(400, "Please fill in street, city and postcode.");
       }
-      await updateShippingAddress(admin, raw, {
+      taxChange = await updateShippingAddress(admin, raw, {
         firstName: a.firstName?.trim() || undefined,
         lastName: a.lastName?.trim() || undefined,
         address1: String(a.address1).trim(),
@@ -39,7 +40,7 @@ export const action = async ({ request }: ActionFunctionArgs) =>
         city: String(a.city).trim(),
         zip: String(a.zip).trim(),
         phone: a.phone?.trim() || undefined,
-      });
+      }, shopRow.language || "en");
     } else {
       throw new HttpError(400, "Unknown action.");
     }
@@ -47,5 +48,6 @@ export const action = async ({ request }: ActionFunctionArgs) =>
     await prisma.orderChange.create({
       data: { shop, customerId: cid, orderId, orderName: order.name, action: body.action },
     });
-    return { ok: true };
+    // taxChanged lets the customer page explain that the total may change; amounts stay merchant-side.
+    return { ok: true, taxChanged: Boolean(taxChange) };
   });
