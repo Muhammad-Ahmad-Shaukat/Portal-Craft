@@ -1,7 +1,8 @@
 // Plans screen (app/routes/app.plans.tsx). Plan names (Basic, Advance, Pro, Premium) stay in English.
 export const plans = {
   title: "Abonnementen",
-  subtitle: "Altijd te wijzigen of op te zeggen. Kosten staan op je Shopify-factuur.",
+  subtitle:
+    "Altijd te wijzigen of op te zeggen. Kosten staan op je Shopify-factuur.",
   monthly: "Maandelijks",
   yearly: "Jaarlijks — bespaar tot 18%",
   yourPlan: "Je abonnement",
@@ -39,11 +40,12 @@ export const plans = {
       tagline: "Alles wat een groeiende winkel nodig heeft",
       features: [
         "10 accountpagina's",
-        "Alle 8 paginatemplates",
+        "8 paginatemplates (alle behalve de factuurmodule)",
         "Pagina met speciale aanbiedingen en je kortingscodes",
         "Verlanglijst, retouren en supportverzoeken",
         "Klanten kunnen binnen een tijdslimiet annuleren of hun adres wijzigen",
         "Inbox voor verzoeken in je beheeromgeving",
+        "Klantprofielvelden (verjaardag, KvK-nummer…) opgeslagen in Shopify",
         "Profielvelden voor klanten (verjaardag, KvK-nummer…) opgeslagen in Shopify",
       ],
     },
@@ -62,10 +64,12 @@ export const plans = {
       tagline: "Koppel je winkel aan je andere systemen",
       features: [
         "Alles uit Pro",
+        "Alle 9 paginatemplates, inclusief de factuurmodule",
         "Factuurmodule: doorzoekbare factuurtabel met inkoopordernummers en je eigen velden",
         "Eigen factuurontwerp met HTML, CSS en Liquid",
         "Tabelblok voor elke pagina",
         "Bestellingswebhooks: stuur elke nieuwe bestelling naar je eigen systeem",
+        "Orders-API: toon bestellingen uit je ERP, kassa of andere systemen naast Shopify-bestellingen",
         "Support met voorrang",
       ],
     },

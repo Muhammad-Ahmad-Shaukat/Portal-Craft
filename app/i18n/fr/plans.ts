@@ -1,7 +1,8 @@
 // Plans screen (app/routes/app.plans.tsx). Plan names (Basic, Advance, Pro, Premium) stay in English.
 export const plans = {
   title: "Forfaits",
-  subtitle: "Modifiez ou annulez à tout moment. Les frais apparaissent sur votre facture Shopify.",
+  subtitle:
+    "Modifiez ou annulez à tout moment. Les frais apparaissent sur votre facture Shopify.",
   monthly: "Mensuel",
   yearly: "Annuel : économisez jusqu'à 18 %",
   yourPlan: "Votre forfait",
@@ -22,7 +23,8 @@ export const plans = {
       "• Cliquer sur un forfait ouvre la page sécurisée de Shopify, où vous approuvez les frais. Vous pouvez y choisir une facturation mensuelle ou annuelle.",
     downgrade:
       "• Si vous passez à un forfait inférieur, rien n'est supprimé : les pages et fonctionnalités en trop sont masquées pour les clients jusqu'à ce que vous repassiez à un forfait supérieur.",
-    devStores: "• Les boutiques de développement peuvent tester tous les forfaits gratuitement.",
+    devStores:
+      "• Les boutiques de développement peuvent tester tous les forfaits gratuitement.",
   },
   /** Taglines and feature lists per plan id (English copies also live in app/lib/plans.ts for non-UI code) */
   defs: {
@@ -39,7 +41,7 @@ export const plans = {
       tagline: "Tout ce dont une boutique en croissance a besoin",
       features: [
         "10 pages de compte",
-        "Les 8 modèles de pages",
+        "8 modèles de pages (tous sauf le module factures)",
         "Page Offres spéciales avec vos codes de réduction",
         "Liste de souhaits, retours et demandes d'assistance",
         "Les clients peuvent annuler ou modifier leur adresse dans un délai défini",
@@ -62,10 +64,12 @@ export const plans = {
       tagline: "Connectez votre boutique à vos autres outils",
       features: [
         "Tout ce qu'inclut Pro",
+        "Les 9 modèles de pages, module factures compris",
         "Module factures : tableau de factures avec recherche, n° de bon de commande et vos propres champs",
         "Facture personnalisée en HTML, CSS et Liquid",
         "Bloc Tableau pour toutes vos pages",
         "Webhooks de commande : chaque nouvelle commande envoyée à votre propre système",
+        "API Commandes : affichez les commandes de votre ERP, caisse ou autre système à côté des commandes Shopify",
         "Assistance prioritaire",
       ],
     },

@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { LoaderFunctionArgs } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
-import { Badge, BlockStack, Box, Button, ButtonGroup, Card, Divider, Icon, InlineGrid, InlineStack, Page, Text } from "@shopify/polaris";
+import { Badge, BlockStack, Button, ButtonGroup, Card, Icon, InlineStack, Page, Text } from "@shopify/polaris";
 import { CheckIcon } from "@shopify/polaris-icons";
 import { authenticate } from "../shopify.server";
 import { syncPlan } from "../models/shop.server";
@@ -33,6 +33,25 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   });
 };
 
+/* Plan cards: equal height, so prices and buttons line up across cards */
+const PLANS_CSS = `
+.acc-plans{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+@media (max-width:1080px){.acc-plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.acc-plans{grid-template-columns:minmax(0,1fr)}}
+.acc-plan{display:flex;flex-direction:column;background:var(--p-color-bg-surface);border-radius:14px;
+  border:1px solid var(--p-color-border);box-shadow:var(--p-shadow-100);padding:20px;min-width:0}
+.acc-plan[data-tone="popular"]{border:2px solid var(--p-color-border-emphasis);padding:19px}
+.acc-plan[data-tone="current"]{border:2px solid var(--p-color-border-success);padding:19px}
+.acc-plan-top{display:flex;flex-direction:column;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--p-color-border-secondary)}
+.acc-plan-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
+.acc-plan-tagline{min-height:40px}
+.acc-plan-price{display:flex;align-items:baseline;gap:4px}
+.acc-plan-badges{display:flex;flex-wrap:wrap;gap:6px;min-height:22px}
+.acc-plan-features{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.acc-plan-features li{display:flex;gap:8px;align-items:flex-start}
+.acc-plan-check{flex:0 0 20px;margin-top:1px}
+`;
+
 export default function Plans() {
   const { plan, pricingUrl } = useLoaderData<typeof loader>();
   const { t, tv } = useT();
@@ -40,7 +59,8 @@ export default function Plans() {
   const open = () => window.open(pricingUrl, "_top");
 
   return (
-    <Page title={t("plans.title")} subtitle={t("plans.subtitle")}>
+    <Page fullWidth title={t("plans.title")} subtitle={t("plans.subtitle")}>
+      <style>{PLANS_CSS}</style>
       <BlockStack gap="500">
         <InlineStack align="center">
           <ButtonGroup variant="segmented">
@@ -53,7 +73,7 @@ export default function Plans() {
           </ButtonGroup>
         </InlineStack>
 
-        <InlineGrid columns={{ xs: 1, sm: 2, lg: 4 }} gap="400">
+        <div className="acc-plans">
           {PLAN_ORDER.map((id) => {
             const p = PLANS[id];
             const current = id === plan;
@@ -62,81 +82,68 @@ export default function Plans() {
             const showYearly = yearly && p.yearlyPrice > 0;
             const saving = yearlySavingPercent(p);
             const features = tv<readonly string[] | undefined>(`plans.defs.${id}.features`) ?? [];
+            const tone = current ? "current" : popular ? "popular" : "plain";
             return (
-              <div
-                key={id}
-                style={{
-                  borderRadius: 14,
-                  outline: current
-                    ? "2px solid var(--p-color-border-success)"
-                    : popular
-                      ? "2px solid var(--p-color-border-emphasis)"
-                      : undefined,
-                  height: "100%",
-                }}
-              >
-                <Card>
-                  <BlockStack gap="400">
-                    <InlineStack align="space-between" blockAlign="center">
-                      <Text as="h2" variant="headingLg">
-                        {p.name}
-                      </Text>
-                      {current ? (
-                        <Badge tone="success">{t("plans.yourPlan")}</Badge>
-                      ) : popular ? (
-                        <Badge tone="info">{t("plans.mostPopular")}</Badge>
-                      ) : null}
-                    </InlineStack>
+              <div key={id} className="acc-plan" data-tone={tone}>
+                <div className="acc-plan-top">
+                  <div className="acc-plan-head">
+                    <Text as="h2" variant="headingLg">
+                      {p.name}
+                    </Text>
+                    {current ? (
+                      <Badge tone="success">{t("plans.yourPlan")}</Badge>
+                    ) : popular ? (
+                      <Badge tone="info">{t("plans.mostPopular")}</Badge>
+                    ) : null}
+                  </div>
+                  <div className="acc-plan-tagline">
                     <Text as="p" tone="subdued">
                       {t(`plans.defs.${id}.tagline`)}
                     </Text>
-                    <BlockStack gap="100">
-                      <InlineStack gap="100" blockAlign="end">
-                        <Text as="span" variant="heading2xl">
-                          {p.price === 0 ? t("plans.free") : `$${showYearly ? p.yearlyPrice : p.price}`}
-                        </Text>
-                        {p.price ? (
-                          <Text as="span" tone="subdued">
-                            {showYearly ? t("plans.perYear") : t("plans.perMonth")}
-                          </Text>
-                        ) : null}
-                      </InlineStack>
-                      <InlineStack gap="200">
-                        {showYearly && saving ? <Badge tone="success">{t("plans.save", { percent: saving })}</Badge> : null}
-                        {p.trialDays ? <Badge>{t("plans.trialBadge", { days: p.trialDays })}</Badge> : null}
-                        {!p.price ? <Badge>{t("plans.freeForever")}</Badge> : null}
-                      </InlineStack>
-                    </BlockStack>
-                    {current ? (
-                      <Button disabled fullWidth>
-                        {t("plans.currentPlan")}
-                      </Button>
-                    ) : (
-                      <Button fullWidth variant={higher ? "primary" : "secondary"} onClick={open}>
-                        {higher
-                          ? p.trialDays
-                            ? t("plans.startTrial", { days: p.trialDays })
-                            : t("plans.upgradeTo", { plan: p.name })
-                          : t("plans.switchTo", { plan: p.name })}
-                      </Button>
-                    )}
-                    <Divider />
-                    <BlockStack gap="200">
-                      {features.map((f) => (
-                        <InlineStack key={f} gap="200" wrap={false} blockAlign="start">
-                          <Box>
-                            <Icon source={CheckIcon} tone="success" />
-                          </Box>
-                          <Text as="span">{f}</Text>
-                        </InlineStack>
-                      ))}
-                    </BlockStack>
-                  </BlockStack>
-                </Card>
+                  </div>
+                  <div className="acc-plan-price">
+                    <Text as="span" variant="heading2xl">
+                      {p.price === 0 ? t("plans.free") : `$${showYearly ? p.yearlyPrice : p.price}`}
+                    </Text>
+                    {p.price ? (
+                      <Text as="span" tone="subdued">
+                        {showYearly ? t("plans.perYear") : t("plans.perMonth")}
+                      </Text>
+                    ) : null}
+                  </div>
+                  <div className="acc-plan-badges">
+                    {showYearly && saving ? <Badge tone="success">{t("plans.save", { percent: saving })}</Badge> : null}
+                    {p.trialDays ? <Badge>{t("plans.trialBadge", { days: p.trialDays })}</Badge> : null}
+                    {!p.price ? <Badge>{t("plans.freeForever")}</Badge> : null}
+                  </div>
+                  {current ? (
+                    <Button disabled fullWidth>
+                      {t("plans.currentPlan")}
+                    </Button>
+                  ) : (
+                    <Button fullWidth variant={higher ? "primary" : "secondary"} onClick={open}>
+                      {higher
+                        ? p.trialDays
+                          ? t("plans.startTrial", { days: p.trialDays })
+                          : t("plans.upgradeTo", { plan: p.name })
+                        : t("plans.switchTo", { plan: p.name })}
+                    </Button>
+                  )}
+                </div>
+                <ul className="acc-plan-features">
+                  {features.map((f) => (
+                    <li key={f}>
+                      <span className="acc-plan-check">
+                        <Icon source={CheckIcon} tone="success" />
+                      </span>
+                      <Text as="span">{f}</Text>
+                    </li>
+                  ))}
+                </ul>
               </div>
             );
           })}
-        </InlineGrid>
+        </div>
 
         <Card>
           <BlockStack gap="200">

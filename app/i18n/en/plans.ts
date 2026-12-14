@@ -39,7 +39,7 @@ export const plans = {
       tagline: "Everything a growing store needs",
       features: [
         "10 account pages",
-        "All 8 page templates",
+        "8 page templates (all except the Invoice module)",
         "Special deals page with your discount codes",
         "Wishlist, returns & support requests",
         "Customers can cancel or change their address within a time limit",
@@ -62,10 +62,12 @@ export const plans = {
       tagline: "Connect your store to your other systems",
       features: [
         "Everything in Pro",
+        "All 9 page templates, including the Invoice module",
         "Invoice module: searchable invoice table with PO numbers and your own fields",
         "Custom invoice design with HTML, CSS and Liquid",
         "Table block for any page",
         "Order webhooks: send every new order to your own system",
+        "Orders API: show orders from your ERP, POS or other systems next to Shopify orders",
         "Priority support",
       ],
     },
