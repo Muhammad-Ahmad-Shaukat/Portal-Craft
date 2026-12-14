@@ -3,7 +3,6 @@
 Add custom pages to Shopify's **new customer accounts**: Invoices, Order tracking, Special deals, Wishlist, Returns & support, Help center, Contact, and "Edit or cancel order". Merchants build pages from blocks with a live preview. No code needed.
 
 
-
 ## What's inside
 | Part | Where | What it does |
 | --- | --- | --- |
