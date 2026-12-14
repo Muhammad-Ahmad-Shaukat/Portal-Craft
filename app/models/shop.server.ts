@@ -41,11 +41,22 @@ export async function getShopCached(shop: string) {
 const lastPlanSync = new Map<string, number>();
 const PLAN_SYNC_EVERY_MS = 10 * 60_000;
 
+// A sync that is still running, so a screen loading at the same time waits for it instead of
+// reading the old plan (Remix runs the layout and screen loaders in parallel).
+const planSyncInFlight = new Map<string, Promise<unknown>>();
+
 export async function syncPlanThrottled(admin: AdminGraphql, shop: string): Promise<void> {
+  const running = planSyncInFlight.get(shop);
+  if (running) {
+    await running;
+    return;
+  }
   const last = lastPlanSync.get(shop) ?? 0;
   if (Date.now() - last < PLAN_SYNC_EVERY_MS) return;
   lastPlanSync.set(shop, Date.now());
-  await syncPlan(admin, shop);
+  const p = syncPlan(admin, shop).finally(() => planSyncInFlight.delete(shop));
+  planSyncInFlight.set(shop, p);
+  await p;
 }
 
 /**
@@ -75,6 +86,7 @@ export async function syncPlan(admin: AdminGraphql, shop: string): Promise<PlanI
   }
   await ensureShop(shop);
   await prisma.shop.update({ where: { shop }, data: { plan } });
+  lastPlanSync.set(shop, Date.now());
   return plan;
 }
 

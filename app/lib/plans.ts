@@ -77,7 +77,7 @@ export const PLANS: Record<PlanId, PlanDef> = {
     handle: "premium",
     price: 20,
     yearlyPrice: 210,
-    trialDays: 7,
+    trialDays: 10,
     tagline: "Connect your store to your other systems",
     maxPages: Infinity,
     features: [

@@ -22,7 +22,7 @@ import { TitleBar } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
 import { syncCustomerMenus } from "../lib/navigation.server";
 import prisma from "../db.server";
-import { getShop } from "../models/shop.server";
+import { getShop, syncPlanThrottled } from "../models/shop.server";
 import { createPage, LimitError } from "../models/pages.server";
 import { localizedTemplates } from "../lib/catalog";
 import { PLANS, formatLimit, hasPlan, type PlanId } from "../lib/plans";
@@ -32,14 +32,15 @@ import { LanguagePicker } from "../components/LanguagePicker";
 import { useT } from "../i18n/react";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const { session } = await authenticate.admin(request);
+  const { admin, session } = await authenticate.admin(request);
   const shop = session.shop;
   // "Show the setup guide again" link from the User guide
   if (new URL(request.url).searchParams.get("guide") === "1") {
     await prisma.shop.updateMany({ where: { shop }, data: { setupDismissed: false } });
   }
   const [shopRow, pageCount, openRequests, activeDeals] = await Promise.all([
-    getShop(shop),
+    // Waits for the layout's plan check (if one is running) so the plan shown is the fresh one
+    syncPlanThrottled(admin, shop).then(() => getShop(shop)),
     prisma.page.count({ where: { shop } }),
     prisma.supportRequest.count({ where: { shop, status: "open" } }),
     prisma.deal.count({ where: { shop, active: true } }),

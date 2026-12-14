@@ -5,13 +5,14 @@ import { useLoaderData } from "@remix-run/react";
 import { Badge, BlockStack, Box, Button, ButtonGroup, Card, Divider, Icon, InlineGrid, InlineStack, Page, Text } from "@shopify/polaris";
 import { CheckIcon } from "@shopify/polaris-icons";
 import { authenticate } from "../shopify.server";
-import { getShop } from "../models/shop.server";
+import { syncPlan } from "../models/shop.server";
 import { PLAN_ORDER, PLANS, planRank, yearlySavingPercent, type PlanId } from "../lib/plans";
 import { useT } from "../i18n/react";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin, session } = await authenticate.admin(request);
-  const shopRow = await getShop(session.shop);
+  // Always ask Shopify here: merchants land on this screen right after changing plan
+  const plan = await syncPlan(admin, session.shop);
   const storeHandle = session.shop.replace(".myshopify.com", "");
 
   // Ask Shopify for the app's real handle (it can differ from the folder/app name).
@@ -26,7 +27,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     console.error("Could not read app handle", e);
   }
   return json({
-    plan: shopRow.plan as PlanId,
+    plan,
     // Shopify Managed Pricing hosts the plan picker and handles approval + billing
     pricingUrl: `https://admin.shopify.com/store/${storeHandle}/charges/${appHandle}/pricing_plans`,
   });
