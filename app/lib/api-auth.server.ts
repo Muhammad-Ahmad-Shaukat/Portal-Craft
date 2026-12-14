@@ -5,12 +5,27 @@ import { shopForApiKey } from "./invoice-module.server";
 import { API_LIMITS } from "./external-orders";
 
 /** JSON reply for the merchant APIs (never cached) */
-export const apiReply = (status: number, data: unknown, headers: Record<string, string> = {}) =>
-  new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers } });
+export const apiReply = (
+  status: number,
+  data: unknown,
+  headers: Record<string, string> = {},
+) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+      ...headers,
+    },
+  });
 
 /** "https://Shop.myshopify.com/" → "shop.myshopify.com"; anything that isn't a myshopify domain → "" */
 export function normalizeShop(v: string | null) {
-  const d = (v || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  const d = (v || "")
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/.*$/, "");
   return /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(d) ? d : "";
 }
 
@@ -34,14 +49,38 @@ export async function chargeOrders(shop: string, orders: number) {
   const today = await bump(shop, dayWindow(), orders);
   if (today > API_LIMITS.ordersPerDay) {
     await bump(shop, dayWindow(), -orders); // these won't be saved, so don't count them
-    throw apiReply(429, { error: `Daily limit reached: max ${API_LIMITS.ordersPerDay} orders a day. It resets at midnight UTC.` });
+    throw apiReply(429, {
+      error: `Daily limit reached: max ${API_LIMITS.ordersPerDay} orders a day. It resets at midnight UTC.`,
+    });
   }
   return today;
 }
 
+const hourWindow = (d = new Date()) => d.toISOString().slice(0, 13);
+
+/**
+ * Counts one action by one customer this hour (e.g. saving their profile) and says whether
+ * they're still within `max`. Counters are cleaned up by the cron job.
+ */
+export async function customerHourlyCount(
+  shop: string,
+  what: string,
+  customerId: string,
+  max: number,
+) {
+  const n = await bump(
+    shop,
+    `h:${what}:${customerId.replace(/\D/g, "")}:${hourWindow()}`,
+    1,
+  );
+  return n <= max;
+}
+
 /** Today's usage for the admin screen */
 export async function usageToday(shop: string) {
-  const row = await prisma.apiUsage.findUnique({ where: { shop_window: { shop, window: dayWindow() } } });
+  const row = await prisma.apiUsage.findUnique({
+    where: { shop_window: { shop, window: dayWindow() } },
+  });
   return row?.count ?? 0;
 }
 
@@ -50,7 +89,19 @@ export async function cleanupUsage() {
   const keep = [dayWindow(), dayWindow(new Date(Date.now() - 86_400_000))];
   const cutoffMinute = minuteWindow(new Date(Date.now() - 10 * 60_000));
   const res = await prisma.apiUsage.deleteMany({
-    where: { OR: [{ window: { startsWith: "d:", notIn: keep } }, { window: { startsWith: "m:", lt: cutoffMinute } }] },
+    where: {
+      OR: [
+        { window: { startsWith: "d:", notIn: keep } },
+        { window: { startsWith: "m:", lt: cutoffMinute } },
+        // Per-customer hourly counters: drop everything not from this hour
+        {
+          AND: [
+            { window: { startsWith: "h:" } },
+            { NOT: { window: { endsWith: `:${hourWindow()}` } } },
+          ],
+        },
+      ],
+    },
   });
   return res.count;
 }
@@ -60,25 +111,53 @@ export async function cleanupUsage() {
  * `orders` is how many orders this request sends (they count towards the daily limit).
  * Throws a ready JSON Response when the call isn't allowed.
  */
-export async function authenticateApi(request: Request, opts: { orders?: number } = {}) {
+export async function authenticateApi(
+  request: Request,
+  opts: { orders?: number } = {},
+) {
   // (Orders API passes no `orders` here: it charges with chargeOrders() once the orders pass their checks)
-  const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  const key = (request.headers.get("authorization") || "")
+    .replace(/^Bearer\s+/i, "")
+    .trim();
   const found = key ? await shopForApiKey(key) : null;
-  if (!found) throw apiReply(401, { error: "Invalid or missing API key. Send it as: Authorization: Bearer acik_..." });
+  if (!found)
+    throw apiReply(401, {
+      error:
+        "Invalid or missing API key. Send it as: Authorization: Bearer acik_...",
+    });
 
   // The store must be named too, and must be the store the key belongs to: a key can never act on another store
   const shopHeader = normalizeShop(request.headers.get("x-shop-domain"));
-  if (!shopHeader) throw apiReply(400, { error: "Missing store. Send it as: X-Shop-Domain: your-store.myshopify.com" });
-  if (shopHeader !== found.shop) throw apiReply(401, { error: "This API key doesn't belong to that store." });
+  if (!shopHeader)
+    throw apiReply(400, {
+      error:
+        "Missing store. Send it as: X-Shop-Domain: your-store.myshopify.com",
+    });
+  if (shopHeader !== found.shop)
+    throw apiReply(401, {
+      error: "This API key doesn't belong to that store.",
+    });
 
-  const shopRow = await prisma.shop.findUnique({ where: { shop: found.shop }, select: { plan: true } });
-  if (!shopRow || !hasPlan(shopRow.plan as PlanId, "premium")) throw apiReply(403, { error: "This API needs the Premium plan." });
+  const shopRow = await prisma.shop.findUnique({
+    where: { shop: found.shop },
+    select: { plan: true },
+  });
+  if (!shopRow || !hasPlan(shopRow.plan as PlanId, "premium"))
+    throw apiReply(403, { error: "This API needs the Premium plan." });
 
   const perMinute = await bump(found.shop, minuteWindow(), 1);
   if (perMinute > API_LIMITS.requestsPerMinute) {
-    throw apiReply(429, { error: `Too many requests. Max ${API_LIMITS.requestsPerMinute} a minute; try again shortly.` }, { "Retry-After": "60" });
+    throw apiReply(
+      429,
+      {
+        error: `Too many requests. Max ${API_LIMITS.requestsPerMinute} a minute; try again shortly.`,
+      },
+      { "Retry-After": "60" },
+    );
   }
-  const today = opts.orders ? await chargeOrders(found.shop, opts.orders) : await usageToday(found.shop);
+  const today = opts.orders
+    ? await chargeOrders(found.shop, opts.orders)
+    : await usageToday(found.shop);
 
   const { admin } = await unauthenticated.admin(found.shop);
   return {
@@ -87,9 +166,13 @@ export async function authenticateApi(request: Request, opts: { orders?: number 
     admin,
     headers: {
       "X-RateLimit-Limit-Minute": String(API_LIMITS.requestsPerMinute),
-      "X-RateLimit-Remaining-Minute": String(Math.max(0, API_LIMITS.requestsPerMinute - perMinute)),
+      "X-RateLimit-Remaining-Minute": String(
+        Math.max(0, API_LIMITS.requestsPerMinute - perMinute),
+      ),
       "X-Orders-Limit-Day": String(API_LIMITS.ordersPerDay),
-      "X-Orders-Remaining-Day": String(Math.max(0, API_LIMITS.ordersPerDay - today)),
+      "X-Orders-Remaining-Day": String(
+        Math.max(0, API_LIMITS.ordersPerDay - today),
+      ),
     },
   };
 }

@@ -1,27 +1,54 @@
 import prisma from "../db.server";
 import { HttpError } from "./storefront.server";
-import { cellText, type InvoiceSettingsView } from "./invoice-module.server";
-import { API_LIMITS, type CleanOrder, type ExternalLine } from "./external-orders";
+import {
+  cellText,
+  listInvoiceRows,
+  type InvoiceSettingsView,
+} from "./invoice-module.server";
+import {
+  API_LIMITS,
+  type CleanOrder,
+  type ExternalLine,
+} from "./external-orders";
 import type { FieldValues } from "./invoice-module";
 import type { Lang } from "../i18n/lang";
 
 type Admin = {
-  graphql: (query: string, opts?: { variables?: Record<string, unknown> }) => Promise<Response>;
+  graphql: (
+    query: string,
+    opts?: { variables?: Record<string, unknown> },
+  ) => Promise<Response>;
 };
 
-async function gql<T = any>(admin: Admin, query: string, variables?: Record<string, unknown>): Promise<T> {
+async function gql<T = any>(
+  admin: Admin,
+  query: string,
+  variables?: Record<string, unknown>,
+): Promise<T> {
   const res = await admin.graphql(query, { variables });
   const body: any = await res.json();
   if (body.errors) {
     console.error("External orders GraphQL error", JSON.stringify(body.errors));
-    throw new HttpError(502, "Shopify didn't answer as expected. Please try again shortly.");
+    throw new HttpError(
+      502,
+      "Shopify didn't answer as expected. Please try again shortly.",
+    );
   }
   return body.data as T;
 }
 
 /** What we keep in ExternalOrder.data */
 export type StoredData = {
-  lines: { title: string; variantTitle: string; sku: string; variantId: string | null; quantity: number; price: number; discount: number; lineTotal: number }[];
+  lines: {
+    title: string;
+    variantTitle: string;
+    sku: string;
+    variantId: string | null;
+    quantity: number;
+    price: number;
+    discount: number;
+    lineTotal: number;
+  }[];
   subtotal: number;
   discount: number;
   shipping: number;
@@ -43,14 +70,23 @@ const currencyCache = new Map<string, { at: number; code: string }>();
 async function shopCurrency(admin: Admin, shop: string) {
   const hit = currencyCache.get(shop);
   if (hit && Date.now() - hit.at < 10 * 60_000) return hit.code;
-  const data = await gql(admin, `#graphql
-    query ShopCurrency { shop { currencyCode } }`);
+  const data = await gql(
+    admin,
+    `#graphql
+    query ShopCurrency { shop { currencyCode } }`,
+  );
   const code = data?.shop?.currencyCode ?? "USD";
   currencyCache.set(shop, { at: Date.now(), code });
   return code;
 }
 
-type Variant = { id: string; title: string; sku: string | null; price: string; product: { title: string } };
+type Variant = {
+  id: string;
+  title: string;
+  sku: string | null;
+  price: string;
+  product: { title: string };
+};
 
 /**
  * For "shopify-products" orders: finds each line's Shopify variant (by variant_id or sku) and fills in
@@ -62,7 +98,12 @@ async function fillFromShopify(admin: Admin, orders: CleanOrder[]) {
   const skus = new Set<string>();
   for (const o of orders)
     for (const l of o.lines) {
-      if (l.variantRef?.variantId) ids.add(l.variantRef.variantId.startsWith("gid://") ? l.variantRef.variantId : `gid://shopify/ProductVariant/${l.variantRef.variantId}`);
+      if (l.variantRef?.variantId)
+        ids.add(
+          l.variantRef.variantId.startsWith("gid://")
+            ? l.variantRef.variantId
+            : `gid://shopify/ProductVariant/${l.variantRef.variantId}`,
+        );
       else if (l.variantRef?.sku) skus.add(l.variantRef.sku);
     }
   const byId = new Map<string, Variant>();
@@ -93,7 +134,8 @@ async function fillFromShopify(admin: Admin, orders: CleanOrder[]) {
       }`,
       { query: q },
     );
-    for (const v of data?.productVariants?.nodes ?? []) if (v?.sku && !bySku.has(v.sku)) bySku.set(v.sku, v);
+    for (const v of data?.productVariants?.nodes ?? [])
+      if (v?.sku && !bySku.has(v.sku)) bySku.set(v.sku, v);
   }
 
   const problems = new Map<number, string[]>();
@@ -102,7 +144,11 @@ async function fillFromShopify(admin: Admin, orders: CleanOrder[]) {
       if (!l.variantRef) return;
       const ref = l.variantRef;
       const v = ref.variantId
-        ? byId.get(ref.variantId.startsWith("gid://") ? ref.variantId : `gid://shopify/ProductVariant/${ref.variantId}`)
+        ? byId.get(
+            ref.variantId.startsWith("gid://")
+              ? ref.variantId
+              : `gid://shopify/ProductVariant/${ref.variantId}`,
+          )
         : bySku.get(ref.sku ?? "");
       if (!v) {
         const list = problems.get(oi) ?? [];
@@ -115,7 +161,8 @@ async function fillFromShopify(admin: Admin, orders: CleanOrder[]) {
         return;
       }
       l.title = l.title || v.product.title;
-      l.variantTitle = l.variantTitle || (v.title === "Default Title" ? "" : v.title);
+      l.variantTitle =
+        l.variantTitle || (v.title === "Default Title" ? "" : v.title);
       l.sku = l.sku || v.sku || "";
       if (l.price === null) l.price = Number(v.price);
       (l as ExternalLine & { variantId?: string }).variantId = v.id;
@@ -142,7 +189,10 @@ function toStored(o: CleanOrder): StoredData {
   const subtotal = round2(lines.reduce((s, l) => s + l.lineTotal, 0));
   const tax = o.tax ?? round2(o.taxLines.reduce((s, t) => s + t.price, 0));
   const total = o.total ?? round2(subtotal - o.discount + o.shipping + tax);
-  const paid = o.financialStatus === "paid" || o.financialStatus === "refunded" || o.financialStatus === "voided";
+  const paid =
+    o.financialStatus === "paid" ||
+    o.financialStatus === "refunded" ||
+    o.financialStatus === "voided";
   return {
     lines,
     subtotal,
@@ -165,17 +215,32 @@ function toStored(o: CleanOrder): StoredData {
  * Saves orders (creates new ones, updates ones whose id was sent before).
  * Returns per-order results in the same order as sent.
  */
-export async function saveExternalOrders(admin: Admin, shop: string, orders: CleanOrder[]) {
-  const results: { id: string; status: "created" | "updated" | "error"; errors?: string[] }[] = orders.map((o) => ({ id: o.externalId, status: "created" }));
+export async function saveExternalOrders(
+  admin: Admin,
+  shop: string,
+  orders: CleanOrder[],
+) {
+  const results: {
+    id: string;
+    status: "created" | "updated" | "error";
+    errors?: string[];
+  }[] = orders.map((o) => ({ id: o.externalId, status: "created" }));
   const problems = await fillFromShopify(admin, orders);
-  const currency = orders.some((o) => !o.currency) ? await shopCurrency(admin, shop) : "USD";
+  const currency = orders.some((o) => !o.currency)
+    ? await shopCurrency(admin, shop)
+    : "USD";
 
   const existing = new Set(
-    (await prisma.externalOrder.findMany({ where: { shop, externalId: { in: orders.map((o) => o.externalId) } }, select: { externalId: true } })).map(
-      (r) => r.externalId,
-    ),
+    (
+      await prisma.externalOrder.findMany({
+        where: { shop, externalId: { in: orders.map((o) => o.externalId) } },
+        select: { externalId: true },
+      })
+    ).map((r) => r.externalId),
   );
-  const newCount = orders.filter((o, i) => !problems.has(i) && !existing.has(o.externalId)).length;
+  const newCount = orders.filter(
+    (o, i) => !problems.has(i) && !existing.has(o.externalId),
+  ).length;
   if (newCount) {
     const stored = await prisma.externalOrder.count({ where: { shop } });
     if (stored + newCount > API_LIMITS.storedOrders) {
@@ -188,7 +253,11 @@ export async function saveExternalOrders(admin: Admin, shop: string, orders: Cle
 
   for (const [i, o] of orders.entries()) {
     if (problems.has(i)) {
-      results[i] = { id: o.externalId, status: "error", errors: problems.get(i) };
+      results[i] = {
+        id: o.externalId,
+        status: "error",
+        errors: problems.get(i),
+      };
       continue;
     }
     const data = toStored(o);
@@ -202,7 +271,9 @@ export async function saveExternalOrders(admin: Admin, shop: string, orders: Cle
       currency: o.currency ?? currency,
       issuedAt: new Date(o.issuedAt),
       financialStatus: o.financialStatus.toUpperCase(),
-      fulfillmentStatus: o.fulfillmentStatus ? o.fulfillmentStatus.toUpperCase() : null,
+      fulfillmentStatus: o.fulfillmentStatus
+        ? o.fulfillmentStatus.toUpperCase()
+        : null,
       data: data as any,
     };
     await prisma.externalOrder.upsert({
@@ -210,13 +281,18 @@ export async function saveExternalOrders(admin: Admin, shop: string, orders: Cle
       create: { shop, externalId: o.externalId, ...row },
       update: row,
     });
-    results[i] = { id: o.externalId, status: existing.has(o.externalId) ? "updated" : "created" };
+    results[i] = {
+      id: o.externalId,
+      status: existing.has(o.externalId) ? "updated" : "created",
+    };
   }
   return results;
 }
 
 /** One order as the API returns it */
-export function apiView(r: Awaited<ReturnType<typeof prisma.externalOrder.findFirst>>) {
+export function apiView(
+  r: Awaited<ReturnType<typeof prisma.externalOrder.findFirst>>,
+) {
   if (!r) return null;
   const d = r.data as unknown as StoredData;
   return {
@@ -225,11 +301,24 @@ export function apiView(r: Awaited<ReturnType<typeof prisma.externalOrder.findFi
     po_number: r.poNumber,
     date: r.issuedAt.toISOString(),
     currency: r.currency,
-    customer: { id: r.customerId, email: r.customerEmail, name: r.customerName },
+    customer: {
+      id: r.customerId,
+      email: r.customerEmail,
+      name: r.customerName,
+    },
     company: r.company,
     financial_status: r.financialStatus.toLowerCase(),
     fulfillment_status: r.fulfillmentStatus?.toLowerCase() ?? null,
-    line_items: d.lines.map((l) => ({ title: l.title, variant_title: l.variantTitle, sku: l.sku, variant_id: l.variantId, quantity: l.quantity, price: l.price, discount: l.discount, total: l.lineTotal })),
+    line_items: d.lines.map((l) => ({
+      title: l.title,
+      variant_title: l.variantTitle,
+      sku: l.sku,
+      variant_id: l.variantId,
+      quantity: l.quantity,
+      price: l.price,
+      discount: l.discount,
+      total: l.lineTotal,
+    })),
     subtotal: d.subtotal,
     discount: d.discount,
     shipping: d.shipping,
@@ -258,19 +347,41 @@ export async function customerEmail(admin: Admin, customerId: string) {
     query InvoiceCustomerEmail($id: ID!) { customer(id: $id) { defaultEmailAddress { emailAddress } } }`,
     { id: customerId },
   );
-  const email = (data?.customer?.defaultEmailAddress?.emailAddress as string | undefined)?.toLowerCase() ?? null;
+  const email =
+    (
+      data?.customer?.defaultEmailAddress?.emailAddress as string | undefined
+    )?.toLowerCase() ?? null;
   emailCache.set(customerId, { at: Date.now(), email });
   return email;
 }
 
 function whoseOrders(shop: string, customerId: string, email: string | null) {
-  return { shop, OR: [{ customerId }, ...(email ? [{ customerEmail: email }] : [])] };
+  return {
+    shop,
+    OR: [{ customerId }, ...(email ? [{ customerEmail: email }] : [])],
+  };
 }
 
 /** Shapes a stored order like a Shopify order node, so the same column code works for both */
-function asOrderNode(r: { id: string; name: string; poNumber: string | null; issuedAt: Date; financialStatus: string; fulfillmentStatus: string | null; customerName: string | null; company: string | null; currency: string; data: unknown }, customerId: string) {
+function asOrderNode(
+  r: {
+    id: string;
+    name: string;
+    poNumber: string | null;
+    issuedAt: Date;
+    financialStatus: string;
+    fulfillmentStatus: string | null;
+    customerName: string | null;
+    company: string | null;
+    currency: string;
+    data: unknown;
+  },
+  customerId: string,
+) {
   const d = r.data as StoredData;
-  const m = (amount: number) => ({ shopMoney: { amount: String(amount), currencyCode: r.currency } });
+  const m = (amount: number) => ({
+    shopMoney: { amount: String(amount), currencyCode: r.currency },
+  });
   return {
     id: r.id,
     name: r.name,
@@ -280,10 +391,82 @@ function asOrderNode(r: { id: string; name: string; poNumber: string | null; iss
     displayFinancialStatus: r.financialStatus,
     displayFulfillmentStatus: r.fulfillmentStatus ?? "",
     customer: { id: customerId, displayName: r.customerName ?? "" },
-    billingAddress: { name: d.billingAddress?.name || r.customerName || "", company: r.company ?? "" },
+    billingAddress: {
+      name: d.billingAddress?.name || r.customerName || "",
+      company: r.company ?? "",
+    },
     totalPriceSet: m(d.total),
     totalOutstandingSet: m(d.balanceDue),
     invoiceFields: { jsonValue: d.fields },
+  };
+}
+
+type Key = { at: string; id: string };
+const encode = (v: unknown) =>
+  Buffer.from(JSON.stringify(v)).toString("base64url");
+function decode<T>(v: string | undefined): T | null {
+  if (!v) return null;
+  try {
+    return JSON.parse(Buffer.from(v, "base64url").toString("utf8")) as T;
+  } catch {
+    return null;
+  }
+}
+
+/** One page of this customer's API orders, newest first, starting after `after` */
+async function externalPage(
+  admin: Admin,
+  shop: string,
+  customerId: string,
+  settings: InvoiceSettingsView,
+  opts: { take: number; after: Key | null; q?: string; lang: Lang },
+) {
+  const email = await customerEmail(admin, customerId);
+  const q = (opts.q ?? "").trim().replace(/^#/, "").slice(0, 60);
+  const and: any[] = [];
+  if (q) {
+    and.push({
+      OR: [
+        { name: { contains: q, mode: "insensitive" as const } },
+        { poNumber: { contains: q, mode: "insensitive" as const } },
+        { externalId: { contains: q, mode: "insensitive" as const } },
+      ],
+    });
+  }
+  if (opts.after) {
+    const at = new Date(opts.after.at);
+    and.push({
+      OR: [
+        { issuedAt: { lt: at } },
+        { issuedAt: at, id: { lt: opts.after.id } },
+      ],
+    });
+  }
+  const found = await prisma.externalOrder.findMany({
+    where: {
+      ...whoseOrders(shop, customerId, email),
+      ...(and.length ? { AND: and } : {}),
+    },
+    orderBy: [{ issuedAt: "desc" }, { id: "desc" }],
+    take: opts.take + 1,
+  });
+  return {
+    rows: found.slice(0, opts.take).map((r) => ({
+      id: `ext_${r.id}`,
+      cells: settings.columns.map((col) =>
+        col.source.startsWith("mf:")
+          ? ""
+          : cellText(
+              col,
+              asOrderNode(r, customerId),
+              settings.fields,
+              opts.lang,
+            ),
+      ),
+      at: r.issuedAt.toISOString(),
+      key: { at: r.issuedAt.toISOString(), id: r.id } as Key,
+    })),
+    hasNext: found.length > opts.take,
   };
 }
 
@@ -295,35 +478,87 @@ export async function listExternalRows(
   settings: InvoiceSettingsView,
   opts: { size: number; after?: string; q?: string; lang: Lang },
 ) {
-  const email = await customerEmail(admin, customerId);
   const size = Math.min(25, Math.max(5, opts.size));
-  const offset = Math.max(0, Number(opts.after) || 0);
-  const q = (opts.q ?? "").trim().replace(/^#/, "").slice(0, 60);
-  const where = {
-    ...whoseOrders(shop, customerId, email),
-    ...(q
-      ? {
-          AND: [
-            {
-              OR: [
-                { name: { contains: q, mode: "insensitive" as const } },
-                { poNumber: { contains: q, mode: "insensitive" as const } },
-                { externalId: { contains: q, mode: "insensitive" as const } },
-              ],
-            },
-          ],
-        }
-      : {}),
-  };
-  const found = await prisma.externalOrder.findMany({ where, orderBy: [{ issuedAt: "desc" }, { id: "desc" }], skip: offset, take: size + 1 });
-  const rows = found.slice(0, size).map((r) => {
-    const o = asOrderNode(r, customerId);
-    return { id: `ext_${r.id}`, cells: settings.columns.map((col) => (col.source.startsWith("mf:") ? "" : cellText(col, o, settings.fields, opts.lang))) };
+  const page = await externalPage(admin, shop, customerId, settings, {
+    take: size,
+    after: decode<Key>(opts.after),
+    q: opts.q,
+    lang: opts.lang,
   });
+  const last = page.rows[page.rows.length - 1];
   return {
     columns: settings.columns.map((c) => ({ id: c.id, label: c.label })),
-    rows,
-    nextCursor: found.length > size ? String(offset + size) : null,
+    rows: page.rows.map(({ id, cells }) => ({ id, cells })),
+    nextCursor: page.hasNext && last ? encode(last.key) : null,
+  };
+}
+
+/**
+ * Shopify orders and API orders together, newest first. The cursor remembers where each
+ * source got to, so paging never skips or repeats an order.
+ */
+export async function listMergedRows(
+  admin: Admin,
+  shop: string,
+  customerId: string,
+  settings: InvoiceSettingsView,
+  opts: { size: number; after?: string; q?: string; lang: Lang },
+) {
+  const size = Math.min(25, Math.max(5, opts.size));
+  type C = { s: string | null; sd: boolean; e: Key | null; ed: boolean };
+  const c: C = decode<C>(opts.after) ?? {
+    s: null,
+    sd: false,
+    e: null,
+    ed: false,
+  };
+
+  const [shopifyPart, extPart] = await Promise.all([
+    c.sd
+      ? null
+      : listInvoiceRows(admin, customerId, settings, {
+          size,
+          after: c.s ?? undefined,
+          q: opts.q,
+          lang: opts.lang,
+        }),
+    c.ed
+      ? null
+      : externalPage(admin, shop, customerId, settings, {
+          take: size,
+          after: c.e,
+          q: opts.q,
+          lang: opts.lang,
+        }),
+  ]);
+  const sRows = (
+    (shopifyPart?.rows ?? []) as {
+      id: string;
+      cells: string[];
+      at: string;
+      cursor: string;
+    }[]
+  ).map((r) => ({ ...r, from: "s" as const }));
+  const eRows = (extPart?.rows ?? []).map((r) => ({
+    ...r,
+    from: "e" as const,
+  }));
+  const merged = [...sRows, ...eRows]
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+    .slice(0, size);
+
+  const usedS = merged.filter((r) => r.from === "s");
+  const usedE = merged.filter((r) => r.from === "e");
+  const next: C = {
+    s: usedS.length ? (usedS[usedS.length - 1] as any).cursor : c.s,
+    sd: c.sd || (!shopifyPart?.hasNext && usedS.length === sRows.length),
+    e: usedE.length ? (usedE[usedE.length - 1] as any).key : c.e,
+    ed: c.ed || (!extPart?.hasNext && usedE.length === eRows.length),
+  };
+  return {
+    columns: settings.columns.map((col) => ({ id: col.id, label: col.label })),
+    rows: merged.map(({ id, cells }) => ({ id, cells })),
+    nextCursor: next.sd && next.ed ? null : encode(next),
   };
 }
 
@@ -331,7 +566,12 @@ export async function listExternalRows(
  * Invoice data for an API order, in the same shape getInvoiceOrder returns for Shopify orders,
  * or null if it isn't this customer's order.
  */
-export async function getExternalInvoice(admin: Admin, shop: string, rowId: string, customerId: string) {
+export async function getExternalInvoice(
+  admin: Admin,
+  shop: string,
+  rowId: string,
+  customerId: string,
+) {
   const id = rowId.replace(/^ext_/, "");
   const r = await prisma.externalOrder.findFirst({ where: { id, shop } });
   if (!r) return null;
@@ -340,7 +580,9 @@ export async function getExternalInvoice(admin: Admin, shop: string, rowId: stri
     if (!email || r.customerEmail !== email) return null;
   }
   const d = r.data as unknown as StoredData;
-  const m = (amount: number) => ({ shopMoney: { amount: String(amount), currencyCode: r.currency } });
+  const m = (amount: number) => ({
+    shopMoney: { amount: String(amount), currencyCode: r.currency },
+  });
   const shopData = await gql(
     admin,
     `#graphql
@@ -375,7 +617,11 @@ export async function getExternalInvoice(admin: Admin, shop: string, rowId: stri
       totalShippingPriceSet: m(d.shipping),
       totalTaxSet: m(d.tax),
       totalPriceSet: m(d.total),
-      taxLines: d.taxLines.map((t) => ({ title: t.title, rate: t.rate, priceSet: m(t.price) })),
+      taxLines: d.taxLines.map((t) => ({
+        title: t.title,
+        rate: t.rate,
+        priceSet: m(t.price),
+      })),
     },
   };
 }

@@ -88,9 +88,10 @@ export const invoiceModule = {
   },
   source: {
     title: "Waar staan je bestellingen?",
-    description: "Kies waar de bestellingen in de factuurtabel van je klanten vandaan komen. Je kunt dit altijd wijzigen.",
+    description: "Kies waar de bestellingen in de factuurtabel van je klanten vandaan komen. Vink er een of meer aan: klanten zien dan al hun bestellingen samen, nieuwste eerst.",
     default: "Standaard",
     usesApi: "Gebruikt de Bestellingen-API",
+    combined: "Klanten zien hun Shopify-bestellingen en de bestellingen die je systeem stuurt samen in één lijst, nieuwste eerst. Eén API-sleutel en één adres werken voor beide soorten bestellingen die je stuurt; de header X-Order-Type maakt het verschil.",
     unsaved: "Sla op om deze keuze toe te passen. Klanten zien dan bestellingen uit de nieuwe bron.",
     shopify: {
       label: "Mijn bestellingen staan in Shopify",
@@ -102,7 +103,7 @@ export const invoiceModule = {
     },
     external: {
       label: "Bestellingen en producten allebei buiten Shopify",
-      help: "Je systeem stuurt complete bestellingen, met de naam en prijs van elk artikel. Artikelen kunnen ook naar Shopify-producten verwijzen als je wilt.",
+      help: "Je systeem stuurt complete bestellingen, met de naam en prijs van elk artikel.",
     },
   },
   orders: {
@@ -110,6 +111,7 @@ export const invoiceModule = {
     description: {
       external_products: "Stuur bestellingen vanuit je eigen systeem. Artikelen moeten Shopify-producten zijn. AccountCraft slaat de bestellingen op en toont ze in de factuurtabel van je klanten.",
       external: "Stuur complete bestellingen vanuit je eigen systeem. AccountCraft slaat de bestellingen op en toont ze in de factuurtabel van je klanten.",
+      mixed: "Stuur bestellingen vanuit je eigen systeem, met Shopify-producten, eigen producten of allebei. AccountCraft slaat de bestellingen op en toont ze in de factuurtabel van je klanten.",
     },
     needKey: "Maak eerst een API-sleutel in het onderdeel Velden-API hierboven. Dezelfde sleutel werkt voor beide API's.",
     importantTitle: "Belangrijk voordat je begint",
@@ -168,6 +170,7 @@ export const invoiceModule = {
       hAuth: "Je API-sleutel uit het onderdeel Velden-API.",
       hShop: "Het myshopify.com-adres van je winkel. Moet de winkel zijn waar de sleutel bij hoort.",
       hTypeProducts: "Altijd shopify-products bij jouw instelling.",
+      hTypeCustom: "Altijd custom-products bij jouw instelling.",
       hTypeBoth: "shopify-products als de artikelen Shopify-producten zijn, anders custom-products.",
       hJson: "De inhoud is JSON.",
       r200: "Opgeslagen. Het antwoord vermeldt created of updated per bestelling.",

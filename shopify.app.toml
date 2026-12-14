@@ -16,7 +16,7 @@ handle = "account-page-customizations"
 # write_app_proxy: required by Shopify because the app has an app proxy (wishlist button)
 # read_content + read/write_online_store_navigation: "Add to menu" button
 # read_checkout_and_accounts_configurations: "Add to account pages" button (opens the editor at our extensions)
-scopes = "read_customers,read_discounts,read_orders,write_orders,read_products,write_app_proxy,read_content,read_online_store_navigation,write_online_store_navigation,read_checkout_and_accounts_configurations"
+scopes = "read_customers,write_customers,read_discounts,read_orders,write_orders,read_products,write_app_proxy,read_content,read_online_store_navigation,write_online_store_navigation,read_checkout_and_accounts_configurations"
 
 [webhooks]
 api_version = "2026-04"

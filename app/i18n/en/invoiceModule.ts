@@ -88,9 +88,10 @@ export const invoiceModule = {
   },
   source: {
     title: "Where are your orders?",
-    description: "Choose where the orders in your customers' invoice table come from. You can change this at any time.",
+    description: "Choose where the orders in your customers' invoice table come from. Tick one or more: with several, customers see all their orders together, newest first.",
     default: "Default",
     usesApi: "Uses the Orders API",
+    combined: "Customers will see their Shopify orders and the orders your system sends together in one list, newest first. One API key and one address handle both kinds of order you send; the X-Order-Type header tells them apart.",
     unsaved: "Save to apply this choice. Customers will then see orders from the new source.",
     shopify: {
       label: "My orders are in Shopify",
@@ -102,7 +103,7 @@ export const invoiceModule = {
     },
     external: {
       label: "Orders and products are both outside Shopify",
-      help: "Your system sends complete orders, including each item's name and price. Items can also point to Shopify products if you like.",
+      help: "Your system sends complete orders, including each item's name and price.",
     },
   },
   orders: {
@@ -110,6 +111,7 @@ export const invoiceModule = {
     description: {
       external_products: "Send orders from your own system. Items must be Shopify products. Orders are saved by AccountCraft and shown in your customers' invoice table.",
       external: "Send complete orders from your own system. Orders are saved by AccountCraft and shown in your customers' invoice table.",
+      mixed: "Send orders from your own system, with Shopify products, your own products, or both. Orders are saved by AccountCraft and shown in your customers' invoice table.",
     },
     needKey: "Create an API key in the Fields API section above first. The same key works for both APIs.",
     importantTitle: "Important before you start",
@@ -168,6 +170,7 @@ export const invoiceModule = {
       hAuth: "Your API key from the Fields API section.",
       hShop: "Your store's myshopify.com address. Must be the store the key belongs to.",
       hTypeProducts: "Always shopify-products for your setting.",
+      hTypeCustom: "Always custom-products for your setting.",
       hTypeBoth: "shopify-products when items are Shopify products, custom-products when they aren't.",
       hJson: "The body is JSON.",
       r200: "Saved. The reply says created or updated for each order.",

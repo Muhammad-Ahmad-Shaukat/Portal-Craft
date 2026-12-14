@@ -44,6 +44,7 @@ export const plans = {
         "Wishlist, returns & support requests",
         "Customers can cancel or change their address within a time limit",
         "Requests inbox in your admin",
+        "Customer profile fields (birthday, company number…) saved in Shopify",
       ],
     },
     pro: {

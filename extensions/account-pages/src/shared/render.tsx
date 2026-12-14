@@ -33,7 +33,15 @@ type Order = {
   statusPageUrl: string;
   total: { amount: string; currencyCode: string } | null;
   items: { title: string; quantity: number; image: string | null }[];
-  shipments: { status: string; date: string; tracking: { company: string | null; number: string | null; url: string | null }[] }[];
+  shipments: {
+    status: string;
+    date: string;
+    tracking: {
+      company: string | null;
+      number: string | null;
+      url: string | null;
+    }[];
+  }[];
   shippingAddress: Record<string, string> | null;
   editableUntil: string | null;
   canCancel: boolean;
@@ -44,12 +52,17 @@ type Order = {
 // ---------------------------------------------------------------- navigation
 
 /** Each menu link is its own extension with the handle "account-page-N" */
-const goToSlot = (slot: number) => navigation.navigate(`extension://account-page-${slot}`);
+const goToSlot = (slot: number) =>
+  navigation.navigate(`extension://account-page-${slot}`);
 
 // ---------------------------------------------------------------- data hook
 
 function useData<T>(path: string | null) {
-  const [state, setState] = useState<{ loading: boolean; data: T | null; error: string | null }>({
+  const [state, setState] = useState<{
+    loading: boolean;
+    data: T | null;
+    error: string | null;
+  }>({
     loading: Boolean(path),
     data: null,
     error: null,
@@ -61,7 +74,11 @@ function useData<T>(path: string | null) {
       const data = await api<T>(path);
       setState({ loading: false, data, error: null });
     } catch (e: any) {
-      setState({ loading: false, data: null, error: e?.message || tr("Couldn't load this right now.") });
+      setState({
+        loading: false,
+        data: null,
+        error: e?.message || tr("Couldn't load this right now."),
+      });
     }
   }, [path]);
   useEffect(() => {
@@ -73,7 +90,15 @@ function useData<T>(path: string | null) {
 // ---------------------------------------------------------------- app
 
 /** Shown when a menu link has no page yet: a short message for customers plus a hint for the store owner. */
-function NotAvailable({ heading, message, ownerHint }: { heading: string; message: string; ownerHint: string }) {
+function NotAvailable({
+  heading,
+  message,
+  ownerHint,
+}: {
+  heading: string;
+  message: string;
+  ownerHint: string;
+}) {
   return (
     <s-page heading={heading}>
       <s-section>
@@ -89,7 +114,9 @@ function NotAvailable({ heading, message, ownerHint }: { heading: string; messag
 }
 
 function App({ slot }: { slot: number }) {
-  const { loading, data, error, reload } = useData<SlotResponse>(`/api/account?slot=${slot}`);
+  const { loading, data, error, reload } = useData<SlotResponse>(
+    `/api/account?slot=${slot}`,
+  );
 
   if (loading) {
     return (
@@ -116,8 +143,13 @@ function App({ slot }: { slot: number }) {
     return (
       <NotAvailable
         heading={tr("Page not set up")}
-        message={tr("This page hasn't been set up yet. Please check back soon.")}
-        ownerHint={tr("This menu item (AccountCraft page {slot}) has no page. In the AccountCraft app, open Account pages and click “Sync menu now” — your menu will then only show your live pages.", { slot })}
+        message={tr(
+          "This page hasn't been set up yet. Please check back soon.",
+        )}
+        ownerHint={tr(
+          "This menu item (AccountCraft page {slot}) has no page. In the AccountCraft app, open Account pages and click “Sync menu now” — your menu will then only show your live pages.",
+          { slot },
+        )}
       />
     );
   }
@@ -126,7 +158,11 @@ function App({ slot }: { slot: number }) {
     return (
       <s-page heading={data.page.title}>
         <s-section>
-          <s-paragraph>{tr("This page isn't available right now. Please check back later.")}</s-paragraph>
+          <s-paragraph>
+            {tr(
+              "This page isn't available right now. Please check back later.",
+            )}
+          </s-paragraph>
         </s-section>
       </s-page>
     );
@@ -138,7 +174,9 @@ function App({ slot }: { slot: number }) {
       <s-stack direction="block" gap="base">
         {page.blocks.length === 0 ? (
           <s-section>
-            <s-paragraph color="subdued">{tr("This page is empty for now.")}</s-paragraph>
+            <s-paragraph color="subdued">
+              {tr("This page is empty for now.")}
+            </s-paragraph>
           </s-section>
         ) : null}
 
@@ -158,7 +196,15 @@ function App({ slot }: { slot: number }) {
 
 // ---------------------------------------------------------------- blocks
 
-function BlockView({ block, links, slot }: { block: Block; links: PageLink[]; slot: number }) {
+function BlockView({
+  block,
+  links,
+  slot,
+}: {
+  block: Block;
+  links: PageLink[];
+  slot: number;
+}) {
   const s = block.settings || {};
   switch (block.type) {
     case "heading":
@@ -166,18 +212,37 @@ function BlockView({ block, links, slot }: { block: Block; links: PageLink[]; sl
     case "text":
       return <s-paragraph>{s.text}</s-paragraph>;
     case "image":
-      return s.url ? <s-image src={s.url} alt={s.alt || ""} borderRadius="base" inlineSize="fill" /> : null;
+      return s.url ? (
+        <s-image
+          src={s.url}
+          alt={s.alt || ""}
+          borderRadius="base"
+          inlineSize="fill"
+        />
+      ) : null;
     case "button":
       return s.url ? (
         <s-stack direction="inline">
-          <s-button href={s.url} variant={s.style === "secondary" ? "secondary" : "primary"}>
+          <s-button
+            href={s.url}
+            variant={s.style === "secondary" ? "secondary" : "primary"}
+          >
             {s.label || tr("Open link")}
           </s-button>
         </s-stack>
       ) : null;
     case "banner":
       return (
-        <s-banner heading={s.title || undefined} tone={s.tone === "success" ? "success" : s.tone === "warning" ? "warning" : "info"}>
+        <s-banner
+          heading={s.title || undefined}
+          tone={
+            s.tone === "success"
+              ? "success"
+              : s.tone === "warning"
+                ? "warning"
+                : "info"
+          }
+        >
           {s.text ? <s-paragraph>{s.text}</s-paragraph> : null}
         </s-banner>
       );
@@ -204,15 +269,23 @@ function BlockView({ block, links, slot }: { block: Block; links: PageLink[]; sl
           <s-stack direction="block" gap="small-200">
             {s.email ? (
               <s-text>
-                {tr("Email:")} <s-link href={`mailto:${s.email}`}>{s.email}</s-link>
+                {tr("Email:")}{" "}
+                <s-link href={`mailto:${s.email}`}>{s.email}</s-link>
               </s-text>
             ) : null}
             {s.phone ? (
               <s-text>
-                {tr("Phone:")} <s-link href={`tel:${String(s.phone).replace(/\s/g, "")}`}>{s.phone}</s-link>
+                {tr("Phone:")}{" "}
+                <s-link href={`tel:${String(s.phone).replace(/\s/g, "")}`}>
+                  {s.phone}
+                </s-link>
               </s-text>
             ) : null}
-            {s.hours ? <s-text color="subdued">{tr("Hours:")} {s.hours}</s-text> : null}
+            {s.hours ? (
+              <s-text color="subdued">
+                {tr("Hours:")} {s.hours}
+              </s-text>
+            ) : null}
           </s-stack>
         </s-section>
       );
@@ -223,7 +296,11 @@ function BlockView({ block, links, slot }: { block: Block; links: PageLink[]; sl
         <s-section heading={s.title || undefined}>
           <s-stack direction="inline" gap="small">
             {others.map((p) => (
-              <s-button key={p.slot} variant="secondary" onClick={() => goToSlot(p.slot)}>
+              <s-button
+                key={p.slot}
+                variant="secondary"
+                onClick={() => goToSlot(p.slot)}
+              >
                 {p.title}
               </s-button>
             ))}
@@ -232,9 +309,21 @@ function BlockView({ block, links, slot }: { block: Block; links: PageLink[]; sl
       );
     }
     case "table":
-      return <TableBlock title={s.title} table={s.table} striped={Boolean(s.striped)} />;
+      return (
+        <TableBlock
+          title={s.title}
+          table={s.table}
+          striped={Boolean(s.striped)}
+        />
+      );
     case "invoice_table":
-      return <InvoiceTable title={s.title} pageSize={Number(s.pageSize) || 10} search={s.search !== false} />;
+      return (
+        <InvoiceTable
+          title={s.title}
+          pageSize={Number(s.pageSize) || 10}
+          search={s.search !== false}
+        />
+      );
     case "order_tracking":
       return <OrderTracking title={s.title} count={Number(s.count) || 5} />;
     case "invoices":
@@ -246,7 +335,17 @@ function BlockView({ block, links, slot }: { block: Block; links: PageLink[]; sl
     case "wishlist":
       return <Wishlist title={s.title} empty={s.empty} />;
     case "request_form":
-      return <RequestForm title={s.title} intro={s.intro} kinds={s.kinds || "all"} />;
+      return (
+        <RequestForm title={s.title} intro={s.intro} kinds={s.kinds || "all"} />
+      );
+    case "profile_fields":
+      return (
+        <ProfileFields
+          title={s.title}
+          intro={s.intro}
+          buttonLabel={s.buttonLabel}
+        />
+      );
     default:
       return null;
   }
@@ -295,12 +394,19 @@ function ResponsiveTable({
 }) {
   // Every row is its own grid, so all sizes must be fixed: "auto" would make the button column
   // wider in rows than in the (empty) header and push the headings out of line.
-  const template = columns.map(() => "minmax(0, 1fr)").join(" ") + (action ? " 140px" : "");
+  const template =
+    columns.map(() => "minmax(0, 1fr)").join(" ") + (action ? " 140px" : "");
   return (
     <s-query-container containerName="account-table">
       {/* Table layout */}
       <s-box display={`${WIDE} auto, none`}>
-        <s-grid gridTemplateColumns={template} columnGap="base" alignItems="center" paddingBlock="small-200" paddingInline="small-300">
+        <s-grid
+          gridTemplateColumns={template}
+          columnGap="base"
+          alignItems="center"
+          paddingBlock="small-200"
+          paddingInline="small-300"
+        >
           {columns.map((c, i) => (
             <s-box key={`h${i}`}>
               <s-text type="strong" color="subdued">
@@ -312,8 +418,18 @@ function ResponsiveTable({
         </s-grid>
         <s-divider />
         {rows.map((r, ri) => (
-          <s-box key={rowKey ? rowKey(ri) : ri} background={striped && ri % 2 ? "subdued" : undefined} borderRadius="small">
-            <s-grid gridTemplateColumns={template} columnGap="base" alignItems="center" paddingBlock="small-200" paddingInline="small-300">
+          <s-box
+            key={rowKey ? rowKey(ri) : ri}
+            background={striped && ri % 2 ? "subdued" : undefined}
+            borderRadius="small"
+          >
+            <s-grid
+              gridTemplateColumns={template}
+              columnGap="base"
+              alignItems="center"
+              paddingBlock="small-200"
+              paddingInline="small-300"
+            >
               {columns.map((_, ci) => (
                 <s-text key={ci}>{r[ci] || "—"}</s-text>
               ))}
@@ -330,12 +446,24 @@ function ResponsiveTable({
       <s-box display={`${WIDE} none, auto`}>
         <s-stack direction="block" gap="small">
           {rows.map((r, ri) => (
-            <s-box key={rowKey ? rowKey(ri) : ri} border="base" borderRadius="base" padding="small">
+            <s-box
+              key={rowKey ? rowKey(ri) : ri}
+              border="base"
+              borderRadius="base"
+              padding="small"
+            >
               <s-stack direction="block" gap="small-300">
                 {columns.map((c, ci) => (
-                  <s-stack key={ci} direction="inline" justifyContent="space-between" gap="small">
+                  <s-stack
+                    key={ci}
+                    direction="inline"
+                    justifyContent="space-between"
+                    gap="small"
+                  >
                     <s-text color="subdued">{c}</s-text>
-                    <s-text type={ci === 0 ? "strong" : undefined}>{r[ci] || "—"}</s-text>
+                    <s-text type={ci === 0 ? "strong" : undefined}>
+                      {r[ci] || "—"}
+                    </s-text>
                   </s-stack>
                 ))}
                 {action ? action(ri) : null}
@@ -348,12 +476,24 @@ function ResponsiveTable({
   );
 }
 
-function TableBlock({ title, table, striped }: { title?: string; table?: { columns?: string[]; rows?: string[][] }; striped: boolean }) {
+function TableBlock({
+  title,
+  table,
+  striped,
+}: {
+  title?: string;
+  table?: { columns?: string[]; rows?: string[][] };
+  striped: boolean;
+}) {
   const columns = (table?.columns ?? []).filter((c) => c !== undefined);
   if (!columns.length) return null;
   return (
     <s-section heading={title || undefined}>
-      <ResponsiveTable columns={columns} rows={table?.rows ?? []} striped={striped} />
+      <ResponsiveTable
+        columns={columns}
+        rows={table?.rows ?? []}
+        striped={striped}
+      />
     </s-section>
   );
 }
@@ -364,7 +504,15 @@ type InvoiceRows = {
   nextCursor: string | null;
 };
 
-function InvoiceTable({ title, pageSize, search }: { title?: string; pageSize: number; search: boolean }) {
+function InvoiceTable({
+  title,
+  pageSize,
+  search,
+}: {
+  title?: string;
+  pageSize: number;
+  search: boolean;
+}) {
   const [query, setQuery] = useState("");
   const [applied, setApplied] = useState("");
   const [cursors, setCursors] = useState<string[]>([""]); // cursor of each page we've visited
@@ -380,7 +528,13 @@ function InvoiceTable({ title, pageSize, search }: { title?: string; pageSize: n
     <s-section heading={title || undefined}>
       <s-stack direction="block" gap="base">
         {search ? (
-          <s-grid gridTemplateColumns={applied ? "minmax(0, 1fr) auto auto" : "minmax(0, 1fr) auto"} columnGap="small" alignItems="end">
+          <s-grid
+            gridTemplateColumns={
+              applied ? "minmax(0, 1fr) auto auto" : "minmax(0, 1fr) auto"
+            }
+            columnGap="small"
+            alignItems="end"
+          >
             <s-box>
               <s-text-field
                 label={tr("Search by order or PO number")}
@@ -410,7 +564,9 @@ function InvoiceTable({ title, pageSize, search }: { title?: string; pageSize: n
         {error ? <ErrorNote error={error} retry={reload} /> : null}
         {data && !data.rows.length ? (
           <s-paragraph color="subdued">
-            {applied ? tr("No orders match “{q}”.", { q: applied }) : tr("Invoices will appear here after your first order.")}
+            {applied
+              ? tr("No orders match “{q}”.", { q: applied })
+              : tr("Invoices will appear here after your first order.")}
           </s-paragraph>
         ) : null}
         {data && data.rows.length && !loading ? (
@@ -419,18 +575,34 @@ function InvoiceTable({ title, pageSize, search }: { title?: string; pageSize: n
             rows={data.rows.map((r) => r.cells)}
             rowKey={(i) => data.rows[i].id}
             action={(i) => (
-              <s-button href={data.rows[i].invoiceUrl} target="_blank" variant="secondary">
+              <s-button
+                href={data.rows[i].invoiceUrl}
+                target="_blank"
+                variant="secondary"
+              >
                 {tr("View invoice")}
               </s-button>
             )}
           />
         ) : null}
         {data && (page > 0 || data.nextCursor) ? (
-          <s-stack direction="inline" gap="small" justifyContent="space-between">
-            <s-button variant="secondary" disabled={page === 0 || loading} onClick={() => setCursors((c) => c.slice(0, -1))}>
+          <s-stack
+            direction="inline"
+            gap="small"
+            justifyContent="space-between"
+          >
+            <s-button
+              variant="secondary"
+              disabled={page === 0 || loading}
+              onClick={() => setCursors((c) => c.slice(0, -1))}
+            >
               {tr("Previous")}
             </s-button>
-            <s-button variant="secondary" disabled={!data.nextCursor || loading} onClick={() => setCursors((c) => [...c, data.nextCursor!])}>
+            <s-button
+              variant="secondary"
+              disabled={!data.nextCursor || loading}
+              onClick={() => setCursors((c) => [...c, data.nextCursor!])}
+            >
               {tr("Next")}
             </s-button>
           </s-stack>
@@ -446,37 +618,66 @@ function shipmentLabel(o: Order) {
   if (o.cancelled) return tr("Cancelled");
   const last = o.shipments[0];
   if (last?.status) return tr(humanize(last.status));
-  return o.fulfillmentStatus ? tr(humanize(o.fulfillmentStatus)) : tr("Processing");
+  return o.fulfillmentStatus
+    ? tr(humanize(o.fulfillmentStatus))
+    : tr("Processing");
 }
 
 function OrderTracking({ title, count }: { title?: string; count: number }) {
-  const { loading, data, error, reload } = useData<{ orders: Order[] }>(`/api/orders?count=${count}`);
+  const { loading, data, error, reload } = useData<{ orders: Order[] }>(
+    `/api/orders?count=${count}`,
+  );
   return (
     <s-section heading={title || undefined}>
       {loading ? <Loading /> : null}
       {error ? <ErrorNote error={error} retry={reload} /> : null}
-      {data && !data.orders.length ? <s-paragraph color="subdued">{tr("You haven't placed any orders yet.")}</s-paragraph> : null}
+      {data && !data.orders.length ? (
+        <s-paragraph color="subdued">
+          {tr("You haven't placed any orders yet.")}
+        </s-paragraph>
+      ) : null}
       <s-stack direction="block" gap="base">
         {data?.orders.map((o) => {
-          const tracking = o.shipments.flatMap((sh) => sh.tracking).filter((t) => t.url || t.number);
+          const tracking = o.shipments
+            .flatMap((sh) => sh.tracking)
+            .filter((t) => t.url || t.number);
           return (
             <Card key={o.id}>
               <s-stack direction="block" gap="small">
-                <s-stack direction="inline" justifyContent="space-between" alignItems="center" gap="small">
+                <s-stack
+                  direction="inline"
+                  justifyContent="space-between"
+                  alignItems="center"
+                  gap="small"
+                >
                   <s-stack direction="block" gap="none">
-                    <s-text type="strong">{tr("Order {name}", { name: o.name })}</s-text>
+                    <s-text type="strong">
+                      {tr("Order {name}", { name: o.name })}
+                    </s-text>
                     <s-text color="subdued">
-                      {niceDate(o.createdAt)} · {tr("{count} item(s)", { count: o.items.reduce((n, i) => n + i.quantity, 0) })}
+                      {niceDate(o.createdAt)} ·{" "}
+                      {tr("{count} item(s)", {
+                        count: o.items.reduce((n, i) => n + i.quantity, 0),
+                      })}
                     </s-text>
                   </s-stack>
-                  <s-badge tone={o.cancelled ? "critical" : "auto"}>{shipmentLabel(o)}</s-badge>
+                  <s-badge tone={o.cancelled ? "critical" : "auto"}>
+                    {shipmentLabel(o)}
+                  </s-badge>
                 </s-stack>
                 {tracking.length ? (
                   <s-stack direction="inline" gap="small">
                     {tracking.map((t, i) =>
                       t.url ? (
-                        <s-button key={i} href={t.url} target="_blank" variant="primary">
-                          {t.company ? tr("Track with {company}", { company: t.company }) : tr("Track parcel")}
+                        <s-button
+                          key={i}
+                          href={t.url}
+                          target="_blank"
+                          variant="primary"
+                        >
+                          {t.company
+                            ? tr("Track with {company}", { company: t.company })
+                            : tr("Track parcel")}
                         </s-button>
                       ) : (
                         <s-text key={i} color="subdued">
@@ -486,10 +687,16 @@ function OrderTracking({ title, count }: { title?: string; count: number }) {
                     )}
                   </s-stack>
                 ) : !o.cancelled ? (
-                  <s-text color="subdued">{tr("We'll add tracking details as soon as your order ships.")}</s-text>
+                  <s-text color="subdued">
+                    {tr(
+                      "We'll add tracking details as soon as your order ships.",
+                    )}
+                  </s-text>
                 ) : null}
                 {o.statusPageUrl ? (
-                  <s-link href={o.statusPageUrl}>{tr("View order details")}</s-link>
+                  <s-link href={o.statusPageUrl}>
+                    {tr("View order details")}
+                  </s-link>
                 ) : null}
               </s-stack>
             </Card>
@@ -503,26 +710,43 @@ function OrderTracking({ title, count }: { title?: string; count: number }) {
 // ---------------------------------------------------------------- invoices
 
 function Invoices({ title, count }: { title?: string; count: number }) {
-  const { loading, data, error, reload } = useData<{ orders: Order[] }>(`/api/orders?count=${count}`);
+  const { loading, data, error, reload } = useData<{ orders: Order[] }>(
+    `/api/orders?count=${count}`,
+  );
   return (
     <s-section heading={title || undefined}>
       {loading ? <Loading /> : null}
       {error ? <ErrorNote error={error} retry={reload} /> : null}
-      {data && !data.orders.length ? <s-paragraph color="subdued">{tr("Invoices will appear here after your first order.")}</s-paragraph> : null}
+      {data && !data.orders.length ? (
+        <s-paragraph color="subdued">
+          {tr("Invoices will appear here after your first order.")}
+        </s-paragraph>
+      ) : null}
       <s-stack direction="block" gap="none">
         {data?.orders.map((o, i) => (
           <s-stack key={o.id} direction="block" gap="none">
             {i ? <s-divider /> : null}
             <s-box paddingBlock="small">
-              <s-stack direction="inline" justifyContent="space-between" alignItems="center" gap="small">
+              <s-stack
+                direction="inline"
+                justifyContent="space-between"
+                alignItems="center"
+                gap="small"
+              >
                 <s-stack direction="block" gap="none">
-                  <s-text type="strong">{tr("Order {name}", { name: o.name })}</s-text>
+                  <s-text type="strong">
+                    {tr("Order {name}", { name: o.name })}
+                  </s-text>
                   <s-text color="subdued">
                     {niceDate(o.createdAt)} · {money(o.total)}
                     {o.cancelled ? ` · ${tr("Cancelled")}` : ""}
                   </s-text>
                 </s-stack>
-                <s-button href={o.invoiceUrl} target="_blank" variant="secondary">
+                <s-button
+                  href={o.invoiceUrl}
+                  target="_blank"
+                  variant="secondary"
+                >
                   {tr("View invoice")}
                 </s-button>
               </s-stack>
@@ -542,17 +766,26 @@ function minutesLeft(iso: string | null) {
 }
 
 function timeLeftLabel(mins: number) {
-  if (mins >= 120) return tr("{hours} hours left to make changes", { hours: Math.floor(mins / 60) });
-  if (mins >= 60) return tr("1 hour {mins} min left to make changes", { mins: mins - 60 });
+  if (mins >= 120)
+    return tr("{hours} hours left to make changes", {
+      hours: Math.floor(mins / 60),
+    });
+  if (mins >= 60)
+    return tr("1 hour {mins} min left to make changes", { mins: mins - 60 });
   return tr("{mins} min left to make changes", { mins });
 }
 
 function OrderChanges({ title, intro }: { title?: string; intro?: string }) {
-  const { loading, data, error, reload } = useData<{ orders: Order[]; windowMinutes: number; refundOnCancel: boolean }>(
-    "/api/orders?count=10",
-  );
+  const { loading, data, error, reload } = useData<{
+    orders: Order[];
+    windowMinutes: number;
+    refundOnCancel: boolean;
+  }>("/api/orders?count=10");
   const [, tick] = useReducer((n: number) => n + 1, 0);
-  const [mode, setMode] = useState<{ id: string; kind: "cancel" | "address" } | null>(null);
+  const [mode, setMode] = useState<{
+    id: string;
+    kind: "cancel" | "address";
+  } | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
   // refresh countdowns every 30s
@@ -561,7 +794,10 @@ function OrderChanges({ title, intro }: { title?: string; intro?: string }) {
     return () => clearInterval(t);
   }, []);
 
-  const editable = (data?.orders ?? []).filter((o) => (o.canCancel || o.canEditAddress) && minutesLeft(o.editableUntil) > 0);
+  const editable = (data?.orders ?? []).filter(
+    (o) =>
+      (o.canCancel || o.canEditAddress) && minutesLeft(o.editableUntil) > 0,
+  );
 
   return (
     <s-section heading={title || undefined}>
@@ -576,7 +812,10 @@ function OrderChanges({ title, intro }: { title?: string; intro?: string }) {
         {error ? <ErrorNote error={error} retry={reload} /> : null}
         {data && !editable.length ? (
           <s-paragraph color="subdued">
-            {tr("None of your orders can be changed right now. Orders can be changed for {window} after they're placed, and before they ship. Need help? Please contact us.", { window: formatWindow(data.windowMinutes) })}
+            {tr(
+              "None of your orders can be changed right now. Orders can be changed for {window} after they're placed, and before they ship. Need help? Please contact us.",
+              { window: formatWindow(data.windowMinutes) },
+            )}
           </s-paragraph>
         ) : null}
         {editable.map((o) => {
@@ -585,9 +824,16 @@ function OrderChanges({ title, intro }: { title?: string; intro?: string }) {
           return (
             <Card key={o.id}>
               <s-stack direction="block" gap="base">
-                <s-stack direction="inline" justifyContent="space-between" alignItems="center" gap="small">
+                <s-stack
+                  direction="inline"
+                  justifyContent="space-between"
+                  alignItems="center"
+                  gap="small"
+                >
                   <s-stack direction="block" gap="none">
-                    <s-text type="strong">{tr("Order {name}", { name: o.name })}</s-text>
+                    <s-text type="strong">
+                      {tr("Order {name}", { name: o.name })}
+                    </s-text>
                     <s-text color="subdued">
                       {niceDate(o.createdAt)} · {money(o.total)}
                     </s-text>
@@ -598,18 +844,25 @@ function OrderChanges({ title, intro }: { title?: string; intro?: string }) {
                 {!active ? (
                   <s-stack direction="inline" gap="small">
                     {o.canEditAddress ? (
-                      <s-button variant="secondary" onClick={() => {
-                        setDone(null);
-                        setMode({ id: o.id, kind: "address" });
-                      }}>
+                      <s-button
+                        variant="secondary"
+                        onClick={() => {
+                          setDone(null);
+                          setMode({ id: o.id, kind: "address" });
+                        }}
+                      >
                         {tr("Change address")}
                       </s-button>
                     ) : null}
                     {o.canCancel ? (
-                      <s-button variant="secondary" tone="critical" onClick={() => {
-                        setDone(null);
-                        setMode({ id: o.id, kind: "cancel" });
-                      }}>
+                      <s-button
+                        variant="secondary"
+                        tone="critical"
+                        onClick={() => {
+                          setDone(null);
+                          setMode({ id: o.id, kind: "cancel" });
+                        }}
+                      >
                         {tr("Cancel order")}
                       </s-button>
                     ) : null}
@@ -623,7 +876,12 @@ function OrderChanges({ title, intro }: { title?: string; intro?: string }) {
                     onClose={() => setMode(null)}
                     onDone={() => {
                       setMode(null);
-                      setDone(tr("Order {name} has been cancelled. You'll get an email confirmation shortly.", { name: o.name }));
+                      setDone(
+                        tr(
+                          "Order {name} has been cancelled. You'll get an email confirmation shortly.",
+                          { name: o.name },
+                        ),
+                      );
                       reload();
                     }}
                   />
@@ -634,8 +892,15 @@ function OrderChanges({ title, intro }: { title?: string; intro?: string }) {
                     onClose={() => setMode(null)}
                     onDone={(taxChanged) => {
                       setMode(null);
-                      const msg = tr("The delivery address for order {name} has been updated.", { name: o.name });
-                      setDone(taxChanged ? `${msg} ${tr("Tax is different at your new address, so your order total has changed slightly. The store will contact you if anything is needed.")}` : msg);
+                      const msg = tr(
+                        "The delivery address for order {name} has been updated.",
+                        { name: o.name },
+                      );
+                      setDone(
+                        taxChanged
+                          ? `${msg} ${tr("Tax is different at your new address, so your order total has changed slightly. The store will contact you if anything is needed.")}`
+                          : msg,
+                      );
                       reload();
                     }}
                   />
@@ -650,7 +915,10 @@ function OrderChanges({ title, intro }: { title?: string; intro?: string }) {
 }
 
 function formatWindow(mins: number) {
-  if (mins % 60 === 0 && mins >= 60) return mins === 60 ? tr("1 hour") : tr("{hours} hours", { hours: mins / 60 });
+  if (mins % 60 === 0 && mins >= 60)
+    return mins === 60
+      ? tr("1 hour")
+      : tr("{hours} hours", { hours: mins / 60 });
   return mins === 1 ? tr("1 minute") : tr("{mins} minutes", { mins });
 }
 
@@ -671,7 +939,10 @@ function CancelConfirm({
     setBusy(true);
     setErr(null);
     try {
-      await api("/api/order-change", { method: "POST", body: { orderId: order.id, action: "cancel" } });
+      await api("/api/order-change", {
+        method: "POST",
+        body: { orderId: order.id, action: "cancel" },
+      });
       onDone();
     } catch (e: any) {
       setErr(e.message);
@@ -680,16 +951,28 @@ function CancelConfirm({
   };
   return (
     <s-stack direction="block" gap="small">
-      <s-banner tone="warning" heading={tr("Cancel order {name}?", { name: order.name })}>
+      <s-banner
+        tone="warning"
+        heading={tr("Cancel order {name}?", { name: order.name })}
+      >
         <s-paragraph>
           {autoRefund
-            ? tr("This can't be undone. If you've already paid, your money goes back to your original payment method.")
-            : tr("This can't be undone. If you've already paid, the store will contact you about your refund.")}
+            ? tr(
+                "This can't be undone. If you've already paid, your money goes back to your original payment method.",
+              )
+            : tr(
+                "This can't be undone. If you've already paid, the store will contact you about your refund.",
+              )}
         </s-paragraph>
       </s-banner>
       {err ? <ErrorNote error={err} /> : null}
       <s-stack direction="inline" gap="small">
-        <s-button tone="critical" variant="primary" loading={busy} onClick={confirm}>
+        <s-button
+          tone="critical"
+          variant="primary"
+          loading={busy}
+          onClick={confirm}
+        >
           {tr("Yes, cancel my order")}
         </s-button>
         <s-button variant="secondary" disabled={busy} onClick={onClose}>
@@ -700,7 +983,15 @@ function CancelConfirm({
   );
 }
 
-function AddressForm({ order, onClose, onDone }: { order: Order; onClose: () => void; onDone: (taxChanged: boolean) => void }) {
+function AddressForm({
+  order,
+  onClose,
+  onDone,
+}: {
+  order: Order;
+  onClose: () => void;
+  onDone: (taxChanged: boolean) => void;
+}) {
   const a = order.shippingAddress || {};
   const [form, setForm] = useState({
     firstName: a.firstName || "",
@@ -718,7 +1009,9 @@ function AddressForm({ order, onClose, onDone }: { order: Order; onClose: () => 
       label={label}
       value={form[key]}
       required={required}
-      onInput={(e: any) => setForm((f) => ({ ...f, [key]: e.currentTarget.value }))}
+      onInput={(e: any) =>
+        setForm((f) => ({ ...f, [key]: e.currentTarget.value }))
+      }
     />
   );
 
@@ -726,7 +1019,10 @@ function AddressForm({ order, onClose, onDone }: { order: Order; onClose: () => 
     setBusy(true);
     setErr(null);
     try {
-      const res = await api<{ taxChanged?: boolean }>("/api/order-change", { method: "POST", body: { orderId: order.id, action: "address", address: form } });
+      const res = await api<{ taxChanged?: boolean }>("/api/order-change", {
+        method: "POST",
+        body: { orderId: order.id, action: "address", address: form },
+      });
       onDone(Boolean(res?.taxChanged));
     } catch (e: any) {
       setErr(e.message);
@@ -749,7 +1045,11 @@ function AddressForm({ order, onClose, onDone }: { order: Order; onClose: () => 
       </s-grid>
       {field("phone", tr("Phone (optional)"))}
       <s-text color="subdued">
-        {tr("Country: {country} (can't be changed here)", { country: [a.country || tr("unchanged"), a.province].filter(Boolean).join(", ") })}
+        {tr("Country: {country} (can't be changed here)", {
+          country: [a.country || tr("unchanged"), a.province]
+            .filter(Boolean)
+            .join(", "),
+        })}
       </s-text>
       {err ? <ErrorNote error={err} /> : null}
       <s-stack direction="inline" gap="small">
@@ -778,7 +1078,10 @@ type Deal = {
 };
 
 function Deals({ title, empty }: { title?: string; empty?: string }) {
-  const { loading, data, error, reload } = useData<{ deals: Deal[]; shopUrl?: string }>("/api/deals");
+  const { loading, data, error, reload } = useData<{
+    deals: Deal[];
+    shopUrl?: string;
+  }>("/api/deals");
   const [copied, setCopied] = useState<string | null>(null);
 
   // No deals right now: a warm thank-you instead of an empty box
@@ -788,7 +1091,10 @@ function Deals({ title, empty }: { title?: string; empty?: string }) {
         <s-stack direction="block" gap="base" alignItems="center">
           <s-heading>{tr("Thank you for being a customer 💛")}</s-heading>
           <s-paragraph>
-            {empty || tr("There are no special deals right now. We'll have new offers for you soon — keep an eye on this page!")}
+            {empty ||
+              tr(
+                "There are no special deals right now. We'll have new offers for you soon — keep an eye on this page!",
+              )}
           </s-paragraph>
           {data.shopUrl ? (
             <s-button variant="primary" href={data.shopUrl}>
@@ -808,16 +1114,45 @@ function Deals({ title, empty }: { title?: string; empty?: string }) {
         {data?.deals.map((d) => (
           <Card key={d.id}>
             <s-stack direction="block" gap="small">
-              {d.imageUrl ? <s-image src={d.imageUrl} alt="" borderRadius="base" aspectRatio="3/1" objectFit="cover" inlineSize="fill" /> : null}
+              {d.imageUrl ? (
+                <s-image
+                  src={d.imageUrl}
+                  alt=""
+                  borderRadius="base"
+                  aspectRatio="3/1"
+                  objectFit="cover"
+                  inlineSize="fill"
+                />
+              ) : null}
               <s-heading>{d.title}</s-heading>
-              {d.description ? <s-paragraph>{d.description}</s-paragraph> : null}
-              {d.endsAt ? <s-text color="subdued">{tr("Ends {date}", { date: niceDate(d.endsAt) })}</s-text> : null}
+              {d.description ? (
+                <s-paragraph>{d.description}</s-paragraph>
+              ) : null}
+              {d.endsAt ? (
+                <s-text color="subdued">
+                  {tr("Ends {date}", { date: niceDate(d.endsAt) })}
+                </s-text>
+              ) : null}
               <s-stack direction="inline" gap="small" alignItems="center">
-                <s-box border="base" borderStyle="dashed" borderRadius="base" paddingInline="base" paddingBlock="small-200">
+                <s-box
+                  border="base"
+                  borderStyle="dashed"
+                  borderRadius="base"
+                  paddingInline="base"
+                  paddingBlock="small-200"
+                >
                   <s-text type="strong">{d.code}</s-text>
                 </s-box>
-                <s-clipboard-item id={`code-${d.id}`} text={d.code} onCopy={() => setCopied(d.id)} />
-                <s-button variant="secondary" command="--copy" commandFor={`code-${d.id}`}>
+                <s-clipboard-item
+                  id={`code-${d.id}`}
+                  text={d.code}
+                  onCopy={() => setCopied(d.id)}
+                />
+                <s-button
+                  variant="secondary"
+                  command="--copy"
+                  commandFor={`code-${d.id}`}
+                >
                   {copied === d.id ? tr("Copied!") : tr("Copy code")}
                 </s-button>
                 <s-button variant="primary" href={d.buttonUrl}>
@@ -834,10 +1169,20 @@ function Deals({ title, empty }: { title?: string; empty?: string }) {
 
 // ---------------------------------------------------------------- wishlist
 
-type WishProduct = { id: string; title: string; url: string | null; handle: string; image: string | null; price: { amount: string; currencyCode: string } | null };
+type WishProduct = {
+  id: string;
+  title: string;
+  url: string | null;
+  handle: string;
+  image: string | null;
+  price: { amount: string; currencyCode: string } | null;
+};
 
 function Wishlist({ title, empty }: { title?: string; empty?: string }) {
-  const { loading, data, error, reload } = useData<{ products: WishProduct[]; shopUrl: string }>("/api/wishlist");
+  const { loading, data, error, reload } = useData<{
+    products: WishProduct[];
+    shopUrl: string;
+  }>("/api/wishlist");
   const [removing, setRemoving] = useState<string | null>(null);
   const [removeError, setRemoveError] = useState<string | null>(null);
 
@@ -845,10 +1190,15 @@ function Wishlist({ title, empty }: { title?: string; empty?: string }) {
     setRemoving(id);
     setRemoveError(null);
     try {
-      await api("/api/wishlist", { method: "POST", body: { productId: id, add: false } });
+      await api("/api/wishlist", {
+        method: "POST",
+        body: { productId: id, add: false },
+      });
       await reload();
     } catch (e: any) {
-      setRemoveError(e?.message || tr("Couldn't remove this item. Please try again."));
+      setRemoveError(
+        e?.message || tr("Couldn't remove this item. Please try again."),
+      );
     } finally {
       setRemoving(null);
     }
@@ -859,25 +1209,48 @@ function Wishlist({ title, empty }: { title?: string; empty?: string }) {
       {loading ? <Loading /> : null}
       {error ? <ErrorNote error={error} retry={reload} /> : null}
       {removeError ? <ErrorNote error={removeError} /> : null}
-      {data && !data.products.length ? <s-paragraph color="subdued">{empty || tr("Your wishlist is empty.")}</s-paragraph> : null}
+      {data && !data.products.length ? (
+        <s-paragraph color="subdued">
+          {empty || tr("Your wishlist is empty.")}
+        </s-paragraph>
+      ) : null}
       <s-stack direction="block" gap="none">
         {data?.products.map((p, i) => (
           <s-stack key={p.id} direction="block" gap="none">
             {i ? <s-divider /> : null}
             <s-box paddingBlock="small">
-              <s-stack direction="inline" gap="base" alignItems="center" justifyContent="space-between">
+              <s-stack
+                direction="inline"
+                gap="base"
+                alignItems="center"
+                justifyContent="space-between"
+              >
                 <s-stack direction="inline" gap="base" alignItems="center">
-                  <s-product-thumbnail src={p.image || undefined} alt={p.title} />
+                  <s-product-thumbnail
+                    src={p.image || undefined}
+                    alt={p.title}
+                  />
                   <s-stack direction="block" gap="none">
                     <s-text type="strong">{p.title}</s-text>
-                    {p.price ? <s-text color="subdued">{tr("From {price}", { price: money(p.price) })}</s-text> : null}
+                    {p.price ? (
+                      <s-text color="subdued">
+                        {tr("From {price}", { price: money(p.price) })}
+                      </s-text>
+                    ) : null}
                   </s-stack>
                 </s-stack>
                 <s-stack direction="inline" gap="small">
-                  <s-button variant="primary" href={p.url || `${data.shopUrl}/products/${p.handle}`}>
+                  <s-button
+                    variant="primary"
+                    href={p.url || `${data.shopUrl}/products/${p.handle}`}
+                  >
                     {tr("View")}
                   </s-button>
-                  <s-button variant="secondary" loading={removing === p.id} onClick={() => remove(p.id)}>
+                  <s-button
+                    variant="secondary"
+                    loading={removing === p.id}
+                    onClick={() => remove(p.id)}
+                  >
                     {tr("Remove")}
                   </s-button>
                 </s-stack>
@@ -893,12 +1266,37 @@ function Wishlist({ title, empty }: { title?: string; empty?: string }) {
 // ---------------------------------------------------------------- returns & support
 
 const REASONS: Record<string, string[]> = {
-  return: ["Wrong size", "Damaged or faulty", "Not as described", "Changed my mind", "Other"],
-  exchange: ["Different size", "Different colour", "Damaged or faulty", "Other"],
-  support: ["Question about my order", "Delivery problem", "Product question", "Account help", "Other"],
+  return: [
+    "Wrong size",
+    "Damaged or faulty",
+    "Not as described",
+    "Changed my mind",
+    "Other",
+  ],
+  exchange: [
+    "Different size",
+    "Different colour",
+    "Damaged or faulty",
+    "Other",
+  ],
+  support: [
+    "Question about my order",
+    "Delivery problem",
+    "Product question",
+    "Account help",
+    "Other",
+  ],
 };
 
-function RequestForm({ title, intro, kinds }: { title?: string; intro?: string; kinds: string }) {
+function RequestForm({
+  title,
+  intro,
+  kinds,
+}: {
+  title?: string;
+  intro?: string;
+  kinds: string;
+}) {
   const kindOptions =
     kinds === "returns"
       ? [
@@ -914,9 +1312,16 @@ function RequestForm({ title, intro, kinds }: { title?: string; intro?: string; 
           ];
 
   const orders = useData<{ orders: Order[] }>("/api/orders?count=15");
-  const history = useData<{ requests: { id: string; kind: string; orderName: string | null; reason: string; status: string; createdAt: string }[] }>(
-    "/api/requests",
-  );
+  const history = useData<{
+    requests: {
+      id: string;
+      kind: string;
+      orderName: string | null;
+      reason: string;
+      status: string;
+      createdAt: string;
+    }[];
+  }>("/api/requests");
   const [kind, setKind] = useState(kindOptions[0].value);
   const [orderName, setOrderName] = useState("");
   const [reason, setReason] = useState(REASONS[kindOptions[0].value][0]);
@@ -929,7 +1334,10 @@ function RequestForm({ title, intro, kinds }: { title?: string; intro?: string; 
     setBusy(true);
     setErr(null);
     try {
-      await api("/api/requests", { method: "POST", body: { kind, orderName, reason, message } });
+      await api("/api/requests", {
+        method: "POST",
+        body: { kind, orderName, reason, message },
+      });
       setSent(true);
       setMessage("");
       history.reload();
@@ -940,15 +1348,24 @@ function RequestForm({ title, intro, kinds }: { title?: string; intro?: string; 
     }
   };
 
-  const statusLabel: Record<string, string> = { open: tr("Received"), in_progress: tr("In progress"), resolved: tr("Resolved") };
+  const statusLabel: Record<string, string> = {
+    open: tr("Received"),
+    in_progress: tr("In progress"),
+    resolved: tr("Resolved"),
+  };
 
   return (
     <s-section heading={title || undefined}>
       <s-stack direction="block" gap="base">
         {intro ? <s-paragraph>{intro}</s-paragraph> : null}
         {sent ? (
-          <s-banner tone="success" heading={tr("Thanks — we've got your request")}>
-            <s-paragraph>{tr("We'll reply by email soon. You can see its status below.")}</s-paragraph>
+          <s-banner
+            tone="success"
+            heading={tr("Thanks — we've got your request")}
+          >
+            <s-paragraph>
+              {tr("We'll reply by email soon. You can see its status below.")}
+            </s-paragraph>
             <s-button variant="secondary" onClick={() => setSent(false)}>
               {tr("Send another request")}
             </s-button>
@@ -972,7 +1389,11 @@ function RequestForm({ title, intro, kinds }: { title?: string; intro?: string; 
                 ))}
               </s-select>
             ) : null}
-            <s-select label={tr("Which order? (optional)")} value={orderName} onChange={(e: any) => setOrderName(e.currentTarget.value)}>
+            <s-select
+              label={tr("Which order? (optional)")}
+              value={orderName}
+              onChange={(e: any) => setOrderName(e.currentTarget.value)}
+            >
               <s-option value="">{tr("Not about a specific order")}</s-option>
               {(orders.data?.orders ?? []).map((o) => (
                 <s-option key={o.id} value={o.name}>
@@ -980,7 +1401,11 @@ function RequestForm({ title, intro, kinds }: { title?: string; intro?: string; 
                 </s-option>
               ))}
             </s-select>
-            <s-select label={tr("Reason")} value={reason} onChange={(e: any) => setReason(e.currentTarget.value)}>
+            <s-select
+              label={tr("Reason")}
+              value={reason}
+              onChange={(e: any) => setReason(e.currentTarget.value)}
+            >
               {REASONS[kind].map((r) => (
                 <s-option key={r} value={r}>
                   {tr(r)}
@@ -996,7 +1421,12 @@ function RequestForm({ title, intro, kinds }: { title?: string; intro?: string; 
             />
             {err ? <ErrorNote error={err} /> : null}
             <s-stack direction="inline">
-              <s-button variant="primary" loading={busy} disabled={message.trim().length < 5} onClick={submit}>
+              <s-button
+                variant="primary"
+                loading={busy}
+                disabled={message.trim().length < 5}
+                onClick={submit}
+              >
                 {tr("Send request")}
               </s-button>
             </s-stack>
@@ -1008,14 +1438,249 @@ function RequestForm({ title, intro, kinds }: { title?: string; intro?: string; 
             <s-divider />
             <s-text type="strong">{tr("Your recent requests")}</s-text>
             {history.data.requests.map((r) => (
-              <s-stack key={r.id} direction="inline" justifyContent="space-between" alignItems="center" gap="small">
+              <s-stack
+                key={r.id}
+                direction="inline"
+                justifyContent="space-between"
+                alignItems="center"
+                gap="small"
+              >
                 <s-text>
                   {tr(humanize(r.kind))}
-                  {r.orderName ? ` · ${r.orderName}` : ""} · {niceDate(r.createdAt)}
+                  {r.orderName ? ` · ${r.orderName}` : ""} ·{" "}
+                  {niceDate(r.createdAt)}
                 </s-text>
-                <s-badge tone={r.status === "resolved" ? "neutral" : "auto"}>{statusLabel[r.status] ?? r.status}</s-badge>
+                <s-badge tone={r.status === "resolved" ? "neutral" : "auto"}>
+                  {statusLabel[r.status] ?? r.status}
+                </s-badge>
               </s-stack>
             ))}
+          </s-stack>
+        ) : null}
+      </s-stack>
+    </s-section>
+  );
+}
+
+// ---------------------------------------------------------------- profile fields
+
+type ProfileField = {
+  key: string;
+  label: string;
+  type: "text" | "textarea" | "number" | "date" | "select" | "checkbox";
+  required: boolean;
+  editable: boolean;
+  help: string;
+  options: string[];
+  pastOnly: boolean;
+};
+
+/** Field messages come from the server in English; translate the known ones */
+function profileError(msg: string) {
+  const known: Record<string, string> = {
+    "This field is required.": tr("This field is required."),
+    "This is too long.": tr("This is too long."),
+    "Please use a single line.": tr("Please use a single line."),
+    "Please enter a number.": tr("Please enter a number."),
+    "Please choose a valid date.": tr("Please choose a valid date."),
+    "This date can't be in the future.": tr(
+      "This date can't be in the future.",
+    ),
+    "Please choose one of the options.": tr(
+      "Please choose one of the options.",
+    ),
+  };
+  return known[msg] ?? msg;
+}
+
+function ProfileFields({
+  title,
+  intro,
+  buttonLabel,
+}: {
+  title?: string;
+  intro?: string;
+  buttonLabel?: string;
+}) {
+  const { data, loading, error, reload } = useData<{
+    fields: ProfileField[];
+    values: Record<string, string>;
+  }>("/api/profile");
+  const [form, setForm] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (data) setForm(data.values ?? {});
+  }, [data]);
+
+  if (loading) return <Loading />;
+  if (error) return <ErrorNote error={error} retry={reload} />;
+  const fields = data?.fields ?? [];
+  // Nothing set up yet: show nothing to customers
+  if (!fields.length) return null;
+
+  const set = (key: string, value: string) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setSaved(false);
+    if (errors[key]) setErrors(({ [key]: _, ...rest }) => rest);
+  };
+  const today = new Date().toISOString().slice(0, 10);
+  const label = (f: ProfileField) => (f.required ? `${f.label} *` : f.label);
+
+  const save = async () => {
+    setBusy(true);
+    setErr(null);
+    setSaved(false);
+    try {
+      const res = await api<{ values: Record<string, string> }>(
+        "/api/profile",
+        { method: "POST", body: { values: form } },
+      );
+      setForm(res.values ?? form);
+      setErrors({});
+      setSaved(true);
+    } catch (e: any) {
+      setErrors(e?.data?.errors ?? {});
+      setErr(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Each field with its hint underneath
+  const row = (f: ProfileField) => (
+    <s-stack key={f.key} direction="block" gap="small-500">
+      {input(f)}
+      {f.help ? <s-text color="subdued">{f.help}</s-text> : null}
+    </s-stack>
+  );
+
+  const input = (f: ProfileField) => {
+    const value = form[f.key] ?? "";
+    const error = errors[f.key] ? profileError(errors[f.key]) : undefined;
+    if (!f.editable) {
+      return (
+        <s-stack key={f.key} direction="block" gap="small-500">
+          <s-text color="subdued">{label(f)}</s-text>
+          <s-text>
+            {f.type === "checkbox"
+              ? value === "true"
+                ? tr("Yes")
+                : tr("No")
+              : value || "—"}
+          </s-text>
+        </s-stack>
+      );
+    }
+    switch (f.type) {
+      case "textarea":
+        return (
+          <s-text-area
+            key={f.key}
+            label={label(f)}
+            error={error}
+            required={f.required}
+            rows={3}
+            maxLength={2000}
+            value={value}
+            onInput={(e: any) => set(f.key, e.currentTarget.value)}
+          />
+        );
+      case "number":
+        return (
+          <s-number-field
+            key={f.key}
+            label={label(f)}
+            error={error}
+            required={f.required}
+            value={value}
+            onInput={(e: any) => set(f.key, e.currentTarget.value)}
+          />
+        );
+      case "date":
+        return (
+          <s-date-field
+            key={f.key}
+            label={label(f)}
+
+            error={error}
+            required={f.required}
+            value={value}
+            allow={f.pastOnly ? `--${today}` : ""}
+            onChange={(e: any) => set(f.key, e.currentTarget.value)}
+          />
+        );
+      case "select":
+        return (
+          <s-select
+            key={f.key}
+            label={label(f)}
+            error={error}
+            required={f.required}
+            value={value}
+            onChange={(e: any) => set(f.key, e.currentTarget.value)}
+          >
+            {!f.required || !value ? (
+              <s-option value="">{tr("Choose…")}</s-option>
+            ) : null}
+            {f.options.map((o) => (
+              <s-option key={o} value={o}>
+                {o}
+              </s-option>
+            ))}
+          </s-select>
+        );
+      case "checkbox":
+        return (
+          <s-checkbox
+            key={f.key}
+            error={error}
+            checked={value === "true"}
+            onChange={(e: any) =>
+              set(f.key, e.currentTarget.checked ? "true" : "false")
+            }
+          >
+            {f.label}
+          </s-checkbox>
+        );
+      default:
+        return (
+          <s-text-field
+            key={f.key}
+            label={label(f)}
+            error={error}
+            required={f.required}
+            maxLength={255}
+            value={value}
+            onInput={(e: any) => set(f.key, e.currentTarget.value)}
+          />
+        );
+    }
+  };
+
+  const hasEditable = fields.some((f) => f.editable);
+  return (
+    <s-section heading={title || undefined}>
+      <s-stack direction="block" gap="base">
+        {intro ? <s-paragraph>{intro}</s-paragraph> : null}
+        {fields.some((f) => f.required) ? (
+          <s-text color="subdued">{tr("Fields marked * are required.")}</s-text>
+        ) : null}
+        <s-stack direction="block" gap="small">
+          {fields.map(row)}
+        </s-stack>
+        {saved ? (
+          <s-banner tone="success" heading={tr("Your details are saved")} />
+        ) : null}
+        {err ? <ErrorNote error={err} /> : null}
+        {hasEditable ? (
+          <s-stack direction="inline">
+            <s-button variant="primary" loading={busy} onClick={save}>
+              {buttonLabel || tr("Save details")}
+            </s-button>
           </s-stack>
         ) : null}
       </s-stack>

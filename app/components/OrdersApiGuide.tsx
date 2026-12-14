@@ -1,6 +1,22 @@
 import { useState } from "react";
-import { Badge, Banner, BlockStack, Box, Button, ButtonGroup, InlineStack, ProgressBar, Text } from "@shopify/polaris";
-import { API_LIMITS, ACCEPTED_TYPES, sampleOrderPayload, type OrderSource, type OrderType } from "../lib/external-orders";
+import {
+  Badge,
+  Banner,
+  BlockStack,
+  Box,
+  Button,
+  ButtonGroup,
+  InlineStack,
+  ProgressBar,
+  Text,
+} from "@shopify/polaris";
+import {
+  API_LIMITS,
+  acceptedTypes,
+  sampleOrderPayload,
+  type OrderSource,
+  type OrderType,
+} from "../lib/external-orders";
 import type { InvoiceField } from "../lib/invoice-module";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
@@ -50,23 +66,48 @@ const LINE_ROWS: Record<OrderType, Row[]> = {
 function FieldTable({ rows, t }: { rows: Row[]; t: T }) {
   return (
     <div style={{ overflowX: "auto" }}>
-      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+      <table
+        style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}
+      >
         <tbody>
           {rows.map((r) => (
-            <tr key={r.name} style={{ borderTop: "1px solid var(--p-color-border-secondary)" }}>
-              <td style={{ padding: "8px 8px 8px 0", whiteSpace: "nowrap", verticalAlign: "top" }}>
-                <code style={{ fontWeight: r.req === "no" ? 400 : 650 }}>{r.name}</code>
+            <tr
+              key={r.name}
+              style={{ borderTop: "1px solid var(--p-color-border-secondary)" }}
+            >
+              <td
+                style={{
+                  padding: "8px 8px 8px 0",
+                  whiteSpace: "nowrap",
+                  verticalAlign: "top",
+                }}
+              >
+                <code style={{ fontWeight: r.req === "no" ? 400 : 650 }}>
+                  {r.name}
+                </code>
               </td>
-              <td style={{ padding: 8, whiteSpace: "nowrap", verticalAlign: "top" }}>
+              <td
+                style={{
+                  padding: 8,
+                  whiteSpace: "nowrap",
+                  verticalAlign: "top",
+                }}
+              >
                 {r.req === "yes" ? (
-                  <Badge tone="critical">{t("invoiceModule.orders.required")}</Badge>
+                  <Badge tone="critical">
+                    {t("invoiceModule.orders.required")}
+                  </Badge>
                 ) : r.req === "either" ? (
-                  <Badge tone="warning">{t("invoiceModule.orders.oneOf")}</Badge>
+                  <Badge tone="warning">
+                    {t("invoiceModule.orders.oneOf")}
+                  </Badge>
                 ) : (
                   <Badge>{t("invoiceModule.orders.optional")}</Badge>
                 )}
               </td>
-              <td style={{ padding: "8px 0 8px 8px", verticalAlign: "top" }}>{t(`invoiceModule.orders.f.${r.desc}`)}</td>
+              <td style={{ padding: "8px 0 8px 8px", verticalAlign: "top" }}>
+                {t(`invoiceModule.orders.f.${r.desc}`)}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -78,13 +119,24 @@ function FieldTable({ rows, t }: { rows: Row[]; t: T }) {
 function Code({ children }: { children: string }) {
   return (
     <Box background="bg-surface-secondary" padding="300" borderRadius="200">
-      <pre style={{ margin: 0, whiteSpace: "pre", overflowX: "auto", maxHeight: 420, fontSize: 12, lineHeight: 1.6 }}>{children}</pre>
+      <pre
+        style={{
+          margin: 0,
+          whiteSpace: "pre",
+          overflowX: "auto",
+          maxHeight: 420,
+          fontSize: 12,
+          lineHeight: 1.6,
+        }}
+      >
+        {children}
+      </pre>
     </Box>
   );
 }
 
 export function OrdersApiGuide({
-  source,
+  sources,
   apiBase,
   shop,
   fields,
@@ -94,7 +146,7 @@ export function OrdersApiGuide({
   t,
   copy,
 }: {
-  source: OrderSource;
+  sources: OrderSource[];
   apiBase: string;
   shop: string;
   fields: InvoiceField[];
@@ -104,11 +156,19 @@ export function OrdersApiGuide({
   t: T;
   copy: (text: string) => void;
 }) {
-  const types = ACCEPTED_TYPES[source];
+  const types: OrderType[] = acceptedTypes(sources);
   const [type, setType] = useState<OrderType>(types[0] ?? "custom-products");
   const active = types.includes(type) ? type : types[0];
   const sample = sampleOrderPayload(active);
-  if (fields.length) sample.fields = Object.fromEntries(fields.slice(0, 2).map((f) => [f.key, f.type === "number" || f.type === "money" ? 100 : "..."]));
+  if (fields.length)
+    sample.fields = Object.fromEntries(
+      fields
+        .slice(0, 2)
+        .map((f) => [
+          f.key,
+          f.type === "number" || f.type === "money" ? 100 : "...",
+        ]),
+    );
   const json = JSON.stringify(sample, null, 2);
   const url = `${apiBase}/api/v1/orders`;
   const curl = `curl -X POST ${url} \\
@@ -129,13 +189,16 @@ export function OrdersApiGuide({
       <Banner tone="info" title={t("invoiceModule.orders.importantTitle")}>
         <BlockStack gap="100">
           <p>
-            <strong>{t("invoiceModule.orders.important1Title")}</strong> {t("invoiceModule.orders.important1")}
+            <strong>{t("invoiceModule.orders.important1Title")}</strong>{" "}
+            {t("invoiceModule.orders.important1")}
           </p>
           <p>
-            <strong>{t("invoiceModule.orders.important2Title")}</strong> {t("invoiceModule.orders.important2")}
+            <strong>{t("invoiceModule.orders.important2Title")}</strong>{" "}
+            {t("invoiceModule.orders.important2")}
           </p>
           <p>
-            <strong>{t("invoiceModule.orders.important3Title")}</strong> {t("invoiceModule.orders.important3")}
+            <strong>{t("invoiceModule.orders.important3Title")}</strong>{" "}
+            {t("invoiceModule.orders.important3")}
           </p>
         </BlockStack>
       </Banner>
@@ -153,8 +216,21 @@ DELETE ${url}?id=ERP-10045   ${t("invoiceModule.orders.delete")}`}</Code>
           rows={[
             { name: "Authorization: Bearer acik_…", req: "yes", desc: "hAuth" },
             { name: `X-Shop-Domain: ${shop}`, req: "yes", desc: "hShop" },
-            { name: `X-Order-Type: ${types.join(" | ")}`, req: "yes", desc: source === "external" ? "hTypeBoth" : "hTypeProducts" },
-            { name: "Content-Type: application/json", req: "yes", desc: "hJson" },
+            {
+              name: `X-Order-Type: ${types.join(" | ")}`,
+              req: "yes",
+              desc:
+                types.length > 1
+                  ? "hTypeBoth"
+                  : types[0] === "custom-products"
+                    ? "hTypeCustom"
+                    : "hTypeProducts",
+            },
+            {
+              name: "Content-Type: application/json",
+              req: "yes",
+              desc: "hJson",
+            },
           ]}
         />
       </BlockStack>
@@ -164,7 +240,11 @@ DELETE ${url}?id=ERP-10045   ${t("invoiceModule.orders.delete")}`}</Code>
           <Text as="p">{t("invoiceModule.orders.chooseType")}</Text>
           <ButtonGroup variant="segmented">
             {types.map((ty) => (
-              <Button key={ty} pressed={active === ty} onClick={() => setType(ty)}>
+              <Button
+                key={ty}
+                pressed={active === ty}
+                onClick={() => setType(ty)}
+              >
                 {t(`invoiceModule.orders.type.${ty}`)}
               </Button>
             ))}
@@ -212,7 +292,9 @@ DELETE ${url}?id=ERP-10045   ${t("invoiceModule.orders.delete")}`}</Code>
         </InlineStack>
         <Code>{curl}</Code>
         <Text as="p" tone="subdued" variant="bodySm">
-          {t("invoiceModule.orders.batch", { max: API_LIMITS.ordersPerRequest })}
+          {t("invoiceModule.orders.batch", {
+            max: API_LIMITS.ordersPerRequest,
+          })}
         </Text>
       </BlockStack>
 
@@ -246,7 +328,18 @@ DELETE ${url}?id=ERP-10045   ${t("invoiceModule.orders.delete")}`}</Code>
                   {`${usedToday.toLocaleString()} / ${API_LIMITS.ordersPerDay.toLocaleString()}`}
                 </Text>
               </InlineStack>
-              <ProgressBar progress={Math.min(100, (usedToday / API_LIMITS.ordersPerDay) * 100)} size="small" tone={usedToday > API_LIMITS.ordersPerDay * 0.9 ? "critical" : "primary"} />
+              <ProgressBar
+                progress={Math.min(
+                  100,
+                  (usedToday / API_LIMITS.ordersPerDay) * 100,
+                )}
+                size="small"
+                tone={
+                  usedToday > API_LIMITS.ordersPerDay * 0.9
+                    ? "critical"
+                    : "primary"
+                }
+              />
             </BlockStack>
             <BlockStack gap="100">
               <InlineStack align="space-between">
@@ -255,7 +348,18 @@ DELETE ${url}?id=ERP-10045   ${t("invoiceModule.orders.delete")}`}</Code>
                   {`${stored.toLocaleString()} / ${API_LIMITS.storedOrders.toLocaleString()}`}
                 </Text>
               </InlineStack>
-              <ProgressBar progress={Math.min(100, (stored / API_LIMITS.storedOrders) * 100)} size="small" tone={stored > API_LIMITS.storedOrders * 0.9 ? "critical" : "primary"} />
+              <ProgressBar
+                progress={Math.min(
+                  100,
+                  (stored / API_LIMITS.storedOrders) * 100,
+                )}
+                size="small"
+                tone={
+                  stored > API_LIMITS.storedOrders * 0.9
+                    ? "critical"
+                    : "primary"
+                }
+              />
             </BlockStack>
           </BlockStack>
         </Box>

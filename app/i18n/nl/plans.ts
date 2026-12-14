@@ -44,6 +44,7 @@ export const plans = {
         "Verlanglijst, retouren en supportverzoeken",
         "Klanten kunnen binnen een tijdslimiet annuleren of hun adres wijzigen",
         "Inbox voor verzoeken in je beheeromgeving",
+        "Profielvelden voor klanten (verjaardag, KvK-nummer…) opgeslagen in Shopify",
       ],
     },
     pro: {

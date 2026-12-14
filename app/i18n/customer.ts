@@ -86,6 +86,31 @@ const T: Record<string, { es: string; fr: string; nl: string }> = {
     fr: "Ce lien de facture a expiré. Ouvrez-le à nouveau depuis votre compte.",
     nl: "Deze factuurlink is verlopen. Open hem opnieuw vanuit je account.",
   },
+  "This isn't available.": {
+    es: "Esto no está disponible.",
+    fr: "Ce n'est pas disponible.",
+    nl: "Dit is niet beschikbaar.",
+  },
+  "There's nothing to save.": {
+    es: "No hay nada que guardar.",
+    fr: "Il n'y a rien à enregistrer.",
+    nl: "Er is niets om op te slaan.",
+  },
+  "Please check the highlighted fields.": {
+    es: "Revisa los campos marcados.",
+    fr: "Vérifiez les champs signalés.",
+    nl: "Controleer de gemarkeerde velden.",
+  },
+  "You've saved several times already. Please try again later.": {
+    es: "Ya has guardado varias veces. Inténtalo de nuevo más tarde.",
+    fr: "Vous avez déjà enregistré plusieurs fois. Réessayez plus tard.",
+    nl: "Je hebt al meerdere keren opgeslagen. Probeer het later opnieuw.",
+  },
+  "We couldn't save your details. Please try again.": {
+    es: "No pudimos guardar tus datos. Inténtalo de nuevo.",
+    fr: "Nous n'avons pas pu enregistrer vos informations. Veuillez réessayer.",
+    nl: "We konden je gegevens niet opslaan. Probeer het opnieuw.",
+  },
 };
 
 export function customerText(lang: Lang, en: string): string {

@@ -18,7 +18,12 @@ import {
   Text,
   TextField,
 } from "@shopify/polaris";
-import { ArrowDownIcon, ArrowUpIcon, DeleteIcon, PlusIcon } from "@shopify/polaris-icons";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  DeleteIcon,
+  PlusIcon,
+} from "@shopify/polaris-icons";
 import { SaveBar, useAppBridge } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
 import { getShop } from "../models/shop.server";
@@ -34,15 +39,32 @@ import {
   type InvoiceColumn,
   type InvoiceField,
 } from "../lib/invoice-module";
-import { getInvoiceSettings, resolveOrder, rotateApiKey, saveInvoiceSettings } from "../lib/invoice-module.server";
-import { checkTemplate, invoiceContext, renderInvoiceTemplate, STARTER_TEMPLATE } from "../lib/invoice-template.server";
+import {
+  getInvoiceSettings,
+  resolveOrder,
+  rotateApiKey,
+  saveInvoiceSettings,
+} from "../lib/invoice-module.server";
+import {
+  checkTemplate,
+  invoiceContext,
+  renderInvoiceTemplate,
+  STARTER_TEMPLATE,
+} from "../lib/invoice-template.server";
 import { getInvoiceOrder } from "../lib/orders.server";
 import { INVOICE_LABELS } from "../i18n/customer";
 import { normalizeLang } from "../i18n/core";
 import { useT } from "../i18n/react";
 import prisma from "../db.server";
 import { usageToday } from "../lib/api-auth.server";
-import { ORDER_SOURCES, isExternalSource, type OrderSource } from "../lib/external-orders";
+import {
+  ORDER_SOURCES,
+  parseSources,
+  serializeSources,
+  usesOrdersApi,
+  usesShopifyOrders,
+  type OrderSource,
+} from "../lib/external-orders";
 import { OrdersApiGuide } from "../components/OrdersApiGuide";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -66,7 +88,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     apiUrl: `${appUrl}/api/v1/invoice-fields`,
     appUrl,
     shop: session.shop,
-    orderSource: settings.orderSource as OrderSource,
+    orderSources: parseSources(settings.orderSource),
     usedToday,
     stored,
   });
@@ -82,9 +104,20 @@ type ActionData =
 
 /** Sample order for the preview when no real order is picked */
 function sampleData(shopName: string) {
-  const m = (amount: string) => ({ shopMoney: { amount, currencyCode: "USD" } });
+  const m = (amount: string) => ({
+    shopMoney: { amount, currencyCode: "USD" },
+  });
   return {
-    shop: { name: shopName, email: "hello@example.com", billingAddress: { address1: "1 Example Street", city: "Example City", zip: "10001", country: "United States" } },
+    shop: {
+      name: shopName,
+      email: "hello@example.com",
+      billingAddress: {
+        address1: "1 Example Street",
+        city: "Example City",
+        zip: "10001",
+        country: "United States",
+      },
+    },
     order: {
       id: "gid://shopify/Order/1",
       name: "#1001",
@@ -94,12 +127,39 @@ function sampleData(shopName: string) {
       note: "",
       displayFinancialStatus: "PAID",
       customer: { displayName: "Sample Buyer" },
-      billingAddress: { name: "Sample Buyer", company: "Example Ltd", address1: "2 Market Road", city: "Example City", zip: "10002", country: "United States" },
-      shippingAddress: { name: "Sample Buyer", address1: "2 Market Road", city: "Example City", zip: "10002", country: "United States" },
+      billingAddress: {
+        name: "Sample Buyer",
+        company: "Example Ltd",
+        address1: "2 Market Road",
+        city: "Example City",
+        zip: "10002",
+        country: "United States",
+      },
+      shippingAddress: {
+        name: "Sample Buyer",
+        address1: "2 Market Road",
+        city: "Example City",
+        zip: "10002",
+        country: "United States",
+      },
       lineItems: {
         nodes: [
-          { title: "Office chair", variantTitle: "Black", sku: "CH-1", quantity: 2, originalUnitPriceSet: m("149.00"), discountedTotalSet: m("298.00") },
-          { title: "Desk lamp", variantTitle: "", sku: "LA-2", quantity: 1, originalUnitPriceSet: m("39.00"), discountedTotalSet: m("39.00") },
+          {
+            title: "Office chair",
+            variantTitle: "Black",
+            sku: "CH-1",
+            quantity: 2,
+            originalUnitPriceSet: m("149.00"),
+            discountedTotalSet: m("298.00"),
+          },
+          {
+            title: "Desk lamp",
+            variantTitle: "",
+            sku: "LA-2",
+            quantity: 1,
+            originalUnitPriceSet: m("39.00"),
+            discountedTotalSet: m("39.00"),
+          },
         ],
       },
       subtotalPriceSet: m("337.00"),
@@ -118,19 +178,35 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   const s = await getShop(shop);
   const b = await request.json();
   const intent = String(b.intent || "");
-  if (!hasPlan(s.plan as PlanId, "premium")) return json<ActionData>({ intent, ok: false, error: "locked" });
+  if (!hasPlan(s.plan as PlanId, "premium"))
+    return json<ActionData>({ intent, ok: false, error: "locked" });
 
   if (intent === "save") {
     const fields = cleanFields(b.fields);
     const columns = cleanColumns(b.columns, fields);
     const template = typeof b.template === "string" ? b.template : "";
-    const templateEnabled = Boolean(b.templateEnabled) && Boolean(template.trim());
+    const templateEnabled =
+      Boolean(b.templateEnabled) && Boolean(template.trim());
     if (template.trim()) {
       const err = checkTemplate(template);
-      if (err) return json<ActionData>({ intent, ok: false, error: "template", templateError: err });
+      if (err)
+        return json<ActionData>({
+          intent,
+          ok: false,
+          error: "template",
+          templateError: err,
+        });
     }
-    const orderSource = ORDER_SOURCES.includes(b.orderSource) ? (b.orderSource as OrderSource) : "shopify";
-    await saveInvoiceSettings(shop, { fields, columns, template: template.trim() ? template : null, templateEnabled, orderSource });
+    const orderSource = serializeSources(
+      Array.isArray(b.orderSources) ? b.orderSources : [],
+    );
+    await saveInvoiceSettings(shop, {
+      fields,
+      columns,
+      template: template.trim() ? template : null,
+      templateEnabled,
+      orderSource,
+    });
     return json<ActionData>({ intent, ok: true });
   }
 
@@ -149,22 +225,48 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       const ref = String(b.order || "").trim();
       if (ref) {
         const found = await resolveOrder(admin, ref);
-        if (!found) return json<ActionData>({ intent, ok: false, error: "orderNotFound" });
+        if (!found)
+          return json<ActionData>({
+            intent,
+            ok: false,
+            error: "orderNotFound",
+          });
         data = await getInvoiceOrder(admin, found.id);
         values = (data?.order?.invoiceFields?.jsonValue as FieldValues) ?? {};
       } else {
         const shopName = shop.replace(".myshopify.com", "");
         data = sampleData(shopName);
-        values = Object.fromEntries(fields.slice(0, 3).map((f) => [f.key, f.type === "money" || f.type === "number" ? 120 : `Sample ${f.label}`]));
+        values = Object.fromEntries(
+          fields
+            .slice(0, 3)
+            .map((f) => [
+              f.key,
+              f.type === "money" || f.type === "number"
+                ? 120
+                : `Sample ${f.label}`,
+            ]),
+        );
       }
-      const html = await renderInvoiceTemplate(template, invoiceContext(data, fields, values, INVOICE_LABELS[lang], lang));
+      const html = await renderInvoiceTemplate(
+        template,
+        invoiceContext(data, fields, values, INVOICE_LABELS[lang], lang),
+      );
       return json<ActionData>({ intent, ok: true, html });
     } catch (e: any) {
-      return json<ActionData>({ intent, ok: false, error: String(e?.message || e).split("\n")[0].slice(0, 300) });
+      return json<ActionData>({
+        intent,
+        ok: false,
+        error: String(e?.message || e)
+          .split("\n")[0]
+          .slice(0, 300),
+      });
     }
   }
 
-  return json<ActionData>({ intent, ok: false, error: "unknown" }, { status: 400 });
+  return json<ActionData>(
+    { intent, ok: false, error: "unknown" },
+    { status: 400 },
+  );
 };
 
 const newId = () => Math.random().toString(36).slice(2, 8);
@@ -178,19 +280,29 @@ export default function InvoiceModule() {
   const keyF = useFetcher<ActionData>({ key: "invoice-key" });
   const preview = useFetcher<ActionData>({ key: "invoice-preview" });
 
-  const initial = { columns: data.columns, fields: data.fields, template: data.template, templateEnabled: data.templateEnabled, orderSource: data.orderSource };
+  const initial = {
+    columns: data.columns,
+    fields: data.fields,
+    template: data.template,
+    templateEnabled: data.templateEnabled,
+    orderSources: data.orderSources,
+  };
   const [saved, setSaved] = useState(initial);
   const [columns, setColumns] = useState<InvoiceColumn[]>(data.columns);
   const [fields, setFields] = useState<InvoiceField[]>(data.fields);
   const [template, setTemplate] = useState(data.template);
   const [templateEnabled, setTemplateEnabled] = useState(data.templateEnabled);
-  const [orderSource, setOrderSource] = useState<OrderSource>(data.orderSource);
+  const [orderSources, setOrderSources] = useState<OrderSource[]>(
+    data.orderSources,
+  );
   const [previewOrder, setPreviewOrder] = useState("");
   const [newKey, setNewKey] = useState<string | null>(null);
   const [templateError, setTemplateError] = useState<string | null>(null);
   const handled = useRef(new Set<unknown>());
-  const draft = { columns, fields, template, templateEnabled, orderSource };
-  const external = isExternalSource(orderSource);
+  const draft = { columns, fields, template, templateEnabled, orderSources };
+  const external = usesOrdersApi(orderSources);
+  const sourcesChanged =
+    JSON.stringify(orderSources) !== JSON.stringify(data.orderSources);
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
 
   useEffect(() => {
@@ -205,24 +317,39 @@ export default function InvoiceModule() {
           shopify.toast.show(t("invoiceModule.saved"));
         } else if ("templateError" in d && d.templateError) {
           setTemplateError(d.templateError);
-          shopify.toast.show(t("invoiceModule.design.fixErrors"), { isError: true });
-        } else if ("error" in d) shopify.toast.show(t("invoiceModule.errors.generic"), { isError: true });
+          shopify.toast.show(t("invoiceModule.design.fixErrors"), {
+            isError: true,
+          });
+        } else if ("error" in d)
+          shopify.toast.show(t("invoiceModule.errors.generic"), {
+            isError: true,
+          });
       } else if (d.intent === "key" && d.ok && "key" in d) {
         setNewKey(d.key);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [save.state, save.data, keyF.state, keyF.data, preview.state, preview.data]);
+  }, [
+    save.state,
+    save.data,
+    keyF.state,
+    keyF.data,
+    preview.state,
+    preview.data,
+  ]);
 
   const post = (f: typeof save, body: Record<string, unknown>) =>
-    f.submit(JSON.stringify(body) as any, { method: "post", encType: "application/json" });
+    f.submit(JSON.stringify(body) as any, {
+      method: "post",
+      encType: "application/json",
+    });
   const doSave = () => post(save, { intent: "save", ...draft });
   const discard = () => {
     setColumns(saved.columns);
     setFields(saved.fields);
     setTemplate(saved.template);
     setTemplateEnabled(saved.templateEnabled);
-    setOrderSource(saved.orderSource);
+    setOrderSources(saved.orderSources);
   };
   const copyText = async (text: string) => {
     try {
@@ -235,11 +362,20 @@ export default function InvoiceModule() {
 
   // ---- columns
   const sourceOptions = [
-    ...BUILTIN_SOURCES.map((src) => ({ label: t(`invoiceModule.sources.${src}`), value: src })),
-    ...fields.map((f) => ({ label: t("invoiceModule.columns.customField", { label: f.label }), value: `field:${f.key}` })),
+    ...BUILTIN_SOURCES.map((src) => ({
+      label: t(`invoiceModule.sources.${src}`),
+      value: src,
+    })),
+    ...fields.map((f) => ({
+      label: t("invoiceModule.columns.customField", { label: f.label }),
+      value: `field:${f.key}`,
+    })),
     { label: t("invoiceModule.columns.metafield"), value: "mf" },
   ];
-  const setColumn = (i: number, patch: Partial<InvoiceColumn>) => setColumns((cs) => cs.map((c, idx) => (idx === i ? { ...c, ...patch } : c)));
+  const setColumn = (i: number, patch: Partial<InvoiceColumn>) =>
+    setColumns((cs) =>
+      cs.map((c, idx) => (idx === i ? { ...c, ...patch } : c)),
+    );
   const moveColumn = (i: number, dir: -1 | 1) =>
     setColumns((cs) => {
       const next = [...cs];
@@ -250,12 +386,18 @@ export default function InvoiceModule() {
     });
 
   // ---- fields
-  const setField = (i: number, patch: Partial<InvoiceField>) => setFields((fs) => fs.map((f, idx) => (idx === i ? { ...f, ...patch } : f)));
+  const setField = (i: number, patch: Partial<InvoiceField>) =>
+    setFields((fs) => fs.map((f, idx) => (idx === i ? { ...f, ...patch } : f)));
 
-  const previewData = preview.data && preview.data.intent === "preview" ? preview.data : null;
+  const previewData =
+    preview.data && preview.data.intent === "preview" ? preview.data : null;
 
   return (
-    <Page title={t("invoiceModule.title")} subtitle={t("invoiceModule.subtitle")} titleMetadata={<Badge tone="magic">Premium</Badge>}>
+    <Page
+      title={t("invoiceModule.title")}
+      subtitle={t("invoiceModule.subtitle")}
+      titleMetadata={<Badge tone="magic">Premium</Badge>}
+    >
       <SaveBar id="invoice-save-bar" open={dirty && !locked}>
         <button variant="primary" onClick={doSave}></button>
         <button onClick={discard}></button>
@@ -263,34 +405,56 @@ export default function InvoiceModule() {
       <Layout>
         {locked ? (
           <Layout.Section>
-            <Banner tone="info" action={{ content: t("common.seePlans"), url: "/app/plans" }}>
+            <Banner
+              tone="info"
+              action={{ content: t("common.seePlans"), url: "/app/plans" }}
+            >
               <p>{t("invoiceModule.locked")}</p>
             </Banner>
           </Layout.Section>
         ) : null}
 
         {/* ---------------- Where the orders come from ---------------- */}
-        <Layout.AnnotatedSection title={t("invoiceModule.source.title")} description={t("invoiceModule.source.description")}>
+        <Layout.AnnotatedSection
+          title={t("invoiceModule.source.title")}
+          description={t("invoiceModule.source.description")}
+        >
           <Card>
             <BlockStack gap="300">
               <ChoiceList
                 title={t("invoiceModule.source.title")}
                 titleHidden
                 disabled={locked}
+                allowMultiple
                 choices={ORDER_SOURCES.map((src, i) => ({
                   value: src,
                   label: (
                     <InlineStack gap="200" blockAlign="center">
-                      <Text as="span" fontWeight="semibold">{`${i + 1}. ${t(`invoiceModule.source.${src}.label`)}`}</Text>
-                      {src === "shopify" ? <Badge>{t("invoiceModule.source.default")}</Badge> : <Badge tone="info">{t("invoiceModule.source.usesApi")}</Badge>}
+                      <Text
+                        as="span"
+                        fontWeight="semibold"
+                      >{`${i + 1}. ${t(`invoiceModule.source.${src}.label`)}`}</Text>
+                      {src === "shopify" ? (
+                        <Badge>{t("invoiceModule.source.default")}</Badge>
+                      ) : (
+                        <Badge tone="info">
+                          {t("invoiceModule.source.usesApi")}
+                        </Badge>
+                      )}
                     </InlineStack>
                   ),
                   helpText: t(`invoiceModule.source.${src}.help`),
                 }))}
-                selected={[orderSource]}
-                onChange={(v) => setOrderSource(v[0] as OrderSource)}
+                selected={orderSources}
+                // At least one source must stay on
+                onChange={(v) => v.length && setOrderSources(parseSources(v))}
               />
-              {orderSource !== data.orderSource ? (
+              {usesShopifyOrders(orderSources) && external ? (
+                <Banner tone="info">
+                  <p>{t("invoiceModule.source.combined")}</p>
+                </Banner>
+              ) : null}
+              {sourcesChanged ? (
                 <Banner tone="warning">
                   <p>{t("invoiceModule.source.unsaved")}</p>
                 </Banner>
@@ -300,14 +464,22 @@ export default function InvoiceModule() {
         </Layout.AnnotatedSection>
 
         {/* ---------------- Columns ---------------- */}
-        <Layout.AnnotatedSection title={t("invoiceModule.columns.title")} description={t("invoiceModule.columns.description")}>
+        <Layout.AnnotatedSection
+          title={t("invoiceModule.columns.title")}
+          description={t("invoiceModule.columns.description")}
+        >
           <Card>
             <BlockStack gap="300">
               {columns.map((c, i) => {
                 const isMf = c.source.startsWith("mf:") || c.source === "mf:";
                 const mf = parseMetafieldSource(c.source);
                 return (
-                  <Box key={c.id} padding="300" background="bg-surface-secondary" borderRadius="200">
+                  <Box
+                    key={c.id}
+                    padding="300"
+                    background="bg-surface-secondary"
+                    borderRadius="200"
+                  >
                     <BlockStack gap="200">
                       <InlineStack gap="200" blockAlign="end" wrap={false}>
                         <div style={{ flex: 1 }}>
@@ -325,12 +497,20 @@ export default function InvoiceModule() {
                             label={t("invoiceModule.columns.shows")}
                             options={sourceOptions}
                             value={isMf ? "mf" : c.source}
-                            onChange={(v) => setColumn(i, { source: v === "mf" ? "mf:" : v })}
+                            onChange={(v) =>
+                              setColumn(i, { source: v === "mf" ? "mf:" : v })
+                            }
                             disabled={locked}
                           />
                         </div>
                         <InlineStack gap="050" wrap={false}>
-                          <Button icon={ArrowUpIcon} variant="tertiary" disabled={locked || i === 0} accessibilityLabel={t("invoiceModule.moveUp")} onClick={() => moveColumn(i, -1)} />
+                          <Button
+                            icon={ArrowUpIcon}
+                            variant="tertiary"
+                            disabled={locked || i === 0}
+                            accessibilityLabel={t("invoiceModule.moveUp")}
+                            onClick={() => moveColumn(i, -1)}
+                          />
                           <Button
                             icon={ArrowDownIcon}
                             variant="tertiary"
@@ -344,7 +524,11 @@ export default function InvoiceModule() {
                             tone="critical"
                             disabled={locked}
                             accessibilityLabel={t("invoiceModule.remove")}
-                            onClick={() => setColumns((cs) => cs.filter((_, idx) => idx !== i))}
+                            onClick={() =>
+                              setColumns((cs) =>
+                                cs.filter((_, idx) => idx !== i),
+                              )
+                            }
                           />
                         </InlineStack>
                       </InlineStack>
@@ -354,8 +538,14 @@ export default function InvoiceModule() {
                           helpText={t("invoiceModule.columns.metafieldHelp")}
                           placeholder="custom.cost_center"
                           value={c.source.slice(3)}
-                          onChange={(v) => setColumn(i, { source: `mf:${v.trim()}` })}
-                          error={c.source.length > 3 && !mf ? t("invoiceModule.columns.metafieldInvalid") : undefined}
+                          onChange={(v) =>
+                            setColumn(i, { source: `mf:${v.trim()}` })
+                          }
+                          error={
+                            c.source.length > 3 && !mf
+                              ? t("invoiceModule.columns.metafieldInvalid")
+                              : undefined
+                          }
                           autoComplete="off"
                           monospaced
                           disabled={locked}
@@ -369,12 +559,23 @@ export default function InvoiceModule() {
                 <Button
                   icon={PlusIcon}
                   disabled={locked || columns.length >= INVOICE_LIMITS.columns}
-                  onClick={() => setColumns((cs) => [...cs, { id: newId(), source: "order", label: t("invoiceModule.sources.order") }])}
+                  onClick={() =>
+                    setColumns((cs) => [
+                      ...cs,
+                      {
+                        id: newId(),
+                        source: "order",
+                        label: t("invoiceModule.sources.order"),
+                      },
+                    ])
+                  }
                 >
                   {t("invoiceModule.columns.add")}
                 </Button>
                 <Text as="span" tone="subdued" variant="bodySm">
-                  {t("invoiceModule.columns.limit", { max: INVOICE_LIMITS.columns })}
+                  {t("invoiceModule.columns.limit", {
+                    max: INVOICE_LIMITS.columns,
+                  })}
                 </Text>
               </InlineStack>
               <Text as="p" tone="subdued" variant="bodySm">
@@ -390,7 +591,10 @@ export default function InvoiceModule() {
         </Layout.AnnotatedSection>
 
         {/* ---------------- Custom fields ---------------- */}
-        <Layout.AnnotatedSection title={t("invoiceModule.fields.title")} description={t("invoiceModule.fields.description")}>
+        <Layout.AnnotatedSection
+          title={t("invoiceModule.fields.title")}
+          description={t("invoiceModule.fields.description")}
+        >
           <Card>
             <BlockStack gap="300">
               {!fields.length ? (
@@ -399,7 +603,12 @@ export default function InvoiceModule() {
                 </Text>
               ) : null}
               {fields.map((f, i) => (
-                <Box key={i} padding="300" background="bg-surface-secondary" borderRadius="200">
+                <Box
+                  key={i}
+                  padding="300"
+                  background="bg-surface-secondary"
+                  borderRadius="200"
+                >
                   <BlockStack gap="200">
                     <InlineStack gap="200" blockAlign="end" wrap={false}>
                       <div style={{ flex: 1 }}>
@@ -416,8 +625,19 @@ export default function InvoiceModule() {
                         <TextField
                           label={t("invoiceModule.fields.key")}
                           value={f.key}
-                          onChange={(v) => setField(i, { key: v.toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 40) })}
-                          error={f.key && !/^[a-z][a-z0-9_]*$/.test(f.key) ? t("invoiceModule.fields.keyInvalid") : undefined}
+                          onChange={(v) =>
+                            setField(i, {
+                              key: v
+                                .toLowerCase()
+                                .replace(/[^a-z0-9_]/g, "_")
+                                .slice(0, 40),
+                            })
+                          }
+                          error={
+                            f.key && !/^[a-z][a-z0-9_]*$/.test(f.key)
+                              ? t("invoiceModule.fields.keyInvalid")
+                              : undefined
+                          }
                           autoComplete="off"
                           monospaced
                           disabled={locked}
@@ -429,16 +649,23 @@ export default function InvoiceModule() {
                         tone="critical"
                         disabled={locked}
                         accessibilityLabel={t("invoiceModule.remove")}
-                        onClick={() => setFields((fs) => fs.filter((_, idx) => idx !== i))}
+                        onClick={() =>
+                          setFields((fs) => fs.filter((_, idx) => idx !== i))
+                        }
                       />
                     </InlineStack>
                     <InlineStack gap="200" wrap={false}>
                       <div style={{ flex: 1 }}>
                         <Select
                           label={t("invoiceModule.fields.type")}
-                          options={FIELD_TYPES.map((ft) => ({ label: t(`invoiceModule.fields.types.${ft}`), value: ft }))}
+                          options={FIELD_TYPES.map((ft) => ({
+                            label: t(`invoiceModule.fields.types.${ft}`),
+                            value: ft,
+                          }))}
                           value={f.type}
-                          onChange={(v) => setField(i, { type: v as InvoiceField["type"] })}
+                          onChange={(v) =>
+                            setField(i, { type: v as InvoiceField["type"] })
+                          }
                           disabled={locked}
                         />
                       </div>
@@ -449,7 +676,17 @@ export default function InvoiceModule() {
                           min={1}
                           max={INVOICE_LIMITS.maxLength}
                           value={String(f.maxLength)}
-                          onChange={(v) => setField(i, { maxLength: Math.max(1, Math.min(INVOICE_LIMITS.maxLength, Number(v) || 1)) })}
+                          onChange={(v) =>
+                            setField(i, {
+                              maxLength: Math.max(
+                                1,
+                                Math.min(
+                                  INVOICE_LIMITS.maxLength,
+                                  Number(v) || 1,
+                                ),
+                              ),
+                            })
+                          }
                           autoComplete="off"
                           disabled={locked}
                         />
@@ -462,12 +699,25 @@ export default function InvoiceModule() {
                 <Button
                   icon={PlusIcon}
                   disabled={locked || fields.length >= INVOICE_LIMITS.fields}
-                  onClick={() => setFields((fs) => [...fs, { key: `field_${fs.length + 1}`, label: t("invoiceModule.fields.newField"), type: "text", maxLength: 100 }])}
+                  onClick={() =>
+                    setFields((fs) => [
+                      ...fs,
+                      {
+                        key: `field_${fs.length + 1}`,
+                        label: t("invoiceModule.fields.newField"),
+                        type: "text",
+                        maxLength: 100,
+                      },
+                    ])
+                  }
                 >
                   {t("invoiceModule.fields.add")}
                 </Button>
                 <Text as="span" tone="subdued" variant="bodySm">
-                  {t("invoiceModule.fields.limit", { max: INVOICE_LIMITS.fields, chars: INVOICE_LIMITS.maxLength })}
+                  {t("invoiceModule.fields.limit", {
+                    max: INVOICE_LIMITS.fields,
+                    chars: INVOICE_LIMITS.maxLength,
+                  })}
                 </Text>
               </InlineStack>
             </BlockStack>
@@ -475,13 +725,23 @@ export default function InvoiceModule() {
         </Layout.AnnotatedSection>
 
         {/* ---------------- API ---------------- */}
-        <Layout.AnnotatedSection title={t("invoiceModule.api.title")} description={t("invoiceModule.api.description")}>
+        <Layout.AnnotatedSection
+          title={t("invoiceModule.api.title")}
+          description={t("invoiceModule.api.description")}
+        >
           <Card>
             <BlockStack gap="300">
               {newKey ? (
                 <Banner tone="warning" title={t("invoiceModule.api.copyNow")}>
                   <BlockStack gap="200">
-                    <TextField label={t("invoiceModule.api.key")} labelHidden value={newKey} readOnly autoComplete="off" monospaced />
+                    <TextField
+                      label={t("invoiceModule.api.key")}
+                      labelHidden
+                      value={newKey}
+                      readOnly
+                      autoComplete="off"
+                      monospaced
+                    />
                     <InlineStack>
                       <Button
                         onClick={async () => {
@@ -500,7 +760,11 @@ export default function InvoiceModule() {
                 </Banner>
               ) : (
                 <Text as="p">
-                  {data.hasKey || keyF.data ? t("invoiceModule.api.hasKey", { hint: data.apiKeyHint ?? "" }) : t("invoiceModule.api.noKey")}
+                  {data.hasKey || keyF.data
+                    ? t("invoiceModule.api.hasKey", {
+                        hint: data.apiKeyHint ?? "",
+                      })
+                    : t("invoiceModule.api.noKey")}
                 </Text>
               )}
               <InlineStack>
@@ -508,10 +772,16 @@ export default function InvoiceModule() {
                   disabled={locked}
                   loading={keyF.state !== "idle"}
                   onClick={() => {
-                    if (!data.hasKey || window.confirm(t("invoiceModule.api.rotateConfirm"))) post(keyF, { intent: "key" });
+                    if (
+                      !data.hasKey ||
+                      window.confirm(t("invoiceModule.api.rotateConfirm"))
+                    )
+                      post(keyF, { intent: "key" });
                   }}
                 >
-                  {data.hasKey ? t("invoiceModule.api.rotate") : t("invoiceModule.api.create")}
+                  {data.hasKey
+                    ? t("invoiceModule.api.rotate")
+                    : t("invoiceModule.api.create")}
                 </Button>
               </InlineStack>
               {external ? (
@@ -521,24 +791,40 @@ export default function InvoiceModule() {
               ) : null}
               {external ? null : (
                 <>
-              <Text as="p" variant="bodySm" tone="subdued">
-                {t("invoiceModule.api.howTo")}
-              </Text>
-              <Box background="bg-surface-secondary" padding="300" borderRadius="200">
-                <pre style={{ margin: 0, whiteSpace: "pre-wrap", fontSize: 12, lineHeight: 1.6 }}>
-                  {`curl -X POST ${data.apiUrl} \\
+                  <Text as="p" variant="bodySm" tone="subdued">
+                    {t("invoiceModule.api.howTo")}
+                  </Text>
+                  <Box
+                    background="bg-surface-secondary"
+                    padding="300"
+                    borderRadius="200"
+                  >
+                    <pre
+                      style={{
+                        margin: 0,
+                        whiteSpace: "pre-wrap",
+                        fontSize: 12,
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      {`curl -X POST ${data.apiUrl} \\
   -H "Authorization: Bearer acik_..." \\
   -H "X-Shop-Domain: ${data.shop}" \\
   -H "Content-Type: application/json" \\
-  -d '{"order": "#1001", "fields": {${(fields.length ? fields : [{ key: "delivery_ref" } as InvoiceField])
+  -d '{"order": "#1001", "fields": {${(fields.length
+    ? fields
+    : [{ key: "delivery_ref" } as InvoiceField]
+  )
     .slice(0, 2)
     .map((f) => `"${f.key}": "..."`)
     .join(", ")}}}'`}
-                </pre>
-              </Box>
-              <Text as="p" variant="bodySm" tone="subdued">
-                {t("invoiceModule.api.rules", { bytes: INVOICE_LIMITS.payloadBytes })}
-              </Text>
+                    </pre>
+                  </Box>
+                  <Text as="p" variant="bodySm" tone="subdued">
+                    {t("invoiceModule.api.rules", {
+                      bytes: INVOICE_LIMITS.payloadBytes,
+                    })}
+                  </Text>
                 </>
               )}
             </BlockStack>
@@ -547,10 +833,22 @@ export default function InvoiceModule() {
 
         {/* ---------------- Orders API (options 2 and 3) ---------------- */}
         {external ? (
-          <Layout.AnnotatedSection title={t("invoiceModule.orders.title")} description={t(`invoiceModule.orders.description.${orderSource}`)}>
+          <Layout.AnnotatedSection
+            title={t("invoiceModule.orders.title")}
+            description={t(
+              `invoiceModule.orders.description.${
+                orderSources.includes("external") &&
+                orderSources.includes("external_products")
+                  ? "mixed"
+                  : orderSources.includes("external")
+                    ? "external"
+                    : "external_products"
+              }`,
+            )}
+          >
             <Card>
               <OrdersApiGuide
-                source={orderSource}
+                sources={orderSources}
                 apiBase={data.appUrl}
                 shop={data.shop}
                 fields={fields}
@@ -565,7 +863,10 @@ export default function InvoiceModule() {
         ) : null}
 
         {/* ---------------- Custom invoice design ---------------- */}
-        <Layout.AnnotatedSection title={t("invoiceModule.design.title")} description={t("invoiceModule.design.description")}>
+        <Layout.AnnotatedSection
+          title={t("invoiceModule.design.title")}
+          description={t("invoiceModule.design.description")}
+        >
           <Card>
             <BlockStack gap="300">
               <Checkbox
@@ -599,7 +900,11 @@ export default function InvoiceModule() {
                 <Button
                   disabled={locked}
                   onClick={() => {
-                    if (!template.trim() || window.confirm(t("invoiceModule.design.starterConfirm"))) setTemplate(data.starter);
+                    if (
+                      !template.trim() ||
+                      window.confirm(t("invoiceModule.design.starterConfirm"))
+                    )
+                      setTemplate(data.starter);
                   }}
                 >
                   {t("invoiceModule.design.useStarter")}
@@ -621,14 +926,25 @@ export default function InvoiceModule() {
                   variant="primary"
                   disabled={locked || !template.trim()}
                   loading={preview.state !== "idle"}
-                  onClick={() => post(preview, { intent: "preview", template, fields, order: previewOrder })}
+                  onClick={() =>
+                    post(preview, {
+                      intent: "preview",
+                      template,
+                      fields,
+                      order: previewOrder,
+                    })
+                  }
                 >
                   {t("invoiceModule.design.preview")}
                 </Button>
               </InlineStack>
               {previewData && !previewData.ok ? (
                 <Banner tone="critical">
-                  <p>{previewData.error === "orderNotFound" ? t("invoiceModule.design.orderNotFound") : previewData.error}</p>
+                  <p>
+                    {previewData.error === "orderNotFound"
+                      ? t("invoiceModule.design.orderNotFound")
+                      : previewData.error}
+                  </p>
                 </Banner>
               ) : null}
               {previewData && previewData.ok && "html" in previewData ? (
@@ -636,7 +952,13 @@ export default function InvoiceModule() {
                   title={t("invoiceModule.design.preview")}
                   sandbox=""
                   srcDoc={previewData.html}
-                  style={{ width: "100%", height: 640, border: "1px solid var(--p-color-border)", borderRadius: 8, background: "#fff" }}
+                  style={{
+                    width: "100%",
+                    height: 640,
+                    border: "1px solid var(--p-color-border)",
+                    borderRadius: 8,
+                    background: "#fff",
+                  }}
                 />
               ) : null}
               <details>
@@ -650,8 +972,19 @@ export default function InvoiceModule() {
                     <Text as="p" variant="bodySm">
                       {t("invoiceModule.design.referenceIntro")}
                     </Text>
-                    <Box background="bg-surface-secondary" padding="300" borderRadius="200">
-                      <pre style={{ margin: 0, whiteSpace: "pre-wrap", fontSize: 12, lineHeight: 1.6 }}>{`shop.name, shop.email, shop.address.address1 / city / zip / country
+                    <Box
+                      background="bg-surface-secondary"
+                      padding="300"
+                      borderRadius="200"
+                    >
+                      <pre
+                        style={{
+                          margin: 0,
+                          whiteSpace: "pre-wrap",
+                          fontSize: 12,
+                          lineHeight: 1.6,
+                        }}
+                      >{`shop.name, shop.email, shop.address.address1 / city / zip / country
 order.name, order.po_number, order.processed_at, order.email, order.note
 order.customer.name, order.financial_status, order.currency
 order.billing_address.* / order.shipping_address.*  (name, company, address1, address2, city, province, zip, country)
@@ -676,7 +1009,12 @@ Loops:  {% for item in order.line_items %} … {% endfor %}`}</pre>
 
         <Layout.Section>
           <InlineStack align="end">
-            <Button variant="primary" disabled={locked || !dirty} loading={save.state !== "idle"} onClick={doSave}>
+            <Button
+              variant="primary"
+              disabled={locked || !dirty}
+              loading={save.state !== "idle"}
+              onClick={doSave}
+            >
               {t("common.save")}
             </Button>
           </InlineStack>

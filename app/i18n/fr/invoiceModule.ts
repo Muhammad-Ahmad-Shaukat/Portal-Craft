@@ -88,9 +88,10 @@ export const invoiceModule = {
   },
   source: {
     title: "Où sont vos commandes ?",
-    description: "Choisissez d'où viennent les commandes du tableau de factures de vos clients. Vous pouvez changer à tout moment.",
+    description: "Choisissez d'où viennent les commandes du tableau de factures de vos clients. Cochez une ou plusieurs options : vos clients verront alors toutes leurs commandes ensemble, des plus récentes aux plus anciennes.",
     default: "Par défaut",
     usesApi: "Utilise l'API Commandes",
+    combined: "Vos clients verront leurs commandes Shopify et celles envoyées par votre système dans une seule liste, des plus récentes aux plus anciennes. Une seule clé API et une seule adresse gèrent les deux types de commandes envoyées ; l'en-tête X-Order-Type les distingue.",
     unsaved: "Enregistrez pour appliquer ce choix. Vos clients verront alors les commandes de la nouvelle source.",
     shopify: {
       label: "Mes commandes sont dans Shopify",
@@ -102,7 +103,7 @@ export const invoiceModule = {
     },
     external: {
       label: "Commandes et produits hors de Shopify",
-      help: "Votre système envoie des commandes complètes, avec le nom et le prix de chaque article. Les articles peuvent aussi renvoyer à des produits Shopify si vous le souhaitez.",
+      help: "Votre système envoie des commandes complètes, avec le nom et le prix de chaque article.",
     },
   },
   orders: {
@@ -110,6 +111,7 @@ export const invoiceModule = {
     description: {
       external_products: "Envoyez les commandes depuis votre propre système. Les articles doivent être des produits Shopify. Les commandes sont enregistrées par AccountCraft et affichées dans le tableau de factures de vos clients.",
       external: "Envoyez des commandes complètes depuis votre propre système. Les commandes sont enregistrées par AccountCraft et affichées dans le tableau de factures de vos clients.",
+      mixed: "Envoyez des commandes depuis votre propre système, avec des produits Shopify, vos propres produits, ou les deux. Les commandes sont enregistrées par AccountCraft et affichées dans le tableau de factures de vos clients.",
     },
     needKey: "Créez d'abord une clé API dans la section API des champs ci-dessus. La même clé fonctionne pour les deux API.",
     importantTitle: "Important avant de commencer",
@@ -168,6 +170,7 @@ export const invoiceModule = {
       hAuth: "Votre clé API de la section API des champs.",
       hShop: "L'adresse myshopify.com de votre boutique. Doit être la boutique à laquelle appartient la clé.",
       hTypeProducts: "Toujours shopify-products avec votre réglage.",
+      hTypeCustom: "Toujours custom-products avec votre réglage.",
       hTypeBoth: "shopify-products quand les articles sont des produits Shopify, custom-products sinon.",
       hJson: "Le contenu est en JSON.",
       r200: "Enregistré. La réponse indique created ou updated pour chaque commande.",

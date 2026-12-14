@@ -151,6 +151,7 @@ export const es: Partial<CatalogText> = {
       },
       defaults: { title: "Tu lista de deseos", empty: "Toca el ♥ en cualquier producto para guardarlo aquí." },
     },
+    profile_fields: {"name": "Datos del perfil", "description": "Los clientes rellenan tus campos de perfil adicionales (cumpleaños, número de empresa…). Se guarda en el cliente en Shopify", "fields": {"title": {"label": "Título"}, "intro": {"label": "Explicación breve"}, "buttonLabel": {"label": "Texto del botón de guardar"}}, "defaults": {"title": "Tus datos", "intro": "Ayúdanos a conocerte mejor. Puedes cambiarlos cuando quieras.", "buttonLabel": "Guardar datos"}},
     request_form: {
       name: "Formulario de devolución / soporte",
       description: "Un formulario que envía una solicitud a tu bandeja de Solicitudes",

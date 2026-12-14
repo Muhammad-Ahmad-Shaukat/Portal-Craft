@@ -7,5 +7,6 @@ export const nav = {
   plans: "Abonnementen",
   webhooks: "Bestellingswebhooks",
   invoices: "Factuurmodule",
+  profileFields: "Profielvelden",
   help: "Handleiding",
 };

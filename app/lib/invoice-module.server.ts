@@ -211,7 +211,7 @@ export async function listInvoiceRows(
     `#graphql
     query InvoiceRows($first: Int!, $after: String, $query: String!) {
       orders(first: $first, after: $after, query: $query, sortKey: PROCESSED_AT, reverse: true) {
-        nodes {
+        edges { cursor node {
           id
           name
           processedAt
@@ -225,7 +225,7 @@ export async function listInvoiceRows(
           totalOutstandingSet { shopMoney { amount currencyCode } }
           invoiceFields: metafield(namespace: "${FIELDS_METAFIELD.namespace}", key: "${FIELDS_METAFIELD.key}") { jsonValue }
           ${mfSelections}
-        }
+        } }
         pageInfo { hasNextPage endCursor }
       }
     }`,
@@ -233,17 +233,21 @@ export async function listInvoiceRows(
   );
   const conn = data?.orders;
   const aliasFor = new Map(mfColumns.map((x) => [x.c.id, x.alias]));
-  const rows = (conn?.nodes ?? [])
+  const rows = (conn?.edges ?? [])
     // Belt and braces: never show another customer's order
-    .filter((o: any) => o.customer?.id === customerId)
-    .map((o: any) => ({
-      id: o.id as string,
-      cells: settings.columns.map((col) => cellText(col, o, settings.fields, opts.lang, aliasFor.get(col.id))),
+    .filter((e: any) => e.node?.customer?.id === customerId)
+    .map((e: any) => ({
+      id: e.node.id as string,
+      cells: settings.columns.map((col) => cellText(col, e.node, settings.fields, opts.lang, aliasFor.get(col.id))),
+      /** For merging with orders sent through the Orders API (not sent to the browser) */
+      at: e.node.processedAt as string,
+      cursor: e.cursor as string,
     }));
   return {
     columns: settings.columns.map((c) => ({ id: c.id, label: c.label })),
     rows,
     nextCursor: conn?.pageInfo?.hasNextPage ? (conn.pageInfo.endCursor as string) : null,
+    hasNext: Boolean(conn?.pageInfo?.hasNextPage),
   };
 }
 

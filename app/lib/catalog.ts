@@ -334,6 +334,24 @@ export const BLOCKS: BlockDef[] = [
       kinds: "all",
     },
   },
+  {
+    type: "profile_fields",
+    name: "Profile details",
+    description: "Customers fill in your extra profile fields (birthday, company number…). Saved on the customer in Shopify",
+    icon: "person",
+    category: "Customer engagement",
+    minPlan: "advanced",
+    fields: [
+      { key: "title", label: "Title", type: "text" },
+      { key: "intro", label: "Short explanation", type: "textarea" },
+      { key: "buttonLabel", label: "Save button text", type: "text" },
+    ],
+    defaults: {
+      title: "Your details",
+      intro: "Help us get to know you better. You can change these at any time.",
+      buttonLabel: "Save details",
+    },
+  },
 ];
 
 export const BLOCK_MAP: Record<string, BlockDef> = Object.fromEntries(

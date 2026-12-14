@@ -43,6 +43,7 @@ export const plans = {
         "Lista de deseos, devoluciones y solicitudes de soporte",
         "Los clientes pueden cancelar o cambiar su dirección dentro de un plazo",
         "Bandeja de solicitudes en tu panel de control",
+        "Campos de perfil del cliente (cumpleaños, n.º de empresa…) guardados en Shopify",
       ],
     },
     pro: {

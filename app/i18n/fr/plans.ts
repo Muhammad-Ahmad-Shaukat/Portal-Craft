@@ -44,6 +44,7 @@ export const plans = {
         "Liste de souhaits, retours et demandes d'assistance",
         "Les clients peuvent annuler ou modifier leur adresse dans un délai défini",
         "Boîte de réception des demandes dans votre interface administrateur",
+        "Champs de profil client (anniversaire, n° d'entreprise…) enregistrés dans Shopify",
       ],
     },
     pro: {

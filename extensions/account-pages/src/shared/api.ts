@@ -24,7 +24,10 @@ export async function api<T = any>(path: string, init: { method?: string; body?:
   } catch {
     /* empty */
   }
-  if (!res.ok) throw new Error(data?.error || tr("Something went wrong. Please try again."));
+  if (!res.ok) {
+    // Keep the full reply (e.g. per-field errors) for forms that need it
+    throw Object.assign(new Error(data?.error || tr("Something went wrong. Please try again.")), { data });
+  }
   return data as T;
 }
 

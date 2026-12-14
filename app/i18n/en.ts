@@ -16,6 +16,7 @@ import { plans } from "./en/plans";
 import { help } from "./en/help";
 import { webhooks } from "./en/webhooks";
 import { invoiceModule } from "./en/invoiceModule";
+import { profileFields } from "./en/profileFields";
 
 export const en = {
   common,
@@ -34,4 +35,5 @@ export const en = {
   help,
   webhooks,
   invoiceModule,
+  profileFields,
 } as const;

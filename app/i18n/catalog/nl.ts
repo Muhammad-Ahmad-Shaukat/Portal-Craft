@@ -152,6 +152,7 @@ export const nl: Partial<CatalogText> = {
       },
       defaults: { title: "Je verlanglijst", empty: "Tik op het ♥ bij een product om het hier te bewaren." },
     },
+    profile_fields: {"name": "Profielgegevens", "description": "Klanten vullen je extra profielvelden in (verjaardag, KvK-nummer…). Opgeslagen bij de klant in Shopify", "fields": {"title": {"label": "Titel"}, "intro": {"label": "Korte uitleg"}, "buttonLabel": {"label": "Tekst op de opslaanknop"}}, "defaults": {"title": "Jouw gegevens", "intro": "Help ons je beter te leren kennen. Je kunt dit altijd aanpassen.", "buttonLabel": "Gegevens opslaan"}},
     request_form: {
       name: "Retour-/supportformulier",
       description: "Een formulier dat een verzoek naar je inbox Verzoeken stuurt",

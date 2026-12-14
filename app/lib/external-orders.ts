@@ -1,29 +1,61 @@
 /**
  * Orders that live outside Shopify (invoice module, Premium). Shared by the server and the admin screen.
  *
- * The merchant chooses where the invoice table's orders come from:
+ * The merchant chooses where the invoice table's orders come from (one or more):
  *   "shopify"            1. Orders are in Shopify (default; nothing to send)
  *   "external_products"  2. Orders come from another system, products are in Shopify
  *   "external"           3. Orders and products are both outside Shopify
+ * With several, customers see all their orders together, newest first.
  *
  * For 2 and 3 their system sends orders to POST /api/v1/orders with the header
  *   X-Order-Type: shopify-products   (line items point to Shopify variants by variant_id or sku)
  *   X-Order-Type: custom-products    (line items carry their own title and price)
  */
-import { validateFieldValues, type FieldValues, type InvoiceField } from "./invoice-module";
+import {
+  validateFieldValues,
+  type FieldValues,
+  type InvoiceField,
+} from "./invoice-module";
 
 export type OrderSource = "shopify" | "external_products" | "external";
-export const ORDER_SOURCES: OrderSource[] = ["shopify", "external_products", "external"];
-export const isExternalSource = (s: string | null | undefined) => s === "external_products" || s === "external";
+export const ORDER_SOURCES: OrderSource[] = [
+  "shopify",
+  "external_products",
+  "external",
+];
 
 export type OrderType = "shopify-products" | "custom-products";
 export const ORDER_TYPES: OrderType[] = ["shopify-products", "custom-products"];
-/** Which X-Order-Type values each setting accepts */
-export const ACCEPTED_TYPES: Record<OrderSource, OrderType[]> = {
-  shopify: [],
-  external_products: ["shopify-products"],
-  external: ["custom-products", "shopify-products"],
+/** The X-Order-Type each source accepts */
+export const SOURCE_TYPE: Record<Exclude<OrderSource, "shopify">, OrderType> = {
+  external_products: "shopify-products",
+  external: "custom-products",
 };
+
+/**
+ * A store can use several sources at once (e.g. Shopify orders + orders from an ERP).
+ * Saved as a comma-separated list in InvoiceSettings.orderSource, e.g. "shopify,external".
+ */
+export function parseSources(
+  v: string | string[] | null | undefined,
+): OrderSource[] {
+  const list = (Array.isArray(v) ? v : String(v ?? "").split(",")).map((x) =>
+    String(x).trim(),
+  );
+  const out = ORDER_SOURCES.filter((s) => list.includes(s));
+  return out.length ? out : ["shopify"];
+}
+export const serializeSources = (list: OrderSource[]) =>
+  parseSources(list).join(",");
+export const usesShopifyOrders = (v: string | OrderSource[]) =>
+  parseSources(v).includes("shopify");
+export const usesOrdersApi = (v: string | OrderSource[]) =>
+  parseSources(v).some((s) => s !== "shopify");
+/** Which X-Order-Type values the store accepts */
+export const acceptedTypes = (v: string | OrderSource[]) =>
+  parseSources(v)
+    .filter((s): s is Exclude<OrderSource, "shopify"> => s !== "shopify")
+    .map((s) => SOURCE_TYPE[s]);
 
 export const API_LIMITS = {
   requestsPerMinute: 120,
@@ -36,10 +68,35 @@ export const API_LIMITS = {
   note: 2000,
 };
 
-export const FINANCIAL_STATUSES = ["paid", "pending", "partially_paid", "refunded", "partially_refunded", "authorized", "voided", "expired"];
-export const FULFILLMENT_STATUSES = ["fulfilled", "unfulfilled", "partially_fulfilled", "in_progress", "on_hold", "scheduled"];
+export const FINANCIAL_STATUSES = [
+  "paid",
+  "pending",
+  "partially_paid",
+  "refunded",
+  "partially_refunded",
+  "authorized",
+  "voided",
+  "expired",
+];
+export const FULFILLMENT_STATUSES = [
+  "fulfilled",
+  "unfulfilled",
+  "partially_fulfilled",
+  "in_progress",
+  "on_hold",
+  "scheduled",
+];
 
-export type Address = { name: string; company: string; address1: string; address2: string; city: string; province: string; zip: string; country: string };
+export type Address = {
+  name: string;
+  company: string;
+  address1: string;
+  address2: string;
+  city: string;
+  province: string;
+  zip: string;
+  country: string;
+};
 export type ExternalLine = {
   /** Shopify variant to look up (type shopify-products), as given by the merchant */
   variantRef?: { variantId?: string; sku?: string };
@@ -74,8 +131,10 @@ export type CleanOrder = {
   fields: FieldValues;
 };
 
-const str = (v: unknown, max = API_LIMITS.text) => (v === undefined || v === null ? "" : String(v).trim().slice(0, max));
-const has = (v: unknown) => v !== undefined && v !== null && String(v).trim() !== "";
+const str = (v: unknown, max = API_LIMITS.text) =>
+  v === undefined || v === null ? "" : String(v).trim().slice(0, max);
+const has = (v: unknown) =>
+  v !== undefined && v !== null && String(v).trim() !== "";
 
 function amount(v: unknown): number | null {
   if (v === undefined || v === null || v === "") return null;
@@ -111,64 +170,113 @@ export function customerGid(v: unknown) {
  * Checks one order from the API. Returns the cleaned order, or a list of problems
  * ("line_items[0].price: required") the merchant can fix.
  */
-export function validateExternalOrder(input: any, type: OrderType, fieldDefs: InvoiceField[]): { order?: CleanOrder; errors: string[] } {
+export function validateExternalOrder(
+  input: any,
+  type: OrderType,
+  fieldDefs: InvoiceField[],
+): { order?: CleanOrder; errors: string[] } {
   const errors: string[] = [];
-  if (!input || typeof input !== "object" || Array.isArray(input)) return { errors: ["order: must be a JSON object"] };
+  if (!input || typeof input !== "object" || Array.isArray(input))
+    return { errors: ["order: must be a JSON object"] };
 
   const externalId = str(input.id, 100);
-  if (!externalId) errors.push("id: required (your own order id, used to update the order later)");
+  if (!externalId)
+    errors.push(
+      "id: required (your own order id, used to update the order later)",
+    );
 
-  const c = input.customer && typeof input.customer === "object" ? input.customer : {};
+  const c =
+    input.customer && typeof input.customer === "object" ? input.customer : {};
   const email = str(c.email).toLowerCase();
   const cid = has(c.id) ? customerGid(c.id) : null;
-  if (has(c.id) && !cid) errors.push("customer.id: must be a Shopify customer id, like 7012345678901");
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push("customer.email: not a valid email address");
-  if (!email && !cid) errors.push("customer.email: required (or customer.id). It must match the customer's account in your Shopify store");
+  if (has(c.id) && !cid)
+    errors.push(
+      "customer.id: must be a Shopify customer id, like 7012345678901",
+    );
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    errors.push("customer.email: not a valid email address");
+  if (!email && !cid)
+    errors.push(
+      "customer.email: required (or customer.id). It must match the customer's account in your Shopify store",
+    );
 
   let issuedAt = new Date().toISOString();
   if (has(input.date)) {
     const d = new Date(String(input.date));
-    if (Number.isNaN(d.getTime())) errors.push("date: use a date like 2026-12-14 or 2026-12-14T10:30:00Z");
+    if (Number.isNaN(d.getTime()))
+      errors.push("date: use a date like 2026-12-14 or 2026-12-14T10:30:00Z");
     else issuedAt = d.toISOString();
   }
 
   let currency: string | null = null;
   if (has(input.currency)) {
     currency = str(input.currency).toUpperCase();
-    if (!/^[A-Z]{3}$/.test(currency)) errors.push("currency: use a 3-letter code like USD or EUR");
+    if (!/^[A-Z]{3}$/.test(currency))
+      errors.push("currency: use a 3-letter code like USD or EUR");
   }
 
-  const fin = has(input.financial_status) ? str(input.financial_status).toLowerCase() : "pending";
-  if (!FINANCIAL_STATUSES.includes(fin)) errors.push(`financial_status: use one of ${FINANCIAL_STATUSES.join(", ")}`);
-  const ful = has(input.fulfillment_status) ? str(input.fulfillment_status).toLowerCase() : null;
-  if (ful && !FULFILLMENT_STATUSES.includes(ful)) errors.push(`fulfillment_status: use one of ${FULFILLMENT_STATUSES.join(", ")}`);
+  const fin = has(input.financial_status)
+    ? str(input.financial_status).toLowerCase()
+    : "pending";
+  if (!FINANCIAL_STATUSES.includes(fin))
+    errors.push(
+      `financial_status: use one of ${FINANCIAL_STATUSES.join(", ")}`,
+    );
+  const ful = has(input.fulfillment_status)
+    ? str(input.fulfillment_status).toLowerCase()
+    : null;
+  if (ful && !FULFILLMENT_STATUSES.includes(ful))
+    errors.push(
+      `fulfillment_status: use one of ${FULFILLMENT_STATUSES.join(", ")}`,
+    );
 
   const rawLines = input.line_items;
   const lines: ExternalLine[] = [];
-  if (!Array.isArray(rawLines) || !rawLines.length) errors.push("line_items: required, with at least one item");
-  else if (rawLines.length > API_LIMITS.linesPerOrder) errors.push(`line_items: max ${API_LIMITS.linesPerOrder} items per order`);
+  if (!Array.isArray(rawLines) || !rawLines.length)
+    errors.push("line_items: required, with at least one item");
+  else if (rawLines.length > API_LIMITS.linesPerOrder)
+    errors.push(`line_items: max ${API_LIMITS.linesPerOrder} items per order`);
   else
     rawLines.forEach((li: any, i: number) => {
       const at = `line_items[${i}]`;
-      if (!li || typeof li !== "object") return void errors.push(`${at}: must be an object`);
+      if (!li || typeof li !== "object")
+        return void errors.push(`${at}: must be an object`);
       const quantity = Number(li.quantity);
-      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 1_000_000) errors.push(`${at}.quantity: required, a whole number of 1 or more`);
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 1_000_000)
+        errors.push(`${at}.quantity: required, a whole number of 1 or more`);
       const price = amount(li.price);
-      if (Number.isNaN(price) || (price !== null && price < 0)) errors.push(`${at}.price: must be a number like 19.99`);
+      if (Number.isNaN(price) || (price !== null && price < 0))
+        errors.push(`${at}.price: must be a number like 19.99`);
       const discount = amount(li.discount) ?? 0;
-      if (Number.isNaN(discount) || discount < 0) errors.push(`${at}.discount: must be a number like 2.50`);
+      if (Number.isNaN(discount) || discount < 0)
+        errors.push(`${at}.discount: must be a number like 2.50`);
       const variantId = has(li.variant_id) ? str(li.variant_id) : "";
       const sku = has(li.sku) ? str(li.sku, 100) : "";
 
       if (type === "shopify-products") {
-        if (!variantId && !sku) errors.push(`${at}: variant_id or sku required (the Shopify product variant)`);
-        if (variantId && !/^(gid:\/\/shopify\/ProductVariant\/)?\d{1,20}$/.test(variantId)) errors.push(`${at}.variant_id: must be a Shopify variant id, like 44012345678901`);
+        if (!variantId && !sku)
+          errors.push(
+            `${at}: variant_id or sku required (the Shopify product variant)`,
+          );
+        if (
+          variantId &&
+          !/^(gid:\/\/shopify\/ProductVariant\/)?\d{1,20}$/.test(variantId)
+        )
+          errors.push(
+            `${at}.variant_id: must be a Shopify variant id, like 44012345678901`,
+          );
       } else {
         if (!has(li.title)) errors.push(`${at}.title: required`);
         if (price === null) errors.push(`${at}.price: required`);
       }
       lines.push({
-        variantRef: type === "shopify-products" ? { variantId: variantId || undefined, sku: variantId ? undefined : sku } : undefined,
+        variantRef:
+          type === "shopify-products"
+            ? {
+                variantId: variantId || undefined,
+                sku: variantId ? undefined : sku,
+              }
+            : undefined,
         title: str(li.title),
         variantTitle: str(li.variant_title),
         sku,
@@ -194,23 +302,33 @@ export function validateExternalOrder(input: any, type: OrderType, fieldDefs: In
 
   const taxLines: CleanOrder["taxLines"] = [];
   if (input.tax_lines !== undefined) {
-    if (!Array.isArray(input.tax_lines) || input.tax_lines.length > 10) errors.push("tax_lines: a list of up to 10 { title, rate, price }");
+    if (!Array.isArray(input.tax_lines) || input.tax_lines.length > 10)
+      errors.push("tax_lines: a list of up to 10 { title, rate, price }");
     else
       input.tax_lines.forEach((t: any, i: number) => {
         const rate = Number(t?.rate);
         const price = amount(t?.price);
         if (!has(t?.title)) errors.push(`tax_lines[${i}].title: required`);
-        if (!Number.isFinite(rate) || rate < 0 || rate > 1) errors.push(`tax_lines[${i}].rate: a fraction like 0.21 for 21%`);
-        if (price === null || Number.isNaN(price)) errors.push(`tax_lines[${i}].price: required, a number like 4.20`);
-        taxLines.push({ title: str(t?.title, 60), rate: Number.isFinite(rate) ? rate : 0, price: price && !Number.isNaN(price) ? price : 0 });
+        if (!Number.isFinite(rate) || rate < 0 || rate > 1)
+          errors.push(`tax_lines[${i}].rate: a fraction like 0.21 for 21%`);
+        if (price === null || Number.isNaN(price))
+          errors.push(`tax_lines[${i}].price: required, a number like 4.20`);
+        taxLines.push({
+          title: str(t?.title, 60),
+          rate: Number.isFinite(rate) ? rate : 0,
+          price: price && !Number.isNaN(price) ? price : 0,
+        });
       });
   }
 
   let fields: FieldValues = {};
   if (input.fields !== undefined && input.fields !== null) {
     const r = validateFieldValues(fieldDefs, input.fields);
-    for (const [k, msg] of Object.entries(r.errors)) errors.push(`fields.${k}: ${msg}`);
-    fields = Object.fromEntries(Object.entries(r.values).filter(([, v]) => v !== null)) as FieldValues;
+    for (const [k, msg] of Object.entries(r.errors))
+      errors.push(`fields.${k}: ${msg}`);
+    fields = Object.fromEntries(
+      Object.entries(r.values).filter(([, v]) => v !== null),
+    ) as FieldValues;
   }
 
   if (errors.length) return { errors };
@@ -261,14 +379,28 @@ export function sampleOrderPayload(type: OrderType) {
         ]
       : [
           { title: "Consulting (hours)", quantity: 4, price: 120.0 },
-          { title: "Office chair", variant_title: "Black", sku: "CH-1", quantity: 1, price: 189.0, discount: 10 },
+          {
+            title: "Office chair",
+            variant_title: "Black",
+            sku: "CH-1",
+            quantity: 1,
+            price: 189.0,
+            discount: 10,
+          },
         ];
   return {
     ...common,
     line_items: lines,
     shipping: 15.0,
     tax_lines: [{ title: "Sales tax", rate: 0.08, price: 52.32 }],
-    billing_address: { name: "Sam Buyer", company: "Example Ltd", address1: "2 Market Road", city: "Springfield", zip: "10002", country: "United States" },
+    billing_address: {
+      name: "Sam Buyer",
+      company: "Example Ltd",
+      address1: "2 Market Road",
+      city: "Springfield",
+      zip: "10002",
+      country: "United States",
+    },
     note: "Thank you for your business",
     fields: {},
   };

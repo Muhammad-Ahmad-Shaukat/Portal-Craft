@@ -154,6 +154,7 @@ export const fr: Partial<CatalogText> = {
       },
       defaults: { title: "Votre liste de souhaits", empty: "Touchez le ♥ sur n'importe quel produit pour l'enregistrer ici." },
     },
+    profile_fields: {"name": "Détails du profil", "description": "Les clients remplissent vos champs de profil supplémentaires (anniversaire, numéro d'entreprise…). Enregistré sur le client dans Shopify", "fields": {"title": {"label": "Titre"}, "intro": {"label": "Courte explication"}, "buttonLabel": {"label": "Texte du bouton d'enregistrement"}}, "defaults": {"title": "Vos informations", "intro": "Aidez-nous à mieux vous connaître. Vous pouvez les modifier à tout moment.", "buttonLabel": "Enregistrer"}},
     request_form: {
       name: "Formulaire de retour / d'assistance",
       description: "Un formulaire qui envoie une demande dans votre boîte de réception Demandes",

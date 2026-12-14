@@ -88,9 +88,10 @@ export const invoiceModule = {
   },
   source: {
     title: "¿Dónde están tus pedidos?",
-    description: "Elige de dónde vienen los pedidos de la tabla de facturas de tus clientes. Puedes cambiarlo cuando quieras.",
+    description: "Elige de dónde vienen los pedidos de la tabla de facturas de tus clientes. Marca una o varias opciones: tus clientes verán entonces todos sus pedidos juntos, del más reciente al más antiguo.",
     default: "Predeterminado",
     usesApi: "Usa la API de pedidos",
+    combined: "Tus clientes verán sus pedidos de Shopify y los que envía tu sistema en una sola lista, del más reciente al más antiguo. Una sola clave de API y una sola dirección sirven para los dos tipos de pedidos que envías; la cabecera X-Order-Type los distingue.",
     unsaved: "Guarda para aplicar esta opción. Tus clientes verán entonces los pedidos de la nueva fuente.",
     shopify: {
       label: "Mis pedidos están en Shopify",
@@ -102,7 +103,7 @@ export const invoiceModule = {
     },
     external: {
       label: "Pedidos y productos fuera de Shopify",
-      help: "Tu sistema envía pedidos completos, con el nombre y el precio de cada artículo. Los artículos también pueden apuntar a productos de Shopify si quieres.",
+      help: "Tu sistema envía pedidos completos, con el nombre y el precio de cada artículo.",
     },
   },
   orders: {
@@ -110,6 +111,7 @@ export const invoiceModule = {
     description: {
       external_products: "Envía pedidos desde tu propio sistema. Los artículos deben ser productos de Shopify. AccountCraft guarda los pedidos y los muestra en la tabla de facturas de tus clientes.",
       external: "Envía pedidos completos desde tu propio sistema. AccountCraft guarda los pedidos y los muestra en la tabla de facturas de tus clientes.",
+      mixed: "Envía pedidos desde tu propio sistema, con productos de Shopify, productos propios o ambos. AccountCraft guarda los pedidos y los muestra en la tabla de facturas de tus clientes.",
     },
     needKey: "Primero crea una clave de API en la sección API de campos de arriba. La misma clave sirve para las dos API.",
     importantTitle: "Importante antes de empezar",
@@ -168,6 +170,7 @@ export const invoiceModule = {
       hAuth: "Tu clave de API de la sección API de campos.",
       hShop: "La dirección myshopify.com de tu tienda. Debe ser la tienda a la que pertenece la clave.",
       hTypeProducts: "Siempre shopify-products con tu ajuste.",
+      hTypeCustom: "Siempre custom-products con tu ajuste.",
       hTypeBoth: "shopify-products cuando los artículos son productos de Shopify, custom-products cuando no.",
       hJson: "El contenido es JSON.",
       r200: "Guardado. La respuesta indica created o updated para cada pedido.",

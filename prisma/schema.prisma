@@ -242,3 +242,11 @@ model ApiUsage {
 
   @@id([shop, window])
 }
+
+/// Customer profile fields the merchant defines (Advance plan). Values live on the customer in Shopify
+/// (app metafields, namespace "$app:profile"); only the field list is stored here.
+model ProfileSettings {
+  shop      String   @id
+  fields    Json     @default("[]")
+  updatedAt DateTime @updatedAt
+}
