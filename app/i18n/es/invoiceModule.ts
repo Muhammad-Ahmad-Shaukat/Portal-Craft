@@ -63,7 +63,7 @@ export const invoiceModule = {
     copied: "Clave de API copiada",
     howTo: "Envía una petición POST con tu clave de API, el dominio de tu tienda (X-Shop-Domain) y el número de pedido con los valores. Usa GET con ?order=%231001 y las mismas cabeceras para consultarlos.",
     rules:
-      "Solo se aceptan los campos definidos arriba, y cada valor se comprueba según su tipo y longitud máxima; si un valor no es válido, no se guarda nada. Envía null para borrar un valor. Máx. {bytes} bytes por pedido, 120 peticiones por minuto.",
+      "Solo se aceptan los campos definidos arriba, y cada valor se comprueba según su tipo y longitud máxima; si un valor no es válido, no se guarda nada. Envía null para borrar un valor. Máx. {bytes} bytes por pedido, {perMinute} peticiones por minuto.",
   },
   design: {
     title: "Diseño de factura propio",
@@ -193,5 +193,13 @@ export const invoiceModule = {
   },
   errors: {
     generic: "Algo salió mal. Inténtalo de nuevo.",
+  },
+  fold: {
+    show: "Mostrar detalles",
+    hide: "Ocultar detalles",
+    ordersSummary: "Direcciones, campos obligatorios, ejemplos, respuestas y límites.",
+    designOn: "Activado",
+    designOff: "Desactivado",
+    designSummary: "Tu propio diseño de factura con HTML, CSS y Liquid.",
   },
 };

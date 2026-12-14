@@ -63,7 +63,7 @@ export const invoiceModule = {
     copied: "API-sleutel gekopieerd",
     howTo: "Stuur een POST-verzoek met je API-sleutel, je winkeldomein (X-Shop-Domain) en het bestelnummer met de waarden. Gebruik GET met ?order=%231001 en dezelfde headers om ze terug te lezen.",
     rules:
-      "Alleen de velden hierboven worden geaccepteerd, en elke waarde wordt gecontroleerd op type en maximale lengte; als één waarde niet klopt, wordt er niets opgeslagen. Stuur null om een waarde te verwijderen. Max. {bytes} bytes per bestelling, 120 verzoeken per minuut.",
+      "Alleen de velden hierboven worden geaccepteerd, en elke waarde wordt gecontroleerd op type en maximale lengte; als één waarde niet klopt, wordt er niets opgeslagen. Stuur null om een waarde te verwijderen. Max. {bytes} bytes per bestelling, {perMinute} verzoeken per minuut.",
   },
   design: {
     title: "Eigen factuurontwerp",
@@ -193,5 +193,13 @@ export const invoiceModule = {
   },
   errors: {
     generic: "Er ging iets mis. Probeer het opnieuw.",
+  },
+  fold: {
+    show: "Details tonen",
+    hide: "Details verbergen",
+    ordersSummary: "Adressen, verplichte velden, voorbeelden, antwoorden en limieten.",
+    designOn: "Aan",
+    designOff: "Uit",
+    designSummary: "Je eigen factuurindeling met HTML, CSS en Liquid.",
   },
 };

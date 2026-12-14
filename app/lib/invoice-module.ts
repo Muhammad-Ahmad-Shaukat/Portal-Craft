@@ -16,7 +16,13 @@ export const BUILTIN_SOURCES = [
 export type BuiltinSource = (typeof BUILTIN_SOURCES)[number];
 
 export type FieldType = "text" | "number" | "date" | "money" | "url";
-export const FIELD_TYPES: FieldType[] = ["text", "number", "date", "money", "url"];
+export const FIELD_TYPES: FieldType[] = [
+  "text",
+  "number",
+  "date",
+  "money",
+  "url",
+];
 
 /** A custom field the merchant defines. Values arrive through the API and live in an order metafield. */
 export interface InvoiceField {
@@ -47,7 +53,10 @@ export const INVOICE_LIMITS = {
 } as const;
 
 /** Namespace/key of the order metafield holding custom field values ($app = owned by this app) */
-export const FIELDS_METAFIELD = { namespace: "$app", key: "invoice_fields" } as const;
+export const FIELDS_METAFIELD = {
+  namespace: "$app",
+  key: "invoice_fields",
+} as const;
 
 export const DEFAULT_COLUMNS: InvoiceColumn[] = [
   { id: "c1", source: "order", label: "Order" },
@@ -72,7 +81,9 @@ export function parseMetafieldSource(source: string) {
   if (dot < 1) return null;
   const namespace = rest.slice(0, dot);
   const key = rest.slice(dot + 1);
-  return MF_PART_RE.test(namespace) && MF_PART_RE.test(key) ? { namespace, key } : null;
+  return MF_PART_RE.test(namespace) && MF_PART_RE.test(key)
+    ? { namespace, key }
+    : null;
 }
 
 /** Cleans field definitions coming from the admin form. */
@@ -81,22 +92,36 @@ export function cleanFields(input: unknown): InvoiceField[] {
   const seen = new Set<string>();
   const out: InvoiceField[] = [];
   for (const f of input.slice(0, INVOICE_LIMITS.fields)) {
-    const key = String(f?.key ?? "").trim().toLowerCase();
+    const key = String(f?.key ?? "")
+      .trim()
+      .toLowerCase();
     if (!isValidFieldKey(key) || seen.has(key)) continue;
     seen.add(key);
     const type = FIELD_TYPES.includes(f?.type) ? (f.type as FieldType) : "text";
     out.push({
       key,
-      label: String(f?.label ?? key).trim().slice(0, INVOICE_LIMITS.label) || key,
+      label:
+        String(f?.label ?? key)
+          .trim()
+          .slice(0, INVOICE_LIMITS.label) || key,
       type,
-      maxLength: Math.max(1, Math.min(INVOICE_LIMITS.maxLength, Math.round(Number(f?.maxLength) || 100))),
+      maxLength: Math.max(
+        1,
+        Math.min(
+          INVOICE_LIMITS.maxLength,
+          Math.round(Number(f?.maxLength) || 100),
+        ),
+      ),
     });
   }
   return out;
 }
 
 /** Cleans column choices; drops columns pointing at fields that don't exist. */
-export function cleanColumns(input: unknown, fields: InvoiceField[]): InvoiceColumn[] {
+export function cleanColumns(
+  input: unknown,
+  fields: InvoiceField[],
+): InvoiceColumn[] {
   if (!Array.isArray(input)) return [];
   const fieldKeys = new Set(fields.map((f) => f.key));
   const out: InvoiceColumn[] = [];
@@ -110,7 +135,10 @@ export function cleanColumns(input: unknown, fields: InvoiceField[]): InvoiceCol
     out.push({
       id: String(c?.id || Math.random().toString(36).slice(2, 8)).slice(0, 12),
       source,
-      label: String(c?.label ?? "").trim().slice(0, INVOICE_LIMITS.label) || source,
+      label:
+        String(c?.label ?? "")
+          .trim()
+          .slice(0, INVOICE_LIMITS.label) || source,
     });
   }
   return out;
@@ -124,11 +152,17 @@ export type FieldErrors = Record<string, string>;
  * Unknown fields, wrong types and too-long values are rejected (nothing is saved if any value is wrong).
  * null removes a value.
  */
-export function validateFieldValues(defs: InvoiceField[], input: unknown): { values: FieldValues; errors: FieldErrors } {
+export function validateFieldValues(
+  defs: InvoiceField[],
+  input: unknown,
+): { values: FieldValues; errors: FieldErrors } {
   const errors: FieldErrors = {};
   const values: FieldValues = {};
   if (!input || typeof input !== "object" || Array.isArray(input)) {
-    return { values, errors: { fields: "must be an object of field keys to values" } };
+    return {
+      values,
+      errors: { fields: "must be an object of field keys to values" },
+    };
   }
   const byKey = new Map(defs.map((d) => [d.key, d]));
   for (const [k, raw] of Object.entries(input as Record<string, unknown>)) {
@@ -150,11 +184,17 @@ export function validateFieldValues(defs: InvoiceField[], input: unknown): { val
       errors[k] = `too long (max ${def.maxLength} characters)`;
       continue;
     }
-    if ((def.type === "number" || def.type === "money") && (v === "" || !Number.isFinite(Number(v)))) {
+    if (
+      (def.type === "number" || def.type === "money") &&
+      (v === "" || !Number.isFinite(Number(v)))
+    ) {
       errors[k] = "must be a number";
       continue;
     }
-    if (def.type === "date" && (!/^\d{4}-\d{2}-\d{2}/.test(v) || Number.isNaN(Date.parse(v)))) {
+    if (
+      def.type === "date" &&
+      (!/^\d{4}-\d{2}-\d{2}/.test(v) || Number.isNaN(Date.parse(v)))
+    ) {
       errors[k] = "must be a date like 2026-12-31";
       continue;
     }
@@ -166,3 +206,31 @@ export function validateFieldValues(defs: InvoiceField[], input: unknown): { val
   }
   return { values, errors };
 }
+
+// Words never shown in the developer docs and samples, even if a merchant used them in a field key or name
+const BLOCKED_WORDS = [
+  "fuck",
+  "shit",
+  "bitch",
+  "cunt",
+  "asshole",
+  "bastard",
+  "dick",
+  "cock",
+  "pussy",
+  "slut",
+  "whore",
+  "piss",
+  "wank",
+  "twat",
+  "nigg",
+  "fag",
+];
+export const isDocSafe = (text: string) => {
+  const t = text.toLowerCase();
+  return !BLOCKED_WORDS.some((w) => t.includes(w));
+};
+/** The fields that may appear in docs and code samples (skips keys or names with rude words) */
+export const docSafeFields = <T extends { key: string; label: string }>(
+  fields: T[],
+) => fields.filter((f) => isDocSafe(f.key) && isDocSafe(f.label));

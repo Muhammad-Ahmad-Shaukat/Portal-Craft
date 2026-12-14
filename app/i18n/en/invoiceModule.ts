@@ -63,7 +63,7 @@ export const invoiceModule = {
     copied: "API key copied",
     howTo: "Send a POST request with your API key, your store domain (X-Shop-Domain) and the order number with the values. Use GET with ?order=%231001 and the same headers to read them back.",
     rules:
-      "Only fields defined above are accepted, and every value is checked against its type and max length; if one value is wrong, nothing is saved. Send null to remove a value. Max {bytes} bytes per order, 120 requests a minute.",
+      "Only fields defined above are accepted, and every value is checked against its type and max length; if one value is wrong, nothing is saved. Send null to remove a value. Max {bytes} bytes per order, {perMinute} requests a minute.",
   },
   design: {
     title: "Custom invoice design",
@@ -193,5 +193,13 @@ export const invoiceModule = {
   },
   errors: {
     generic: "Something went wrong. Please try again.",
+  },
+  fold: {
+    show: "Show details",
+    hide: "Hide details",
+    ordersSummary: "Addresses, required fields, samples, replies and limits.",
+    designOn: "On",
+    designOff: "Off",
+    designSummary: "Your own invoice layout with HTML, CSS and Liquid.",
   },
 } as const;

@@ -17,7 +17,7 @@ import {
   type OrderSource,
   type OrderType,
 } from "../lib/external-orders";
-import type { InvoiceField } from "../lib/invoice-module";
+import { docSafeFields, type InvoiceField } from "../lib/invoice-module";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
 
@@ -160,9 +160,10 @@ export function OrdersApiGuide({
   const [type, setType] = useState<OrderType>(types[0] ?? "custom-products");
   const active = types.includes(type) ? type : types[0];
   const sample = sampleOrderPayload(active);
-  if (fields.length)
+  const shown = docSafeFields(fields);
+  if (shown.length)
     sample.fields = Object.fromEntries(
-      fields
+      shown
         .slice(0, 2)
         .map((f) => [
           f.key,

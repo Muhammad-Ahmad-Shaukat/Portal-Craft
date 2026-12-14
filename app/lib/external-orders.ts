@@ -58,7 +58,7 @@ export const acceptedTypes = (v: string | OrderSource[]) =>
     .map((s) => SOURCE_TYPE[s]);
 
 export const API_LIMITS = {
-  requestsPerMinute: 120,
+  requestsPerMinute: 60,
   ordersPerDay: 5000,
   ordersPerRequest: 50,
   linesPerOrder: 100,

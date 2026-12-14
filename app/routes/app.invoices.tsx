@@ -9,6 +9,7 @@ import {
   Box,
   Button,
   Card,
+  Collapsible,
   Checkbox,
   ChoiceList,
   InlineStack,
@@ -34,6 +35,7 @@ import {
   INVOICE_LIMITS,
   cleanColumns,
   cleanFields,
+  docSafeFields,
   parseMetafieldSource,
   type FieldValues,
   type InvoiceColumn,
@@ -58,6 +60,7 @@ import { useT } from "../i18n/react";
 import prisma from "../db.server";
 import { usageToday } from "../lib/api-auth.server";
 import {
+  API_LIMITS,
   ORDER_SOURCES,
   parseSources,
   serializeSources,
@@ -295,6 +298,9 @@ export default function InvoiceModule() {
   const [orderSources, setOrderSources] = useState<OrderSource[]>(
     data.orderSources,
   );
+  // Long sections start folded so the page stays easy to scan
+  const [openOrders, setOpenOrders] = useState(false);
+  const [openDesign, setOpenDesign] = useState(false);
   const [previewOrder, setPreviewOrder] = useState("");
   const [newKey, setNewKey] = useState<string | null>(null);
   const [templateError, setTemplateError] = useState<string | null>(null);
@@ -811,8 +817,8 @@ export default function InvoiceModule() {
   -H "Authorization: Bearer acik_..." \\
   -H "X-Shop-Domain: ${data.shop}" \\
   -H "Content-Type: application/json" \\
-  -d '{"order": "#1001", "fields": {${(fields.length
-    ? fields
+  -d '{"order": "#1001", "fields": {${(docSafeFields(fields).length
+    ? docSafeFields(fields)
     : [{ key: "delivery_ref" } as InvoiceField]
   )
     .slice(0, 2)
@@ -823,6 +829,7 @@ export default function InvoiceModule() {
                   <Text as="p" variant="bodySm" tone="subdued">
                     {t("invoiceModule.api.rules", {
                       bytes: INVOICE_LIMITS.payloadBytes,
+                      perMinute: API_LIMITS.requestsPerMinute,
                     })}
                   </Text>
                 </>
@@ -847,17 +854,29 @@ export default function InvoiceModule() {
             )}
           >
             <Card>
-              <OrdersApiGuide
-                sources={orderSources}
-                apiBase={data.appUrl}
-                shop={data.shop}
-                fields={fields}
-                usedToday={data.usedToday}
-                stored={data.stored}
-                hasKey={data.hasKey || Boolean(newKey)}
+              <Fold
+                id="orders-api-guide"
+                open={openOrders}
+                onToggle={() => setOpenOrders((o) => !o)}
+                summary={
+                  <Text as="p" tone="subdued">
+                    {t("invoiceModule.fold.ordersSummary")}
+                  </Text>
+                }
                 t={t}
-                copy={copyText}
-              />
+              >
+                <OrdersApiGuide
+                  sources={orderSources}
+                  apiBase={data.appUrl}
+                  shop={data.shop}
+                  fields={fields}
+                  usedToday={data.usedToday}
+                  stored={data.stored}
+                  hasKey={data.hasKey || Boolean(newKey)}
+                  t={t}
+                  copy={copyText}
+                />
+              </Fold>
             </Card>
           </Layout.AnnotatedSection>
         ) : null}
@@ -868,123 +887,146 @@ export default function InvoiceModule() {
           description={t("invoiceModule.design.description")}
         >
           <Card>
-            <BlockStack gap="300">
-              <Checkbox
-                label={t("invoiceModule.design.enable")}
-                helpText={t("invoiceModule.design.enableHelp")}
-                checked={templateEnabled}
-                onChange={setTemplateEnabled}
-                disabled={locked || !template.trim()}
-              />
-              {templateError ? (
-                <Banner tone="critical" title={t("invoiceModule.design.error")}>
-                  <p style={{ fontFamily: "monospace" }}>{templateError}</p>
-                </Banner>
-              ) : null}
-              <TextField
-                label={t("invoiceModule.design.code")}
-                value={template}
-                onChange={(v) => {
-                  setTemplate(v);
-                  setTemplateError(null);
-                }}
-                multiline={16}
-                monospaced
-                autoComplete="off"
-                maxLength={INVOICE_LIMITS.template}
-                showCharacterCount
-                placeholder={t("invoiceModule.design.placeholder")}
-                disabled={locked}
-              />
-              <InlineStack gap="200">
-                <Button
-                  disabled={locked}
-                  onClick={() => {
-                    if (
-                      !template.trim() ||
-                      window.confirm(t("invoiceModule.design.starterConfirm"))
-                    )
-                      setTemplate(data.starter);
-                  }}
-                >
-                  {t("invoiceModule.design.useStarter")}
-                </Button>
-              </InlineStack>
-              <InlineStack gap="200" blockAlign="end">
-                <Box minWidth="220px">
-                  <TextField
-                    label={t("invoiceModule.design.previewOrder")}
-                    placeholder="#1001"
-                    helpText={t("invoiceModule.design.previewOrderHelp")}
-                    value={previewOrder}
-                    onChange={setPreviewOrder}
-                    autoComplete="off"
-                    disabled={locked}
-                  />
-                </Box>
-                <Button
-                  variant="primary"
-                  disabled={locked || !template.trim()}
-                  loading={preview.state !== "idle"}
-                  onClick={() =>
-                    post(preview, {
-                      intent: "preview",
-                      template,
-                      fields,
-                      order: previewOrder,
-                    })
-                  }
-                >
-                  {t("invoiceModule.design.preview")}
-                </Button>
-              </InlineStack>
-              {previewData && !previewData.ok ? (
-                <Banner tone="critical">
-                  <p>
-                    {previewData.error === "orderNotFound"
-                      ? t("invoiceModule.design.orderNotFound")
-                      : previewData.error}
-                  </p>
-                </Banner>
-              ) : null}
-              {previewData && previewData.ok && "html" in previewData ? (
-                <iframe
-                  title={t("invoiceModule.design.preview")}
-                  sandbox=""
-                  srcDoc={previewData.html}
-                  style={{
-                    width: "100%",
-                    height: 640,
-                    border: "1px solid var(--p-color-border)",
-                    borderRadius: 8,
-                    background: "#fff",
-                  }}
-                />
-              ) : null}
-              <details>
-                <summary style={{ cursor: "pointer" }}>
-                  <Text as="span" fontWeight="semibold">
-                    {t("invoiceModule.design.reference")}
+            <Fold
+              id="invoice-design"
+              open={openDesign}
+              onToggle={() => setOpenDesign((o) => !o)}
+              summary={
+                <InlineStack gap="200" blockAlign="center">
+                  {templateEnabled ? (
+                    <Badge tone="success">
+                      {t("invoiceModule.fold.designOn")}
+                    </Badge>
+                  ) : (
+                    <Badge>{t("invoiceModule.fold.designOff")}</Badge>
+                  )}
+                  <Text as="p" tone="subdued">
+                    {t("invoiceModule.fold.designSummary")}
                   </Text>
-                </summary>
-                <Box paddingBlockStart="200">
-                  <BlockStack gap="200">
-                    <Text as="p" variant="bodySm">
-                      {t("invoiceModule.design.referenceIntro")}
+                </InlineStack>
+              }
+              t={t}
+            >
+              <BlockStack gap="300">
+                <Checkbox
+                  label={t("invoiceModule.design.enable")}
+                  helpText={t("invoiceModule.design.enableHelp")}
+                  checked={templateEnabled}
+                  onChange={setTemplateEnabled}
+                  disabled={locked || !template.trim()}
+                />
+                {templateError ? (
+                  <Banner
+                    tone="critical"
+                    title={t("invoiceModule.design.error")}
+                  >
+                    <p style={{ fontFamily: "monospace" }}>{templateError}</p>
+                  </Banner>
+                ) : null}
+                <TextField
+                  label={t("invoiceModule.design.code")}
+                  value={template}
+                  onChange={(v) => {
+                    setTemplate(v);
+                    setTemplateError(null);
+                  }}
+                  multiline={16}
+                  monospaced
+                  autoComplete="off"
+                  maxLength={INVOICE_LIMITS.template}
+                  showCharacterCount
+                  placeholder={t("invoiceModule.design.placeholder")}
+                  disabled={locked}
+                />
+                <InlineStack gap="200">
+                  <Button
+                    disabled={locked}
+                    onClick={() => {
+                      if (
+                        !template.trim() ||
+                        window.confirm(t("invoiceModule.design.starterConfirm"))
+                      )
+                        setTemplate(data.starter);
+                    }}
+                  >
+                    {t("invoiceModule.design.useStarter")}
+                  </Button>
+                </InlineStack>
+                <InlineStack gap="200" blockAlign="end">
+                  <Box minWidth="220px">
+                    <TextField
+                      label={t("invoiceModule.design.previewOrder")}
+                      placeholder="#1001"
+                      helpText={t("invoiceModule.design.previewOrderHelp")}
+                      value={previewOrder}
+                      onChange={setPreviewOrder}
+                      autoComplete="off"
+                      disabled={locked}
+                    />
+                  </Box>
+                  <Button
+                    variant="primary"
+                    disabled={locked || !template.trim()}
+                    loading={preview.state !== "idle"}
+                    onClick={() =>
+                      post(preview, {
+                        intent: "preview",
+                        template,
+                        fields,
+                        order: previewOrder,
+                      })
+                    }
+                  >
+                    {t("invoiceModule.design.preview")}
+                  </Button>
+                </InlineStack>
+                {previewData && !previewData.ok ? (
+                  <Banner tone="critical">
+                    <p>
+                      {previewData.error === "orderNotFound"
+                        ? t("invoiceModule.design.orderNotFound")
+                        : previewData.error}
+                    </p>
+                  </Banner>
+                ) : null}
+                {previewData && previewData.ok && "html" in previewData ? (
+                  <iframe
+                    title={t("invoiceModule.design.preview")}
+                    sandbox=""
+                    srcDoc={previewData.html}
+                    style={{
+                      width: "100%",
+                      height: 640,
+                      border: "1px solid var(--p-color-border)",
+                      borderRadius: 8,
+                      background: "#fff",
+                    }}
+                  />
+                ) : null}
+                <details>
+                  <summary style={{ cursor: "pointer" }}>
+                    <Text as="span" fontWeight="semibold">
+                      {t("invoiceModule.design.reference")}
                     </Text>
-                    <Box
-                      background="bg-surface-secondary"
-                      padding="300"
-                      borderRadius="200"
-                    >
-                      <pre
-                        style={{
-                          margin: 0,
-                          whiteSpace: "pre-wrap",
-                          fontSize: 12,
-                          lineHeight: 1.6,
-                        }}
-                      >{`shop.name, shop.email, shop.address.address1 / city / zip / country
+                  </summary>
+                  <Box paddingBlockStart="200">
+                    <BlockStack gap="200">
+                      <Text as="p" variant="bodySm">
+                        {t("invoiceModule.design.referenceIntro")}
+                      </Text>
+                      <Box
+                        background="bg-surface-secondary"
+                        padding="300"
+                        borderRadius="200"
+                      >
+                        <pre
+                          style={{
+                            margin: 0,
+                            whiteSpace: "pre-wrap",
+                            fontSize: 12,
+                            lineHeight: 1.6,
+                          }}
+                        >{`shop.name, shop.email, shop.address.address1 / city / zip / country
 order.name, order.po_number, order.processed_at, order.email, order.note
 order.customer.name, order.financial_status, order.currency
 order.billing_address.* / order.shipping_address.*  (name, company, address1, address2, city, province, zip, country)
@@ -996,14 +1038,15 @@ invoice.fields.<key>, invoice.field_labels.<key>
 Money is in cents, like Shopify:  {{ order.total_price | money }}  ·  | money_with_currency  ·  | money_without_currency
 Dates:  {{ order.processed_at | date: "%d/%m/%Y" }}
 Loops:  {% for item in order.line_items %} … {% endfor %}`}</pre>
-                    </Box>
-                    <Text as="p" variant="bodySm" tone="subdued">
-                      {t("invoiceModule.design.rules")}
-                    </Text>
-                  </BlockStack>
-                </Box>
-              </details>
-            </BlockStack>
+                      </Box>
+                      <Text as="p" variant="bodySm" tone="subdued">
+                        {t("invoiceModule.design.rules")}
+                      </Text>
+                    </BlockStack>
+                  </Box>
+                </details>
+              </BlockStack>
+            </Fold>
           </Card>
         </Layout.AnnotatedSection>
 
@@ -1021,5 +1064,51 @@ Loops:  {% for item in order.line_items %} … {% endfor %}`}</pre>
         </Layout.Section>
       </Layout>
     </Page>
+  );
+}
+
+/** A card section that starts folded: a one-line summary with a Show / Hide button */
+function Fold({
+  id,
+  open,
+  onToggle,
+  summary,
+  children,
+  t,
+}: {
+  id: string;
+  open: boolean;
+  onToggle: () => void;
+  summary: React.ReactNode;
+  children: React.ReactNode;
+  t: (key: string) => string;
+}) {
+  return (
+    <BlockStack gap={open ? "400" : "0"}>
+      <InlineStack
+        align="space-between"
+        blockAlign="center"
+        gap="200"
+        wrap={false}
+      >
+        <Box>{summary}</Box>
+        <Button
+          variant="plain"
+          disclosure={open ? "up" : "down"}
+          onClick={onToggle}
+          ariaExpanded={open}
+          ariaControls={id}
+        >
+          {open ? t("invoiceModule.fold.hide") : t("invoiceModule.fold.show")}
+        </Button>
+      </InlineStack>
+      <Collapsible
+        open={open}
+        id={id}
+        transition={{ duration: "200ms", timingFunction: "ease-in-out" }}
+      >
+        {children}
+      </Collapsible>
+    </BlockStack>
   );
 }
