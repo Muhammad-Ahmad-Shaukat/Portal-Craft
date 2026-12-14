@@ -15,6 +15,7 @@ import { settings } from "./es/settings";
 import { plans } from "./es/plans";
 import { help } from "./es/help";
 import { webhooks } from "./es/webhooks";
+import { invoiceModule } from "./es/invoiceModule";
 
 export const es: Dict = {
   common,
@@ -32,4 +33,5 @@ export const es: Dict = {
   plans,
   help,
   webhooks,
+  invoiceModule,
 };

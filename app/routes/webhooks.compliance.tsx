@@ -36,6 +36,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         db.orderChange.deleteMany({ where: { shop } }),
         db.webhookDelivery.deleteMany({ where: { shop } }),
         db.orderWebhookJob.deleteMany({ where: { shop } }),
+        db.invoiceSettings.deleteMany({ where: { shop } }),
         db.session.deleteMany({ where: { shop } }),
         db.shop.deleteMany({ where: { shop } }),
       ]);

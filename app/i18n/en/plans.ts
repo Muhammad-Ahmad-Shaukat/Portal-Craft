@@ -61,6 +61,9 @@ export const plans = {
       tagline: "Connect your store to your other systems",
       features: [
         "Everything in Pro",
+        "Invoice module: searchable invoice table with PO numbers and your own fields",
+        "Custom invoice design with HTML, CSS and Liquid",
+        "Table block for any page",
         "Order webhooks: send every new order to your own system",
         "Priority support",
       ],

@@ -152,4 +152,10 @@ export const fr: Record<string, string> = {
   "{hours} hours left to make changes": "Encore {hours} heures pour faire des modifications",
   "{mins} min left to make changes": "Encore {mins} min pour faire des modifications",
   "{mins} minutes": "{mins} minutes",
+  "Search by order or PO number": "Rechercher par n° de commande ou de bon de commande",
+  "Search": "Rechercher",
+  "Clear": "Effacer",
+  "No orders match “{q}”.": "Aucune commande ne correspond à « {q} ».",
+  "Previous": "Précédent",
+  "Next": "Suivant",
 };

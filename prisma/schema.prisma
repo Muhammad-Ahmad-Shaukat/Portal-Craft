@@ -184,3 +184,22 @@ model WebhookDelivery {
 
   @@index([shop, createdAt])
 }
+
+/// Premium "Invoice module" settings per store. Custom field VALUES are not stored here:
+/// they live in an order metafield ($app.invoice_fields) on each Shopify order.
+model InvoiceSettings {
+  shop            String   @id
+  /// Invoice table columns: [{ id, source, label }]
+  columns         Json     @default("[]")
+  /// Custom field definitions: [{ key, label, type, maxLength }]
+  fields          Json     @default("[]")
+  /// SHA-256 of the API key for the invoice fields API (the key itself is shown once)
+  apiKeyHash      String?  @unique
+  /// Last 4 characters of the key, to help the merchant recognise it
+  apiKeyHint      String?
+  /// Custom invoice design (HTML + CSS + Liquid)
+  template        String?
+  templateEnabled Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

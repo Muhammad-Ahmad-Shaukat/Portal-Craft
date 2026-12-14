@@ -8,6 +8,8 @@ export const fr: Partial<CatalogText> = {
     "Customer engagement": "Fidélisation client",
   },
   blocks: {
+    table: {"name": "Tableau", "description": "Des lignes et des colonnes, comme un guide des tailles ou une liste de prix. Devient des cartes sur mobile", "fields": {"title": {"label": "Titre"}, "table": {"label": "Tableau"}, "striped": {"label": "Ombrer une ligne sur deux"}}, "defaults": {"title": "Guide des tailles", "table": {"columns": ["Taille", "Poitrine (cm)", "Taille (cm)"], "rows": [["S", "86–91", "71–76"], ["M", "96–101", "81–86"], ["L", "106–111", "91–96"]]}}},
+    invoice_table: {"name": "Tableau de factures", "description": "Toutes les commandes dans un tableau avec recherche et les colonnes de votre choix (n° de bon de commande, champs personnalisés…)", "fields": {"title": {"label": "Titre"}, "pageSize": {"label": "Commandes par page"}, "search": {"label": "Afficher une barre de recherche"}}, "defaults": {"title": "Vos factures"}},
     heading: {
       name: "Titre",
       description: "Un grand titre pour commencer une section",
@@ -174,6 +176,7 @@ export const fr: Partial<CatalogText> = {
     },
   },
   templates: {
+    "invoice-module": {"name": "Module factures", "description": "Un tableau de factures avec recherche, numéros de bon de commande et vos propres champs, plus votre facture personnalisée.", "title": "Factures", "blocks": [{"text": "Retrouvez n'importe quelle commande par son numéro ou son n° de bon de commande, et téléchargez sa facture."}, null]},
     "order-tracking": {
       name: "Suivi de commande",
       description: "Où est ma commande ? Statut de livraison et liens de suivi des commandes récentes.",

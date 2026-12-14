@@ -8,7 +8,8 @@ export type FieldType =
   | "number"
   | "select"
   | "checkbox"
-  | "faq";
+  | "faq"
+  | "table";
 
 export interface FieldDef {
   key: string;
@@ -38,6 +39,13 @@ export interface FaqItem {
   q: string;
   a: string;
 }
+
+/** Settings of the Premium "Table" block */
+export interface TableData {
+  columns: string[];
+  rows: string[][];
+}
+export const TABLE_LIMITS = { columns: 8, rows: 50, cell: 200 } as const;
 
 export interface Block {
   id: string;
@@ -185,6 +193,31 @@ export const BLOCKS: BlockDef[] = [
     fields: [{ key: "title", label: "Title", type: "text" }],
     defaults: { title: "Explore your account" },
   },
+  {
+    type: "table",
+    name: "Table",
+    description: "Rows and columns, like a size chart or price list. Turns into cards on phones",
+    icon: "table",
+    category: "Content",
+    minPlan: "premium",
+    fields: [
+      { key: "title", label: "Title", type: "text" },
+      { key: "table", label: "Table", type: "table" },
+      { key: "striped", label: "Shade every other row", type: "checkbox" },
+    ],
+    defaults: {
+      title: "Size guide",
+      table: {
+        columns: ["Size", "Chest (cm)", "Waist (cm)"],
+        rows: [
+          ["S", "86–91", "71–76"],
+          ["M", "96–101", "81–86"],
+          ["L", "106–111", "91–96"],
+        ],
+      },
+      striped: true,
+    },
+  },
 
   // ---------- Orders ----------
   {
@@ -212,6 +245,20 @@ export const BLOCKS: BlockDef[] = [
       { key: "count", label: "How many orders to show", type: "number", min: 1, max: 20 },
     ],
     defaults: { title: "Your invoices", count: 10 },
+  },
+  {
+    type: "invoice_table",
+    name: "Invoice table",
+    description: "All orders in a searchable table with the columns you choose (PO number, custom fields…)",
+    icon: "invoice",
+    category: "Orders",
+    minPlan: "premium",
+    fields: [
+      { key: "title", label: "Title", type: "text" },
+      { key: "pageSize", label: "Orders per page", type: "number", min: 5, max: 25 },
+      { key: "search", label: "Show a search box", type: "checkbox" },
+    ],
+    defaults: { title: "Your invoices", pageSize: 10, search: true },
   },
   {
     type: "order_changes",
@@ -426,6 +473,19 @@ export const TEMPLATES: TemplateDef[] = [
     title: "Change an order",
     slug: "change-order",
     blocks: [{ type: "order_changes" }],
+  },
+  {
+    id: "invoice-module",
+    name: "Invoice module",
+    description: "A searchable invoice table with PO numbers and your own fields, plus your custom invoice design.",
+    icon: "invoice",
+    minPlan: "premium",
+    title: "Invoices",
+    slug: "invoice-module",
+    blocks: [
+      { type: "text", settings: { text: "Find any order by its number or PO number, and download its invoice." } },
+      { type: "invoice_table" },
+    ],
   },
 ];
 

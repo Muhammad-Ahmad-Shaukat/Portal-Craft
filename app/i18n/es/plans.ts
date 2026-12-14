@@ -60,6 +60,9 @@ export const plans = {
       tagline: "Conecta tu tienda con tus otros sistemas",
       features: [
         "Todo lo incluido en Pro",
+        "Módulo de facturas: tabla de facturas con búsqueda, números de OC y tus propios campos",
+        "Diseño de factura propio con HTML, CSS y Liquid",
+        "Bloque de tabla para cualquier página",
         "Webhooks de pedidos: envía cada pedido nuevo a tu propio sistema",
         "Soporte prioritario",
       ],

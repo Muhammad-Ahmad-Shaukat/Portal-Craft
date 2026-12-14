@@ -6,5 +6,6 @@ export const nav = {
   settings: "Configuración",
   plans: "Planes",
   webhooks: "Webhooks de pedidos",
+  invoices: "Módulo de facturas",
   help: "Guía de uso",
 };

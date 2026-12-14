@@ -223,6 +223,74 @@ export function PreviewBlock({ block, otherPages }: { block: Block; otherPages: 
           ))}
         </Section>
       );
+    case "table": {
+      const tbl = s.table ?? { columns: [], rows: [] };
+      const cols: string[] = tbl.columns ?? [];
+      if (!cols.length) return <Section title={s.title}><div style={{ color: c.muted, fontSize: 13 }}>{t("builder.table.addColumnFirst")}</div></Section>;
+      return (
+        <Section title={s.title}>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+              <thead>
+                <tr>
+                  {cols.map((h, i) => (
+                    <th key={i} style={{ textAlign: "left", padding: "6px 8px", borderBottom: `1px solid ${c.line}`, color: c.muted, fontWeight: 600 }}>
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {(tbl.rows ?? []).map((r: string[], ri: number) => (
+                  <tr key={ri} style={{ background: s.striped && ri % 2 ? "#f7f7f7" : undefined }}>
+                    {cols.map((_, ci) => (
+                      <td key={ci} style={{ padding: "6px 8px", borderBottom: `1px solid ${c.line}` }}>
+                        {r[ci]}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+      );
+    }
+    case "invoice_table":
+      return (
+        <Section title={s.title}>
+          {s.search ? (
+            <div style={{ border: `1px solid ${c.line}`, borderRadius: 8, padding: "6px 10px", fontSize: 13, color: c.muted, marginBottom: 10 }}>
+              {t("builder.preview.searchOrders")}
+            </div>
+          ) : null}
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <thead>
+              <tr>
+                {[t("builder.preview.colOrder"), t("builder.preview.colPo"), t("builder.preview.colDate"), t("builder.preview.colTotal"), ""].map((h, i) => (
+                  <th key={i} style={{ textAlign: "left", padding: "6px 8px", borderBottom: `1px solid ${c.line}`, color: c.muted, fontWeight: 600 }}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {SAMPLE_ORDERS.map((o, i) => (
+                <tr key={o.name}>
+                  <td style={{ padding: "6px 8px", borderBottom: `1px solid ${c.line}`, fontWeight: 600 }}>{o.name}</td>
+                  <td style={{ padding: "6px 8px", borderBottom: `1px solid ${c.line}` }}>{i ? "PO-2210" : "PO-2231"}</td>
+                  <td style={{ padding: "6px 8px", borderBottom: `1px solid ${c.line}` }}>{sample(o.date)}</td>
+                  <td style={{ padding: "6px 8px", borderBottom: `1px solid ${c.line}` }}>{o.total}</td>
+                  <td style={{ padding: "6px 8px", borderBottom: `1px solid ${c.line}`, textAlign: "right" }}>
+                    <Btn primary={false}>{t("builder.preview.viewInvoice")}</Btn>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div style={{ fontSize: 11, color: c.muted, marginTop: 8 }}>{t("builder.preview.invoiceColumnsHint")}</div>
+        </Section>
+      );
     case "order_changes":
       return (
         <Section title={s.title}>

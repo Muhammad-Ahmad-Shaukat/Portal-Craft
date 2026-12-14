@@ -4,6 +4,11 @@ import { verifyInvoice } from "../lib/storefront.server";
 import { getInvoiceOrder } from "../lib/orders.server";
 import { normalizeLang } from "../i18n/core";
 import { customerText, INVOICE_LABELS, PAYMENT_STATUS } from "../i18n/customer";
+import prisma from "../db.server";
+import { hasPlan, type PlanId } from "../lib/plans";
+import { getInvoiceSettings } from "../lib/invoice-module.server";
+import { invoiceContext, invoiceDocument, renderInvoiceTemplate } from "../lib/invoice-template.server";
+import type { FieldValues } from "../lib/invoice-module";
 
 const ESC: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ESC[c]);
@@ -44,6 +49,34 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const o = data?.order;
   if (!o || o.customer?.id !== v.customerId) return new Response("Not found", { status: 404 });
   const shop = data.shop;
+
+  // Premium: custom fields on the invoice, and the merchant's own invoice design if switched on
+  const shopRow = await prisma.shop.findUnique({ where: { shop: v.shop }, select: { plan: true } });
+  const premium = hasPlan((shopRow?.plan ?? "free") as PlanId, "premium");
+  const settings = premium ? await getInvoiceSettings(v.shop) : null;
+  const values: FieldValues = premium ? ((o.invoiceFields?.jsonValue as FieldValues) ?? {}) : {};
+  if (settings?.templateEnabled && settings.template) {
+    try {
+      const body = await renderInvoiceTemplate(settings.template, invoiceContext(data, settings.fields, values, L as any, lang));
+      const doc = invoiceDocument(body, { lang, title: `${L.invoice} ${o.name} – ${shop.name}`, printLabel: L.print });
+      return new Response(doc.html, {
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "private, no-store",
+          "X-Robots-Tag": "noindex",
+          "Content-Security-Policy": doc.csp,
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    } catch (e) {
+      // A broken template must never leave the customer without an invoice: use the standard one
+      console.error(`Custom invoice template failed for ${v.shop}`, e);
+    }
+  }
+  const extraFields = (settings?.fields ?? [])
+    .filter((f) => values[f.key] !== undefined && values[f.key] !== null && values[f.key] !== "")
+    .map((f) => `<div><h3>${esc(f.label)}</h3>${esc(values[f.key])}</div>`)
+    .join("");
 
   const rows = o.lineItems.nodes
     .map(
@@ -95,6 +128,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     <div><h3>${L.date}</h3>${esc(new Date(o.processedAt).toLocaleDateString(lang, { dateStyle: "long" }))}</div>
     <div><h3>${L.billTo}</h3>${addr(o.billingAddress)}</div>
     <div><h3>${L.shipTo}</h3>${addr(o.shippingAddress)}</div>
+    ${o.poNumber ? `<div><h3>${L.po}</h3>${esc(o.poNumber)}</div>` : ""}
+    ${extraFields}
     <div><h3>${L.payment}</h3>${esc(PAYMENT_STATUS[lang][o.displayFinancialStatus] ?? String(o.displayFinancialStatus || "").replace(/_/g, " ").toLowerCase())}</div>
   </section>
   <table><thead><tr><th>${L.item}</th><th class="num">${L.qty}</th><th class="num">${L.price}</th><th class="num">${L.total}</th></tr></thead><tbody>${rows}</tbody></table>

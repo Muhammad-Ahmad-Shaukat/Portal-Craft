@@ -8,6 +8,8 @@ export const nl: Partial<CatalogText> = {
     "Customer engagement": "Klantbinding",
   },
   blocks: {
+    table: {"name": "Tabel", "description": "Rijen en kolommen, zoals een maattabel of prijslijst. Wordt kaarten op telefoons", "fields": {"title": {"label": "Titel"}, "table": {"label": "Tabel"}, "striped": {"label": "Om de andere rij arceren"}}, "defaults": {"title": "Maattabel", "table": {"columns": ["Maat", "Borst (cm)", "Taille (cm)"], "rows": [["S", "86–91", "71–76"], ["M", "96–101", "81–86"], ["L", "106–111", "91–96"]]}}},
+    invoice_table: {"name": "Factuurtabel", "description": "Alle bestellingen in een doorzoekbare tabel met de kolommen die jij kiest (inkoopordernummer, eigen velden…)", "fields": {"title": {"label": "Titel"}, "pageSize": {"label": "Bestellingen per pagina"}, "search": {"label": "Zoekvak tonen"}}, "defaults": {"title": "Je facturen"}},
     heading: {
       name: "Kop",
       description: "Een grote titel om een sectie mee te beginnen",
@@ -173,6 +175,7 @@ export const nl: Partial<CatalogText> = {
     },
   },
   templates: {
+    "invoice-module": {"name": "Factuurmodule", "description": "Een doorzoekbare factuurtabel met inkoopordernummers en je eigen velden, plus je eigen factuurontwerp.", "title": "Facturen", "blocks": [{"text": "Zoek elke bestelling op bestel- of inkoopordernummer en download de factuur."}, null]},
     "order-tracking": {
       name: "Bestelling volgen",
       description: "Waar blijft mijn bestelling? Bezorgstatus en track & trace-links voor recente bestellingen.",

@@ -61,6 +61,9 @@ export const plans = {
       tagline: "Koppel je winkel aan je andere systemen",
       features: [
         "Alles uit Pro",
+        "Factuurmodule: doorzoekbare factuurtabel met inkoopordernummers en je eigen velden",
+        "Eigen factuurontwerp met HTML, CSS en Liquid",
+        "Tabelblok voor elke pagina",
         "Bestellingswebhooks: stuur elke nieuwe bestelling naar je eigen systeem",
         "Support met voorrang",
       ],

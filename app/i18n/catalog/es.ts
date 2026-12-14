@@ -8,6 +8,8 @@ export const es: Partial<CatalogText> = {
     "Customer engagement": "Fidelización de clientes",
   },
   blocks: {
+    table: {"name": "Tabla", "description": "Filas y columnas, como una guía de tallas o una lista de precios. En el móvil se convierte en tarjetas", "fields": {"title": {"label": "Título"}, "table": {"label": "Tabla"}, "striped": {"label": "Sombrear filas alternas"}}, "defaults": {"title": "Guía de tallas", "table": {"columns": ["Talla", "Pecho (cm)", "Cintura (cm)"], "rows": [["S", "86–91", "71–76"], ["M", "96–101", "81–86"], ["L", "106–111", "91–96"]]}}},
+    invoice_table: {"name": "Tabla de facturas", "description": "Todos los pedidos en una tabla con búsqueda y las columnas que elijas (número de OC, campos propios…)", "fields": {"title": {"label": "Título"}, "pageSize": {"label": "Pedidos por página"}, "search": {"label": "Mostrar un buscador"}}, "defaults": {"title": "Tus facturas"}},
     heading: {
       name: "Encabezado",
       description: "Un título grande para empezar una sección",
@@ -171,6 +173,7 @@ export const es: Partial<CatalogText> = {
     },
   },
   templates: {
+    "invoice-module": {"name": "Módulo de facturas", "description": "Una tabla de facturas con búsqueda, números de OC y tus propios campos, además de tu diseño de factura.", "title": "Facturas", "blocks": [{"text": "Encuentra cualquier pedido por su número o su número de OC y descarga su factura."}, null]},
     "order-tracking": {
       name: "Seguimiento de pedidos",
       description: "¿Dónde está mi pedido? Estado de entrega y enlaces de seguimiento de los pedidos recientes.",

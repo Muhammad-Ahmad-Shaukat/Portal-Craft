@@ -231,6 +231,10 @@ function BlockView({ block, links, slot }: { block: Block; links: PageLink[]; sl
         </s-section>
       );
     }
+    case "table":
+      return <TableBlock title={s.title} table={s.table} striped={Boolean(s.striped)} />;
+    case "invoice_table":
+      return <InvoiceTable title={s.title} pageSize={Number(s.pageSize) || 10} search={s.search !== false} />;
     case "order_tracking":
       return <OrderTracking title={s.title} count={Number(s.count) || 5} />;
     case "invoices":
@@ -268,6 +272,165 @@ function Card({ children }: { children: preact.ComponentChildren }) {
     <s-box border="base" borderRadius="base" padding="base">
       {children}
     </s-box>
+  );
+}
+
+// ---------------------------------------------------------------- tables (Premium)
+
+/** Wide screens: a real table. Narrow (phones): one card per row with "Column: value" lines. */
+const WIDE = "@container account-table (inline-size > 520px)";
+
+function ResponsiveTable({
+  columns,
+  rows,
+  striped,
+  rowKey,
+  action,
+}: {
+  columns: string[];
+  rows: string[][];
+  striped?: boolean;
+  rowKey?: (i: number) => string;
+  action?: (i: number) => preact.ComponentChildren;
+}) {
+  const template = columns.map(() => "1fr").join(" ") + (action ? " auto" : "");
+  return (
+    <s-query-container containerName="account-table">
+      {/* Table layout */}
+      <s-box display={`${WIDE} auto, none`}>
+        <s-grid gridTemplateColumns={template} columnGap="base" alignItems="center">
+          {columns.map((c, i) => (
+            <s-box key={`h${i}`} paddingBlock="small-200">
+              <s-text type="strong" color="subdued">
+                {c}
+              </s-text>
+            </s-box>
+          ))}
+          {action ? <s-box /> : null}
+        </s-grid>
+        <s-divider />
+        {rows.map((r, ri) => (
+          <s-box key={rowKey ? rowKey(ri) : ri} background={striped && ri % 2 ? "subdued" : undefined} borderRadius="small">
+            <s-grid gridTemplateColumns={template} columnGap="base" alignItems="center" paddingBlock="small-200" paddingInline="small-300">
+              {columns.map((_, ci) => (
+                <s-text key={ci}>{r[ci] || "—"}</s-text>
+              ))}
+              {action ? <s-box>{action(ri)}</s-box> : null}
+            </s-grid>
+          </s-box>
+        ))}
+      </s-box>
+      {/* Card layout for phones */}
+      <s-box display={`${WIDE} none, auto`}>
+        <s-stack direction="block" gap="small">
+          {rows.map((r, ri) => (
+            <s-box key={rowKey ? rowKey(ri) : ri} border="base" borderRadius="base" padding="small">
+              <s-stack direction="block" gap="small-300">
+                {columns.map((c, ci) => (
+                  <s-stack key={ci} direction="inline" justifyContent="space-between" gap="small">
+                    <s-text color="subdued">{c}</s-text>
+                    <s-text type={ci === 0 ? "strong" : undefined}>{r[ci] || "—"}</s-text>
+                  </s-stack>
+                ))}
+                {action ? action(ri) : null}
+              </s-stack>
+            </s-box>
+          ))}
+        </s-stack>
+      </s-box>
+    </s-query-container>
+  );
+}
+
+function TableBlock({ title, table, striped }: { title?: string; table?: { columns?: string[]; rows?: string[][] }; striped: boolean }) {
+  const columns = (table?.columns ?? []).filter((c) => c !== undefined);
+  if (!columns.length) return null;
+  return (
+    <s-section heading={title || undefined}>
+      <ResponsiveTable columns={columns} rows={table?.rows ?? []} striped={striped} />
+    </s-section>
+  );
+}
+
+type InvoiceRows = {
+  columns: { id: string; label: string }[];
+  rows: { id: string; cells: string[]; invoiceUrl: string }[];
+  nextCursor: string | null;
+};
+
+function InvoiceTable({ title, pageSize, search }: { title?: string; pageSize: number; search: boolean }) {
+  const [query, setQuery] = useState("");
+  const [applied, setApplied] = useState("");
+  const [cursors, setCursors] = useState<string[]>([""]); // cursor of each page we've visited
+  const page = cursors.length - 1;
+  const path = `/api/invoices?size=${pageSize}&q=${encodeURIComponent(applied)}&after=${encodeURIComponent(cursors[page])}`;
+  const { loading, data, error, reload } = useData<InvoiceRows>(path);
+  const runSearch = () => {
+    setApplied(query.trim());
+    setCursors([""]);
+  };
+
+  return (
+    <s-section heading={title || undefined}>
+      <s-stack direction="block" gap="base">
+        {search ? (
+          <s-stack direction="inline" gap="small" alignItems="end">
+            <s-box inlineSize="100%">
+              <s-text-field
+                label={tr("Search by order or PO number")}
+                value={query}
+                onInput={(e: any) => setQuery(e.currentTarget.value)}
+                onChange={(e: any) => {
+                  setQuery(e.currentTarget.value);
+                }}
+              />
+            </s-box>
+            <s-button onClick={runSearch}>{tr("Search")}</s-button>
+            {applied ? (
+              <s-button
+                variant="secondary"
+                onClick={() => {
+                  setQuery("");
+                  setApplied("");
+                  setCursors([""]);
+                }}
+              >
+                {tr("Clear")}
+              </s-button>
+            ) : null}
+          </s-stack>
+        ) : null}
+        {loading ? <Loading /> : null}
+        {error ? <ErrorNote error={error} retry={reload} /> : null}
+        {data && !data.rows.length ? (
+          <s-paragraph color="subdued">
+            {applied ? tr("No orders match “{q}”.", { q: applied }) : tr("Invoices will appear here after your first order.")}
+          </s-paragraph>
+        ) : null}
+        {data && data.rows.length && !loading ? (
+          <ResponsiveTable
+            columns={data.columns.map((c) => c.label)}
+            rows={data.rows.map((r) => r.cells)}
+            rowKey={(i) => data.rows[i].id}
+            action={(i) => (
+              <s-button href={data.rows[i].invoiceUrl} target="_blank" variant="secondary">
+                {tr("View invoice")}
+              </s-button>
+            )}
+          />
+        ) : null}
+        {data && (page > 0 || data.nextCursor) ? (
+          <s-stack direction="inline" gap="small" justifyContent="space-between">
+            <s-button variant="secondary" disabled={page === 0 || loading} onClick={() => setCursors((c) => c.slice(0, -1))}>
+              {tr("Previous")}
+            </s-button>
+            <s-button variant="secondary" disabled={!data.nextCursor || loading} onClick={() => setCursors((c) => [...c, data.nextCursor!])}>
+              {tr("Next")}
+            </s-button>
+          </s-stack>
+        ) : null}
+      </s-stack>
+    </s-section>
   );
 }
 

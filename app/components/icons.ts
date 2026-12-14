@@ -15,6 +15,7 @@ import {
   EditIcon,
   LinkIcon,
   PageIcon,
+  DataTableIcon,
 } from "@shopify/polaris-icons";
 
 export const ICONS: Record<string, any> = {
@@ -34,6 +35,7 @@ export const ICONS: Record<string, any> = {
   edit: EditIcon,
   links: LinkIcon,
   page: PageIcon,
+  table: DataTableIcon,
 };
 
 export const iconFor = (key: string) => ICONS[key] ?? PageIcon;

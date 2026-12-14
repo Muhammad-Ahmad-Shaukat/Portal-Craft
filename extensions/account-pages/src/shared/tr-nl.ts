@@ -152,4 +152,10 @@ export const nl: Record<string, string> = {
   "{hours} hours left to make changes": "Nog {hours} uur om wijzigingen door te voeren",
   "{mins} min left to make changes": "Nog {mins} min om wijzigingen door te voeren",
   "{mins} minutes": "{mins} minuten",
+  "Search by order or PO number": "Zoeken op bestel- of inkoopordernummer",
+  "Search": "Zoeken",
+  "Clear": "Wissen",
+  "No orders match “{q}”.": "Geen bestellingen gevonden voor ‘{q}’.",
+  "Previous": "Vorige",
+  "Next": "Volgende",
 };

@@ -61,6 +61,9 @@ export const plans = {
       tagline: "Connectez votre boutique à vos autres outils",
       features: [
         "Tout ce qu'inclut Pro",
+        "Module factures : tableau de factures avec recherche, n° de bon de commande et vos propres champs",
+        "Facture personnalisée en HTML, CSS et Liquid",
+        "Bloc Tableau pour toutes vos pages",
         "Webhooks de commande : chaque nouvelle commande envoyée à votre propre système",
         "Assistance prioritaire",
       ],

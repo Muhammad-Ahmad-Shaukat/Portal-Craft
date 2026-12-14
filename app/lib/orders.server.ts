@@ -128,9 +128,12 @@ export async function getInvoiceOrder(admin: Admin, orderId: string) {
         id
         name
         processedAt
-        customer { id }
+        customer { id displayName }
         email
+        poNumber
+        note
         displayFinancialStatus
+        invoiceFields: metafield(namespace: "$app", key: "invoice_fields") { jsonValue }
         billingAddress { name company address1 address2 city province zip country }
         shippingAddress { name company address1 address2 city province zip country }
         lineItems(first: 100) {

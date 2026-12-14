@@ -1,6 +1,6 @@
 import { MENU_SLOTS } from "../lib/slots";
 import prisma from "../db.server";
-import { localizedTemplateBlocks, localizeTemplate, slugify, TEMPLATES, BLOCK_MAP, type Block } from "../lib/catalog";
+import { localizedTemplateBlocks, localizeTemplate, slugify, TEMPLATES, BLOCK_MAP, TABLE_LIMITS, type Block } from "../lib/catalog";
 import { makeT, type Lang } from "../i18n/core";
 import { adminLang } from "../i18n/server";
 import { hasPlan, PLANS, type PlanId } from "../lib/plans";
@@ -136,6 +136,19 @@ export function sanitizeBlocks(input: unknown): Block[] {
     .map((b: any) => ({
       id: String(b.id || Math.random().toString(36).slice(2, 10)).slice(0, 20),
       type: String(b.type),
-      settings: JSON.parse(JSON.stringify(b.settings ?? {}, (_k, v) => (typeof v === "string" ? v.slice(0, 4000) : v))),
+      settings: cleanSettings(String(b.type), JSON.parse(JSON.stringify(b.settings ?? {}, (_k, v) => (typeof v === "string" ? v.slice(0, 4000) : v)))),
     }));
+}
+
+/** Extra limits for blocks with structured settings */
+function cleanSettings(type: string, settings: Record<string, any>) {
+  if (type === "table") {
+    const t = settings.table ?? {};
+    const cols = (Array.isArray(t.columns) ? t.columns : []).slice(0, TABLE_LIMITS.columns).map((c: unknown) => String(c ?? "").slice(0, TABLE_LIMITS.cell));
+    const rows = (Array.isArray(t.rows) ? t.rows : []).slice(0, TABLE_LIMITS.rows).map((r: unknown) =>
+      cols.map((_: string, i: number) => String((Array.isArray(r) ? r[i] : "") ?? "").slice(0, TABLE_LIMITS.cell)),
+    );
+    settings.table = { columns: cols, rows };
+  }
+  return settings;
 }
