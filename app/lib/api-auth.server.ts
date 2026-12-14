@@ -3,21 +3,11 @@ import prisma from "../db.server";
 import { hasPlan, type PlanId } from "./plans";
 import { shopForApiKey } from "./invoice-module.server";
 import { API_LIMITS } from "./external-orders";
-
-/** JSON reply for the merchant APIs (never cached) */
-export const apiReply = (
-  status: number,
-  data: unknown,
-  headers: Record<string, string> = {},
-) =>
-  new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "Content-Type": "application/json",
-      "Cache-Control": "no-store",
-      ...headers,
-    },
-  });
+import {
+  ApiError,
+  secondsToMidnightUtc,
+  secondsToNextMinute,
+} from "./api-errors.server";
 
 /** "https://Shop.myshopify.com/" → "shop.myshopify.com"; anything that isn't a myshopify domain → "" */
 export function normalizeShop(v: string | null) {
@@ -49,11 +39,19 @@ export async function chargeOrders(shop: string, orders: number) {
   const today = await bump(shop, dayWindow(), orders);
   if (today > API_LIMITS.ordersPerDay) {
     await bump(shop, dayWindow(), -orders); // these won't be saved, so don't count them
-    throw apiReply(429, {
-      error: `Daily limit reached: max ${API_LIMITS.ordersPerDay} orders a day. It resets at midnight UTC.`,
-    });
+    throw new ApiError(
+      429,
+      "daily_limit_reached",
+      `Daily limit reached: max ${API_LIMITS.ordersPerDay} orders a day. It resets at midnight UTC.`,
+      { headers: { "Retry-After": String(secondsToMidnightUtc()) } },
+    );
   }
   return today;
+}
+
+/** Gives back orders that were counted but not saved (e.g. the save failed) */
+export async function refundOrders(shop: string, orders: number) {
+  if (orders > 0) await bump(shop, dayWindow(), -orders).catch(() => undefined);
 }
 
 const hourWindow = (d = new Date()) => d.toISOString().slice(0, 13);
@@ -116,59 +114,90 @@ export async function authenticateApi(
   opts: { orders?: number } = {},
 ) {
   // (Orders API passes no `orders` here: it charges with chargeOrders() once the orders pass their checks)
-  const key = (request.headers.get("authorization") || "")
-    .replace(/^Bearer\s+/i, "")
-    .trim();
-  const found = key ? await shopForApiKey(key) : null;
+  const auth = (request.headers.get("authorization") || "").trim();
+  if (!auth)
+    throw new ApiError(
+      401,
+      "missing_api_key",
+      "Missing API key. Send it as: Authorization: Bearer acik_...",
+    );
+  const key = auth.replace(/^Bearer\s+/i, "").trim();
+  const found = /^acik_[A-Za-z0-9]{16,128}$/.test(key)
+    ? await shopForApiKey(key)
+    : null;
   if (!found)
-    throw apiReply(401, {
-      error:
-        "Invalid or missing API key. Send it as: Authorization: Bearer acik_...",
-    });
+    throw new ApiError(
+      401,
+      "invalid_api_key",
+      "Invalid API key. Copy it again from Invoice module in the app, or create a new one there.",
+    );
 
   // The store must be named too, and must be the store the key belongs to: a key can never act on another store
   const shopHeader = normalizeShop(request.headers.get("x-shop-domain"));
   if (!shopHeader)
-    throw apiReply(400, {
-      error:
-        "Missing store. Send it as: X-Shop-Domain: your-store.myshopify.com",
-    });
+    throw new ApiError(
+      400,
+      "missing_shop",
+      "Missing store. Send it as: X-Shop-Domain: your-store.myshopify.com",
+    );
   if (shopHeader !== found.shop)
-    throw apiReply(401, {
-      error: "This API key doesn't belong to that store.",
-    });
+    throw new ApiError(
+      401,
+      "shop_mismatch",
+      "This API key doesn't belong to that store.",
+    );
 
   const shopRow = await prisma.shop.findUnique({
     where: { shop: found.shop },
     select: { plan: true },
   });
   if (!shopRow || !hasPlan(shopRow.plan as PlanId, "premium"))
-    throw apiReply(403, { error: "This API needs the Premium plan." });
+    throw new ApiError(
+      403,
+      "plan_required",
+      "This API needs the Premium plan. Upgrade under Plans in the app.",
+    );
 
   const perMinute = await bump(found.shop, minuteWindow(), 1);
+  const limitHeaders = {
+    "X-RateLimit-Limit-Minute": String(API_LIMITS.requestsPerMinute),
+    "X-RateLimit-Remaining-Minute": String(
+      Math.max(0, API_LIMITS.requestsPerMinute - perMinute),
+    ),
+  };
   if (perMinute > API_LIMITS.requestsPerMinute) {
-    throw apiReply(
+    throw new ApiError(
       429,
+      "rate_limited",
+      `Too many requests: max ${API_LIMITS.requestsPerMinute} a minute. Wait for the number of seconds in Retry-After.`,
       {
-        error: `Too many requests. Max ${API_LIMITS.requestsPerMinute} a minute; try again shortly.`,
+        headers: {
+          ...limitHeaders,
+          "Retry-After": String(secondsToNextMinute()),
+        },
       },
-      { "Retry-After": "60" },
     );
   }
   const today = opts.orders
     ? await chargeOrders(found.shop, opts.orders)
     : await usageToday(found.shop);
 
-  const { admin } = await unauthenticated.admin(found.shop);
+  let admin: Awaited<ReturnType<typeof unauthenticated.admin>>["admin"];
+  try {
+    ({ admin } = await unauthenticated.admin(found.shop));
+  } catch {
+    throw new ApiError(
+      403,
+      "store_not_connected",
+      "AccountCraft isn't connected to this store any more. Open the app from the Shopify admin to reconnect it.",
+    );
+  }
   return {
     shop: found.shop,
     fields: found.fields,
     admin,
     headers: {
-      "X-RateLimit-Limit-Minute": String(API_LIMITS.requestsPerMinute),
-      "X-RateLimit-Remaining-Minute": String(
-        Math.max(0, API_LIMITS.requestsPerMinute - perMinute),
-      ),
+      ...limitHeaders,
       "X-Orders-Limit-Day": String(API_LIMITS.ordersPerDay),
       "X-Orders-Remaining-Day": String(
         Math.max(0, API_LIMITS.ordersPerDay - today),

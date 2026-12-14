@@ -1,5 +1,5 @@
 import prisma from "../db.server";
-import { HttpError } from "./storefront.server";
+import { ApiError } from "./api-errors.server";
 import {
   cellText,
   listInvoiceRows,
@@ -28,10 +28,35 @@ async function gql<T = any>(
   const res = await admin.graphql(query, { variables });
   const body: any = await res.json();
   if (body.errors) {
-    console.error("External orders GraphQL error", JSON.stringify(body.errors));
-    throw new HttpError(
+    const list = Array.isArray(body.errors) ? body.errors : [body.errors];
+    // Shopify's API budget for this store is used up for a moment: ask the caller to retry shortly
+    if (
+      list.some(
+        (e: any) =>
+          e?.extensions?.code === "THROTTLED" ||
+          /throttl/i.test(String(e?.message ?? "")),
+      )
+    ) {
+      throw new ApiError(
+        503,
+        "shopify_busy",
+        "Shopify is busy for this store right now. Please retry in a few seconds.",
+        {
+          headers: { "Retry-After": "2" },
+        },
+      );
+    }
+    console.error(
+      "External orders GraphQL error",
+      JSON.stringify(body.errors).slice(0, 1000),
+    );
+    throw new ApiError(
       502,
-      "Shopify didn't answer as expected. Please try again shortly.",
+      "shopify_unavailable",
+      "Shopify didn't answer as expected. Please retry in a few seconds.",
+      {
+        headers: { "Retry-After": "5" },
+      },
     );
   }
   return body.data as T;
@@ -93,9 +118,13 @@ type Variant = {
  * the product name, variant name, SKU and, when no price was sent, the Shopify price.
  * Returns problems per line when a variant can't be found.
  */
+const productGid = (id: string) =>
+  id.startsWith("gid://") ? id : `gid://shopify/Product/${id}`;
+
 async function fillFromShopify(admin: Admin, orders: CleanOrder[]) {
   const ids = new Set<string>();
   const skus = new Set<string>();
+  const products = new Set<string>();
   for (const o of orders)
     for (const l of o.lines) {
       if (l.variantRef?.variantId)
@@ -105,6 +134,8 @@ async function fillFromShopify(admin: Admin, orders: CleanOrder[]) {
             : `gid://shopify/ProductVariant/${l.variantRef.variantId}`,
         );
       else if (l.variantRef?.sku) skus.add(l.variantRef.sku);
+      else if (l.variantRef?.productId)
+        products.add(productGid(l.variantRef.productId));
     }
   const byId = new Map<string, Variant>();
   const bySku = new Map<string, Variant>();
@@ -138,11 +169,74 @@ async function fillFromShopify(admin: Admin, orders: CleanOrder[]) {
       if (v?.sku && !bySku.has(v.sku)) bySku.set(v.sku, v);
   }
 
+  const byProduct = new Map<
+    string,
+    { title: string; variants: Omit<Variant, "product">[] }
+  >();
+  const productList = [...products];
+  for (let i = 0; i < productList.length; i += 100) {
+    const data = await gql(
+      admin,
+      `#graphql
+      query OrderProductsById($ids: [ID!]!) {
+        nodes(ids: $ids) { ... on Product { id title variants(first: 100) { nodes { id title sku price } } } }
+      }`,
+      { ids: productList.slice(i, i + 100) },
+    );
+    for (const p of data?.nodes ?? [])
+      if (p?.id)
+        byProduct.set(p.id, {
+          title: p.title,
+          variants: p.variants?.nodes ?? [],
+        });
+  }
+
   const problems = new Map<number, string[]>();
+  const addProblem = (oi: number, msg: string) => {
+    const list = problems.get(oi) ?? [];
+    list.push(msg);
+    problems.set(oi, list);
+  };
   orders.forEach((o, oi) =>
     o.lines.forEach((l, li) => {
       if (!l.variantRef) return;
       const ref = l.variantRef;
+      if (ref.productId) {
+        const p = byProduct.get(productGid(ref.productId));
+        if (!p) {
+          addProblem(
+            oi,
+            `line_items[${li}].product_id: no product ${ref.productId} in your Shopify store`,
+          );
+          return;
+        }
+        // One variant: use it. Several: variant_title picks one (e.g. "Large / Blue")
+        const wanted = l.variantTitle.trim().toLowerCase();
+        const pick =
+          p.variants.length === 1
+            ? p.variants[0]
+            : wanted
+              ? p.variants.find((x) => x.title.trim().toLowerCase() === wanted)
+              : undefined;
+        if (!pick) {
+          const names = p.variants
+            .slice(0, 10)
+            .map((x) => `"${x.title}" (variant_id ${x.id.split("/").pop()})`);
+          addProblem(
+            oi,
+            wanted
+              ? `line_items[${li}].variant_title: "${l.variantTitle}" isn't a variant of "${p.title}". Choose one of: ${names.join(", ")}`
+              : `line_items[${li}]: "${p.title}" has ${p.variants.length} variants. Add variant_title, or send variant_id instead. Choose one of: ${names.join(", ")}`,
+          );
+          return;
+        }
+        l.title = l.title || p.title;
+        l.variantTitle = pick.title === "Default Title" ? "" : pick.title;
+        l.sku = l.sku || pick.sku || "";
+        if (l.price === null) l.price = Number(pick.price);
+        (l as ExternalLine & { variantId?: string }).variantId = pick.id;
+        return;
+      }
       const v = ref.variantId
         ? byId.get(
             ref.variantId.startsWith("gid://")
@@ -154,7 +248,7 @@ async function fillFromShopify(admin: Admin, orders: CleanOrder[]) {
         const list = problems.get(oi) ?? [];
         list.push(
           ref.variantId
-            ? `line_items[${li}].variant_id: no product variant ${ref.variantId} in your Shopify store`
+            ? `line_items[${li}].variant_id: no product variant ${ref.variantId} in your Shopify store. If this number is from a product's admin link, send it as product_id instead`
             : `line_items[${li}].sku: no product with SKU "${ref.sku}" in your Shopify store`,
         );
         problems.set(oi, list);
@@ -244,13 +338,15 @@ export async function saveExternalOrders(
   if (newCount) {
     const stored = await prisma.externalOrder.count({ where: { shop } });
     if (stored + newCount > API_LIMITS.storedOrders) {
-      throw new HttpError(
+      throw new ApiError(
         409,
+        "storage_full",
         `Storage limit reached: max ${API_LIMITS.storedOrders} orders per store. Delete old orders (DELETE /api/v1/orders?id=...) to make room.`,
       );
     }
   }
 
+  const writes: { where: any; create: any; update: any }[] = [];
   for (const [i, o] of orders.entries()) {
     if (problems.has(i)) {
       results[i] = {
@@ -276,7 +372,7 @@ export async function saveExternalOrders(
         : null,
       data: data as any,
     };
-    await prisma.externalOrder.upsert({
+    writes.push({
       where: { shop_externalId: { shop, externalId: o.externalId } },
       create: { shop, externalId: o.externalId, ...row },
       update: row,
@@ -285,6 +381,18 @@ export async function saveExternalOrders(
       id: o.externalId,
       status: existing.has(o.externalId) ? "updated" : "created",
     };
+  }
+  // All valid orders are saved together: if anything fails, none are saved (safe to retry).
+  // Two requests creating the same id at the same moment can clash once; then the retry updates it.
+  if (writes.length) {
+    const save = () =>
+      prisma.$transaction(writes.map((w) => prisma.externalOrder.upsert(w)));
+    try {
+      await save();
+    } catch (e: any) {
+      if (e?.code !== "P2002") throw e;
+      await save();
+    }
   }
   return results;
 }

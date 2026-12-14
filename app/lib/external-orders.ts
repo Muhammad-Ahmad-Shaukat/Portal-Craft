@@ -8,7 +8,7 @@
  * With several, customers see all their orders together, newest first.
  *
  * For 2 and 3 their system sends orders to POST /api/v1/orders with the header
- *   X-Order-Type: shopify-products   (line items point to Shopify variants by variant_id or sku)
+ *   X-Order-Type: shopify-products   (line items point to Shopify products by variant_id, sku or product_id)
  *   X-Order-Type: custom-products    (line items carry their own title and price)
  */
 import {
@@ -99,7 +99,7 @@ export type Address = {
 };
 export type ExternalLine = {
   /** Shopify variant to look up (type shopify-products), as given by the merchant */
-  variantRef?: { variantId?: string; sku?: string };
+  variantRef?: { variantId?: string; sku?: string; productId?: string };
   title: string;
   variantTitle: string;
   sku: string;
@@ -252,11 +252,12 @@ export function validateExternalOrder(
         errors.push(`${at}.discount: must be a number like 2.50`);
       const variantId = has(li.variant_id) ? str(li.variant_id) : "";
       const sku = has(li.sku) ? str(li.sku, 100) : "";
+      const productId = has(li.product_id) ? str(li.product_id) : "";
 
       if (type === "shopify-products") {
-        if (!variantId && !sku)
+        if (!variantId && !sku && !productId)
           errors.push(
-            `${at}: variant_id or sku required (the Shopify product variant)`,
+            `${at}: variant_id, sku or product_id required (the Shopify product)`,
           );
         if (
           variantId &&
@@ -264,6 +265,13 @@ export function validateExternalOrder(
         )
           errors.push(
             `${at}.variant_id: must be a Shopify variant id, like 44012345678901`,
+          );
+        if (
+          productId &&
+          !/^(gid:\/\/shopify\/Product\/)?\d{1,20}$/.test(productId)
+        )
+          errors.push(
+            `${at}.product_id: must be a Shopify product id, like 8012345678901 (the number at the end of the product's admin link)`,
           );
       } else {
         if (!has(li.title)) errors.push(`${at}.title: required`);
@@ -273,8 +281,11 @@ export function validateExternalOrder(
         variantRef:
           type === "shopify-products"
             ? {
+                // Most precise first: variant_id, then sku, then product_id
                 variantId: variantId || undefined,
-                sku: variantId ? undefined : sku,
+                sku: variantId ? undefined : sku || undefined,
+                productId:
+                  variantId || sku ? undefined : productId || undefined,
               }
             : undefined,
         title: str(li.title),

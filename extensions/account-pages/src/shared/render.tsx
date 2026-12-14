@@ -394,35 +394,18 @@ function ResponsiveTable({
 }) {
   // Every row is its own grid, so all sizes must be fixed: "auto" would make the button column
   // wider in rows than in the (empty) header and push the headings out of line.
+  // Each column gets at least 110px so words don't break mid-word. When they don't all fit,
+  // the table scrolls sideways (heading row included) instead of squeezing.
   const template =
-    columns.map(() => "minmax(0, 1fr)").join(" ") + (action ? " 140px" : "");
+    columns.map(() => "minmax(110px, 1fr)").join(" ") +
+    (action ? " 140px" : "");
+  const minWidth = columns.length * 126 + (action ? 156 : 0) + 24;
   return (
     <s-query-container containerName="account-table">
       {/* Table layout */}
       <s-box display={`${WIDE} auto, none`}>
-        <s-grid
-          gridTemplateColumns={template}
-          columnGap="base"
-          alignItems="center"
-          paddingBlock="small-200"
-          paddingInline="small-300"
-        >
-          {columns.map((c, i) => (
-            <s-box key={`h${i}`}>
-              <s-text type="strong" color="subdued">
-                {c}
-              </s-text>
-            </s-box>
-          ))}
-          {action ? <s-box /> : null}
-        </s-grid>
-        <s-divider />
-        {rows.map((r, ri) => (
-          <s-box
-            key={rowKey ? rowKey(ri) : ri}
-            background={striped && ri % 2 ? "subdued" : undefined}
-            borderRadius="small"
-          >
+        <s-scroll-box overflow="hidden auto">
+          <s-box minInlineSize={`${minWidth}px`}>
             <s-grid
               gridTemplateColumns={template}
               columnGap="base"
@@ -430,17 +413,42 @@ function ResponsiveTable({
               paddingBlock="small-200"
               paddingInline="small-300"
             >
-              {columns.map((_, ci) => (
-                <s-text key={ci}>{r[ci] || "—"}</s-text>
+              {columns.map((c, i) => (
+                <s-box key={`h${i}`}>
+                  <s-text type="strong" color="subdued">
+                    {c}
+                  </s-text>
+                </s-box>
               ))}
-              {action ? (
-                <s-stack direction="inline" justifyContent="end">
-                  {action(ri)}
-                </s-stack>
-              ) : null}
+              {action ? <s-box /> : null}
             </s-grid>
+            <s-divider />
+            {rows.map((r, ri) => (
+              <s-box
+                key={rowKey ? rowKey(ri) : ri}
+                background={striped && ri % 2 ? "subdued" : undefined}
+                borderRadius="small"
+              >
+                <s-grid
+                  gridTemplateColumns={template}
+                  columnGap="base"
+                  alignItems="center"
+                  paddingBlock="small-200"
+                  paddingInline="small-300"
+                >
+                  {columns.map((_, ci) => (
+                    <s-text key={ci}>{r[ci] || "—"}</s-text>
+                  ))}
+                  {action ? (
+                    <s-stack direction="inline" justifyContent="end">
+                      {action(ri)}
+                    </s-stack>
+                  ) : null}
+                </s-grid>
+              </s-box>
+            ))}
           </s-box>
-        ))}
+        </s-scroll-box>
       </s-box>
       {/* Card layout for phones */}
       <s-box display={`${WIDE} none, auto`}>

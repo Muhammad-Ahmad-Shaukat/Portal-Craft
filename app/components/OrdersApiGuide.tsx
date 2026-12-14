@@ -48,6 +48,8 @@ const LINE_ROWS: Record<OrderType, Row[]> = {
   "shopify-products": [
     { name: "variant_id", req: "either", desc: "variantId" },
     { name: "sku", req: "either", desc: "skuLookup" },
+    { name: "product_id", req: "either", desc: "productId" },
+    { name: "variant_title", req: "no", desc: "variantPick" },
     { name: "quantity", req: "yes", desc: "quantity" },
     { name: "price", req: "no", desc: "priceShopify" },
     { name: "discount", req: "no", desc: "lineDiscount" },
@@ -106,7 +108,10 @@ function FieldTable({ rows, t }: { rows: Row[]; t: T }) {
                 )}
               </td>
               <td style={{ padding: "8px 0 8px 8px", verticalAlign: "top" }}>
-                {t(`invoiceModule.orders.f.${r.desc}`)}
+                {t(`invoiceModule.orders.f.${r.desc}`, {
+                  bytes: API_LIMITS.requestBytes.toLocaleString(),
+                  perRequest: API_LIMITS.ordersPerRequest,
+                })}
               </td>
             </tr>
           ))}
@@ -308,12 +313,38 @@ DELETE ${url}?id=ERP-10045   ${t("invoiceModule.orders.delete")}`}</Code>
           rows={[
             { name: "200", req: "no", desc: "r200" },
             { name: "207", req: "no", desc: "r207" },
-            { name: "400 / 422", req: "no", desc: "r422" },
+            { name: "400 / 415", req: "no", desc: "r400" },
             { name: "401 / 403", req: "no", desc: "r401" },
+            { name: "404", req: "no", desc: "r404" },
             { name: "409", req: "no", desc: "r409" },
+            { name: "413", req: "no", desc: "r413" },
+            { name: "422", req: "no", desc: "r422" },
             { name: "429", req: "no", desc: "r429" },
+            { name: "502 / 503", req: "no", desc: "r503" },
           ]}
         />
+      </BlockStack>
+
+      <BlockStack gap="200">
+        <Text as="h3" variant="headingSm">
+          {t("invoiceModule.orders.errorsTitle")}
+        </Text>
+        <Text as="p">{t("invoiceModule.orders.errorsIntro")}</Text>
+        <Code>
+          {JSON.stringify(
+            {
+              error: "The order was not saved. Fix these fields:",
+              code: "validation_failed",
+              request_id: "req_7Hq2c9LxP0aZ",
+              fields: ["line_items[0].price: required"],
+            },
+            null,
+            2,
+          )}
+        </Code>
+        <Banner tone="success">
+          <p>{t("invoiceModule.orders.retry")}</p>
+        </Banner>
       </BlockStack>
 
       <BlockStack gap="200">
