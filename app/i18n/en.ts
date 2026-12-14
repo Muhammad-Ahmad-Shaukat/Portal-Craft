@@ -14,6 +14,7 @@ import { requests } from "./en/requests";
 import { settings } from "./en/settings";
 import { plans } from "./en/plans";
 import { help } from "./en/help";
+import { webhooks } from "./en/webhooks";
 
 export const en = {
   common,
@@ -30,4 +31,5 @@ export const en = {
   settings,
   plans,
   help,
+  webhooks,
 } as const;

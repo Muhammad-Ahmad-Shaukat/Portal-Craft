@@ -1,4 +1,4 @@
-// Pantalla de planes. Los nombres de los planes (Basic, Advance, Pro) se mantienen en inglés.
+// Pantalla de planes. Los nombres de los planes (Basic, Advance, Pro, Premium) se mantienen en inglés.
 export const plans = {
   title: "Planes",
   subtitle: "Cambia o cancela cuando quieras. Los cargos aparecen en tu factura de Shopify.",
@@ -53,6 +53,14 @@ export const plans = {
         "Muestra ofertas solo a clientes con etiquetas (p. ej., VIP, Mayorista)",
         "Programa ofertas con fechas de inicio y finalización",
         "Quita la pequeña nota “Con la tecnología de AccountCraft”",
+        "Soporte prioritario",
+      ],
+    },
+    premium: {
+      tagline: "Conecta tu tienda con tus otros sistemas",
+      features: [
+        "Todo lo incluido en Pro",
+        "Webhooks de pedidos: envía cada pedido nuevo a tu propio sistema",
         "Soporte prioritario",
       ],
     },

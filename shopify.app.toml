@@ -33,6 +33,12 @@ api_version = "2026-04"
   uri = "/webhooks/app/subscriptions_update"
   topics = [ "app_subscriptions/update" ]
 
+  # Premium "Order webhooks": forwards each new order to the merchant's own URL
+  # (needs protected customer data access approved in the Partner Dashboard)
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/orders/create"
+  topics = [ "orders/create" ]
+
   # Mandatory GDPR webhooks (required for App Store review)
   [[webhooks.subscriptions]]
   uri = "/webhooks/compliance"

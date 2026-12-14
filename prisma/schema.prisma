@@ -34,7 +34,7 @@ model Session {
 /// One row per installed store: plan + store-wide settings
 model Shop {
   shop                   String   @id
-  plan                   String   @default("free") // free | advanced | pro
+  plan                   String   @default("free") // free | advanced | pro | premium
   orderEditWindowMinutes Int      @default(15)
   allowCancel            Boolean  @default(true)
   allowAddressEdit       Boolean  @default(true)
@@ -44,6 +44,11 @@ model Shop {
   setupDismissed         Boolean  @default(false)
   /// Admin language chosen by the merchant ("en", "es", "fr", "nl"). Empty = follow the Shopify admin language
   language               String   @default("")
+  /// Premium: merchant's endpoint that receives every new order (orders/create)
+  orderWebhookUrl        String?
+  /// Premium: secret used to sign order webhook calls (X-AccountCraft-Hmac-Sha256)
+  orderWebhookSecret     String?
+  orderWebhookEnabled    Boolean  @default(false)
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
 }
@@ -127,5 +132,25 @@ model OrderChange {
   action     String // cancel | address
   createdAt  DateTime @default(now())
 
+  @@index([shop, createdAt])
+}
+
+/// Premium: one row per call to the merchant's order webhook (no order contents are stored)
+model WebhookDelivery {
+  id         String   @id @default(cuid())
+  shop       String
+  /// X-Shopify-Webhook-Id, so a webhook Shopify sends twice is only forwarded once. Empty for test calls
+  eventId    String?
+  orderId    String?
+  orderName  String?
+  url        String
+  test       Boolean  @default(false)
+  ok         Boolean  @default(false)
+  status     Int?
+  error      String?
+  durationMs Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@unique([shop, eventId])
   @@index([shop, createdAt])
 }

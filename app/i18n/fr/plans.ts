@@ -1,4 +1,4 @@
-// Plans screen (app/routes/app.plans.tsx). Plan names (Basic, Advance, Pro) stay in English.
+// Plans screen (app/routes/app.plans.tsx). Plan names (Basic, Advance, Pro, Premium) stay in English.
 export const plans = {
   title: "Forfaits",
   subtitle: "Modifiez ou annulez à tout moment. Les frais apparaissent sur votre facture Shopify.",
@@ -54,6 +54,14 @@ export const plans = {
         "Offres réservées aux clients avec une balise (ex. : VIP, Grossiste)",
         "Planification des offres avec dates de début et de fin",
         "Suppression de la petite mention “Propulsé par AccountCraft”",
+        "Assistance prioritaire",
+      ],
+    },
+    premium: {
+      tagline: "Connectez votre boutique à vos autres outils",
+      features: [
+        "Tout ce qu'inclut Pro",
+        "Webhooks de commande : chaque nouvelle commande envoyée à votre propre système",
         "Assistance prioritaire",
       ],
     },

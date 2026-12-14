@@ -215,8 +215,8 @@ export default function Help() {
             </Section>
 
             <Section id="plans" title={t("help.plans.title")}>
-              <InlineGrid columns={{ xs: 1, sm: 3 }} gap="300">
-                {(["free", "advanced", "pro"] as const).map((id) => (
+              <InlineGrid columns={{ xs: 1, sm: 2, md: 4 }} gap="300">
+                {(["free", "advanced", "pro", "premium"] as const).map((id) => (
                   <Box key={id} padding="300" borderWidth="025" borderColor="border" borderRadius="200">
                     <BlockStack gap="100">
                       <Text as="span" variant="headingSm">

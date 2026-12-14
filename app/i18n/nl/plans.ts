@@ -1,4 +1,4 @@
-// Plans screen (app/routes/app.plans.tsx). Plan names (Basic, Advance, Pro) stay in English.
+// Plans screen (app/routes/app.plans.tsx). Plan names (Basic, Advance, Pro, Premium) stay in English.
 export const plans = {
   title: "Abonnementen",
   subtitle: "Altijd te wijzigen of op te zeggen. Kosten staan op je Shopify-factuur.",
@@ -54,6 +54,14 @@ export const plans = {
         "Toon aanbiedingen alleen aan klanten met een tag (bijv. VIP, Groothandel)",
         "Plan aanbiedingen in met een start- en einddatum",
         "Verwijder het kleine label “Powered by AccountCraft”",
+        "Support met voorrang",
+      ],
+    },
+    premium: {
+      tagline: "Koppel je winkel aan je andere systemen",
+      features: [
+        "Alles uit Pro",
+        "Bestellingswebhooks: stuur elke nieuwe bestelling naar je eigen systeem",
         "Support met voorrang",
       ],
     },

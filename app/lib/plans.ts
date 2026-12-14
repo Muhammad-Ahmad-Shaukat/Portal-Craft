@@ -1,6 +1,6 @@
 // Shared between server and admin UI. No server-only imports here.
 
-export type PlanId = "free" | "advanced" | "pro";
+export type PlanId = "free" | "advanced" | "pro" | "premium";
 
 export interface PlanDef {
   id: PlanId;
@@ -71,9 +71,24 @@ export const PLANS: Record<PlanId, PlanDef> = {
       "Priority support",
     ],
   },
+  premium: {
+    id: "premium",
+    name: "Premium",
+    handle: "premium",
+    price: 20,
+    yearlyPrice: 210,
+    trialDays: 7,
+    tagline: "Connect your store to your other systems",
+    maxPages: Infinity,
+    features: [
+      "Everything in Pro",
+      "Order webhooks: send every new order to your own system",
+      "Priority support",
+    ],
+  },
 };
 
-export const PLAN_ORDER: PlanId[] = ["free", "advanced", "pro"];
+export const PLAN_ORDER: PlanId[] = ["free", "advanced", "pro", "premium"];
 
 export function planRank(plan: PlanId): number {
   return PLAN_ORDER.indexOf(plan);
@@ -84,11 +99,12 @@ export function hasPlan(current: PlanId, required: PlanId): boolean {
 }
 
 /**
- * Map a Managed pricing subscription name ("Basic", "Advance", "Pro") to our plan id.
+ * Map a Managed pricing subscription name ("Basic", "Advance", "Pro", "Premium") to our plan id.
  * Whole-word match: "Advance" and "Advanced" both work, and "Pro" doesn't match "Product".
  */
 export function planFromSubscriptionName(name?: string | null): PlanId {
   const n = (name || "").toLowerCase().trim();
+  if (/\bpremium\b/.test(n)) return "premium";
   if (/\bpro\b/.test(n)) return "pro";
   if (/\badvanced?\b/.test(n)) return "advanced";
   return "free";

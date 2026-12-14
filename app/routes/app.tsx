@@ -57,6 +57,7 @@ function Nav() {
       <Link to="/app/pages">{t("nav.pages")}</Link>
       <Link to="/app/deals">{t("nav.deals")}</Link>
       <Link to="/app/requests">{t("nav.requests")}</Link>
+      <Link to="/app/webhooks">{t("nav.webhooks")}</Link>
       <Link to="/app/settings">{t("nav.settings")}</Link>
       <Link to="/app/plans">{t("nav.plans")}</Link>
       <Link to="/app/help">{t("nav.help")}</Link>

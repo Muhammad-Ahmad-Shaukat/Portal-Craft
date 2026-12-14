@@ -52,7 +52,7 @@ export default function Plans() {
           </ButtonGroup>
         </InlineStack>
 
-        <InlineGrid columns={{ xs: 1, md: 3 }} gap="400">
+        <InlineGrid columns={{ xs: 1, sm: 2, lg: 4 }} gap="400">
           {PLAN_ORDER.map((id) => {
             const p = PLANS[id];
             const current = id === plan;

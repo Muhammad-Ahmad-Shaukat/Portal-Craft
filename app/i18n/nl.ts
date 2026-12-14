@@ -14,6 +14,7 @@ import { requests } from "./nl/requests";
 import { settings } from "./nl/settings";
 import { plans } from "./nl/plans";
 import { help } from "./nl/help";
+import { webhooks } from "./nl/webhooks";
 
 export const nl: Dict = {
   common,
@@ -30,4 +31,5 @@ export const nl: Dict = {
   settings,
   plans,
   help,
+  webhooks,
 };

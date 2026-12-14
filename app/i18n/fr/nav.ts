@@ -5,5 +5,6 @@ export const nav = {
   requests: "Demandes clients",
   settings: "Paramètres",
   plans: "Forfaits",
+  webhooks: "Webhooks de commande",
   help: "Guide d'utilisation",
 };
