@@ -59,7 +59,7 @@ export const invoiceModule = {
     key: "API key",
     copy: "Copy key",
     copied: "API key copied",
-    howTo: "Send a POST request with the order number and the values. Use GET with ?order=%231001 to read them back.",
+    howTo: "Send a POST request with your API key, your store domain (X-Shop-Domain) and the order number with the values. Use GET with ?order=%231001 and the same headers to read them back.",
     rules:
       "Only fields defined above are accepted, and every value is checked against its type and max length; if one value is wrong, nothing is saved. Send null to remove a value. Max {bytes} bytes per order, 120 requests a minute.",
   },

@@ -22,9 +22,12 @@ export const webhooks = {
     copy: "Copiar",
     copied: "Clave copiada",
     rotate: "Crear una clave nueva",
-    rotateConfirm: "¿Crear una clave nueva? Tu sistema debe usar la nueva clave enseguida o rechazará las llamadas.",
+    rotateConfirm: "¿Crear una clave nueva? La anterior se elimina y deja de funcionar al instante, así que tu sistema debe usar la nueva.",
     rotated: "Clave nueva creada",
     none: "La clave se crea cuando guardas una URL.",
+    show: "Mostrar",
+    hide: "Ocultar",
+    hiddenHelp: "Oculta por seguridad. Usa Copiar para pegarlo en tu sistema.",
   },
   test: {
     title: "Enviar una prueba",
@@ -66,6 +69,11 @@ export const webhooks = {
     verify: "Para comprobar una llamada, calcula un HMAC-SHA256 del cuerpo sin procesar con tu clave, codifícalo en base64 y compáralo con X-AccountCraft-Hmac-Sha256.",
     retries:
       "Si tu servidor no responde con un estado 2xx en 4 segundos, lo intentamos de nuevo tras unos 5, 15 y 30 minutos, y después con menos frecuencia durante hasta 2 días. Los pedidos que sigan fallando aparecen en Cola, donde puedes volver a enviarlos. En casos poco frecuentes, el mismo pedido puede llegar dos veces; usa X-AccountCraft-Webhook-Id para ignorar repeticiones.",
+    sampleTitle: "Ejemplo de contenido",
+    sampleNote: "Los pedidos reales incluyen el contenido completo del pedido de Shopify, así que recibirás más campos que aquí. Las llamadas de prueba llevan \"test\": true.",
+    verifyTitle: "Comprobar la firma",
+    copy: "Copiar",
+    copied: "Copiado",
   },
   errors: {
     url_invalid: "No parece una dirección web válida.",

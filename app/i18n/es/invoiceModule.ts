@@ -59,7 +59,7 @@ export const invoiceModule = {
     key: "Clave de API",
     copy: "Copiar clave",
     copied: "Clave de API copiada",
-    howTo: "Envía una petición POST con el número de pedido y los valores. Usa GET con ?order=%231001 para consultarlos.",
+    howTo: "Envía una petición POST con tu clave de API, el dominio de tu tienda (X-Shop-Domain) y el número de pedido con los valores. Usa GET con ?order=%231001 y las mismas cabeceras para consultarlos.",
     rules:
       "Solo se aceptan los campos definidos arriba, y cada valor se comprueba según su tipo y longitud máxima; si un valor no es válido, no se guarda nada. Envía null para borrar un valor. Máx. {bytes} bytes por pedido, 120 peticiones por minuto.",
   },

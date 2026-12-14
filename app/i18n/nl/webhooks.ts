@@ -22,9 +22,12 @@ export const webhooks = {
     copy: "Kopiëren",
     copied: "Sleutel gekopieerd",
     rotate: "Nieuwe sleutel maken",
-    rotateConfirm: "Een nieuwe sleutel maken? Je systeem moet de nieuwe sleutel meteen gebruiken, anders weigert het de oproepen.",
+    rotateConfirm: "Een nieuwe sleutel maken? De oude wordt verwijderd en werkt meteen niet meer, dus je systeem moet de nieuwe gebruiken.",
     rotated: "Nieuwe sleutel gemaakt",
     none: "Er wordt een sleutel gemaakt zodra je een URL opslaat.",
+    show: "Tonen",
+    hide: "Verbergen",
+    hiddenHelp: "Verborgen voor je veiligheid. Gebruik Kopiëren om hem in je systeem te plakken.",
   },
   test: {
     title: "Test versturen",
@@ -66,6 +69,11 @@ export const webhooks = {
     verify: "Controleer een oproep door een HMAC-SHA256 van de ruwe body te berekenen met je sleutel, die in base64 te coderen en te vergelijken met X-AccountCraft-Hmac-Sha256.",
     retries:
       "Als je server niet binnen 4 seconden antwoordt met een 2xx-status, proberen we het opnieuw na ongeveer 5, 15 en 30 minuten, en daarna minder vaak tot 2 dagen lang. Bestellingen die blijven mislukken staan onder Wachtrij, waar je ze opnieuw kunt versturen. In zeldzame gevallen kan dezelfde bestelling twee keer aankomen; gebruik X-AccountCraft-Webhook-Id om herhalingen te negeren.",
+    sampleTitle: "Voorbeeldinhoud",
+    sampleNote: "Echte bestellingen bevatten de volledige Shopify-bestelling, dus je krijgt meer velden dan hier. Testoproepen hebben \"test\": true.",
+    verifyTitle: "Handtekening controleren",
+    copy: "Kopiëren",
+    copied: "Gekopieerd",
   },
   errors: {
     url_invalid: "Dat lijkt geen geldig webadres.",

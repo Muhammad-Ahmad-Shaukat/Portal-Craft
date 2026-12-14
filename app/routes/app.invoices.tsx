@@ -53,6 +53,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     templateEnabled: settings.templateEnabled,
     starter: STARTER_TEMPLATE,
     apiUrl: `${(process.env.SHOPIFY_APP_URL || "").replace(/\/$/, "")}/api/v1/invoice-fields`,
+    shop: session.shop,
   });
 };
 
@@ -458,6 +459,7 @@ export default function InvoiceModule() {
                 <pre style={{ margin: 0, whiteSpace: "pre-wrap", fontSize: 12, lineHeight: 1.6 }}>
                   {`curl -X POST ${data.apiUrl} \\
   -H "Authorization: Bearer acik_..." \\
+  -H "X-Shop-Domain: ${data.shop}" \\
   -H "Content-Type: application/json" \\
   -d '{"order": "#1001", "fields": {${(fields.length ? fields : [{ key: "delivery_ref" } as InvoiceField])
     .slice(0, 2)

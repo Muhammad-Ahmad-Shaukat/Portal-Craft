@@ -8,6 +8,7 @@ import {
   BlockStack,
   Box,
   Button,
+  ButtonGroup,
   Card,
   Checkbox,
   InlineStack,
@@ -56,6 +57,11 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     secret: s.orderWebhookSecret ?? "",
     deliveries,
     queue: { waiting, failed },
+    samplePayload: JSON.stringify(
+      { topic: "orders/create", shop: session.shop, sent_at: new Date().toISOString(), test: false, order: sampleOrder(session.shop) },
+      null,
+      2,
+    ),
   });
 };
 
@@ -141,6 +147,8 @@ export default function Webhooks() {
   const [url, setUrl] = useState(data.url);
   const [enabled, setEnabled] = useState(data.url ? data.enabled : true);
   const [urlError, setUrlError] = useState<string | undefined>();
+  const [showSecret, setShowSecret] = useState(false);
+  const [codeLang, setCodeLang] = useState<"node" | "php" | "python">("node");
   const handled = useRef(new Set<unknown>());
   const dirty = url.trim() !== data.url || (Boolean(url.trim()) && enabled !== data.enabled);
 
@@ -160,6 +168,7 @@ export default function Webhooks() {
       } else if (d.intent === "retry" && d.ok) {
         shopify.toast.show(t("webhooks.queue.retried", { count: "count" in d ? d.count : 0 }));
       } else if (d.intent === "rotate" && d.ok) {
+        setShowSecret(false);
         shopify.toast.show(t("webhooks.secret.rotated"));
       } else if (d.intent === "test") {
         if (d.ok) shopify.toast.show(t("webhooks.test.ok", { status: "status" in d ? (d.status ?? "") : "" }));
@@ -176,14 +185,72 @@ export default function Webhooks() {
   const post = (f: typeof save, body: Record<string, unknown>) =>
     f.submit(JSON.stringify(body) as any, { method: "post", encType: "application/json" });
 
-  const copySecret = async () => {
+  const copyText = async (text: string, done: string) => {
     try {
-      await navigator.clipboard.writeText(data.secret);
-      shopify.toast.show(t("webhooks.secret.copied"));
+      await navigator.clipboard.writeText(text);
+      shopify.toast.show(done);
+      return true;
     } catch {
-      (document.getElementById("webhook-secret") as HTMLInputElement | null)?.select();
+      return false;
     }
   };
+  const copySecret = async () => {
+    if (await copyText(data.secret, t("webhooks.secret.copied"))) return;
+    // Clipboard blocked: show the secret selected so it can be copied by hand
+    setShowSecret(true);
+    setTimeout(() => (document.getElementById("webhook-secret") as HTMLInputElement | null)?.select(), 50);
+  };
+
+  const verifyCode = {
+    node: [
+      "// Node.js (Express): read the RAW body, before any JSON parsing",
+      'const crypto = require("crypto");',
+      "",
+      'app.post("/accountcraft/orders", express.raw({ type: "application/json" }), (req, res) => {',
+      '  const expected = crypto.createHmac("sha256", process.env.ACCOUNTCRAFT_SECRET).update(req.body).digest("base64");',
+      '  const received = req.get("X-AccountCraft-Hmac-Sha256") || "";',
+      "  const valid = received.length === expected.length &&",
+      "    crypto.timingSafeEqual(Buffer.from(received), Buffer.from(expected));",
+      '  if (!valid) return res.status(401).send("Bad signature");',
+      "",
+      "  const { topic, test, order } = JSON.parse(req.body);",
+      "  // ... save the order (use X-AccountCraft-Webhook-Id to ignore repeats)",
+      "  res.sendStatus(200); // reply within 4 seconds",
+      "});",
+    ],
+    php: [
+      "<?php",
+      "$raw = file_get_contents('php://input');",
+      "$expected = base64_encode(hash_hmac('sha256', $raw, getenv('ACCOUNTCRAFT_SECRET'), true));",
+      "$received = $_SERVER['HTTP_X_ACCOUNTCRAFT_HMAC_SHA256'] ?? '';",
+      "if (!hash_equals($expected, $received)) {",
+      "  http_response_code(401);",
+      "  exit('Bad signature');",
+      "}",
+      "$payload = json_decode($raw, true);",
+      "$order = $payload['order'];",
+      "// ... save the order",
+      "http_response_code(200);",
+    ],
+    python: [
+      "# Python (Flask)",
+      "import base64, hashlib, hmac, os",
+      "from flask import Flask, request, abort",
+      "",
+      "app = Flask(__name__)",
+      "",
+      '@app.post("/accountcraft/orders")',
+      "def orders():",
+      "    raw = request.get_data()",
+      '    digest = hmac.new(os.environ["ACCOUNTCRAFT_SECRET"].encode(), raw, hashlib.sha256).digest()',
+      "    expected = base64.b64encode(digest).decode()",
+      '    if not hmac.compare_digest(expected, request.headers.get("X-AccountCraft-Hmac-Sha256", "")):',
+      "        abort(401)",
+      '    order = request.get_json()["order"]',
+      "    # ... save the order",
+      '    return "", 200',
+    ],
+  }[codeLang].join("\n");
 
   return (
     <Page
@@ -244,11 +311,21 @@ export default function Webhooks() {
                 <TextField
                   id="webhook-secret"
                   label={t("webhooks.secret.label")}
-                  value={data.secret}
+                  value={showSecret ? data.secret : "•".repeat(24)}
                   readOnly
                   autoComplete="off"
                   monospaced
-                  connectedRight={<Button onClick={copySecret}>{t("webhooks.secret.copy")}</Button>}
+                  helpText={t("webhooks.secret.hiddenHelp")}
+                  connectedRight={
+                    <InlineStack gap="100" wrap={false}>
+                      <Button onClick={() => setShowSecret((v) => !v)}>
+                        {showSecret ? t("webhooks.secret.hide") : t("webhooks.secret.show")}
+                      </Button>
+                      <Button variant="primary" onClick={copySecret}>
+                        {t("webhooks.secret.copy")}
+                      </Button>
+                    </InlineStack>
+                  }
                 />
                 <InlineStack>
                   <Button
@@ -402,19 +479,40 @@ export default function Webhooks() {
                 </pre>
               </Box>
               <Text as="p">{t("webhooks.dev.body")}</Text>
-              <Text as="p">{t("webhooks.dev.verify")}</Text>
+              <InlineStack align="space-between" blockAlign="center">
+                <Text as="h3" variant="headingSm">
+                  {t("webhooks.dev.sampleTitle")}
+                </Text>
+                <Button size="slim" onClick={() => copyText(data.samplePayload, t("webhooks.dev.copied"))}>
+                  {t("webhooks.dev.copy")}
+                </Button>
+              </InlineStack>
               <Box background="bg-surface-secondary" padding="300" borderRadius="200">
-                <pre style={{ margin: 0, whiteSpace: "pre-wrap", fontSize: 12, lineHeight: 1.6 }}>
-                  {[
-                    "// Node.js",
-                    'const crypto = require("crypto");',
-                    "const expected = crypto",
-                    '  .createHmac("sha256", process.env.ACCOUNTCRAFT_SECRET)',
-                    "  .update(rawBody, \"utf8\")",
-                    '  .digest("base64");',
-                    'const valid = expected === req.headers["x-accountcraft-hmac-sha256"];',
-                  ].join("\n")}
+                <pre style={{ margin: 0, whiteSpace: "pre", overflowX: "auto", maxHeight: 360, fontSize: 12, lineHeight: 1.6 }}>
+                  {data.samplePayload}
                 </pre>
+              </Box>
+              <Text as="p" tone="subdued" variant="bodySm">
+                {t("webhooks.dev.sampleNote")}
+              </Text>
+              <Text as="h3" variant="headingSm">
+                {t("webhooks.dev.verifyTitle")}
+              </Text>
+              <Text as="p">{t("webhooks.dev.verify")}</Text>
+              <InlineStack align="space-between" blockAlign="center">
+                <ButtonGroup variant="segmented">
+                  {(["node", "php", "python"] as const).map((l) => (
+                    <Button key={l} pressed={codeLang === l} onClick={() => setCodeLang(l)}>
+                      {{ node: "Node.js", php: "PHP", python: "Python" }[l]}
+                    </Button>
+                  ))}
+                </ButtonGroup>
+                <Button size="slim" onClick={() => copyText(verifyCode, t("webhooks.dev.copied"))}>
+                  {t("webhooks.dev.copy")}
+                </Button>
+              </InlineStack>
+              <Box background="bg-surface-secondary" padding="300" borderRadius="200">
+                <pre style={{ margin: 0, whiteSpace: "pre", overflowX: "auto", fontSize: 12, lineHeight: 1.6 }}>{verifyCode}</pre>
               </Box>
               <Text as="p" tone="subdued">
                 {t("webhooks.dev.retries")}

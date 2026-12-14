@@ -59,7 +59,7 @@ export const invoiceModule = {
     key: "API-sleutel",
     copy: "Sleutel kopiëren",
     copied: "API-sleutel gekopieerd",
-    howTo: "Stuur een POST-verzoek met het bestelnummer en de waarden. Gebruik GET met ?order=%231001 om ze terug te lezen.",
+    howTo: "Stuur een POST-verzoek met je API-sleutel, je winkeldomein (X-Shop-Domain) en het bestelnummer met de waarden. Gebruik GET met ?order=%231001 en dezelfde headers om ze terug te lezen.",
     rules:
       "Alleen de velden hierboven worden geaccepteerd, en elke waarde wordt gecontroleerd op type en maximale lengte; als één waarde niet klopt, wordt er niets opgeslagen. Stuur null om een waarde te verwijderen. Max. {bytes} bytes per bestelling, 120 verzoeken per minuut.",
   },

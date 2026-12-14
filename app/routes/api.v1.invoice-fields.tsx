@@ -11,6 +11,7 @@ import { resolveOrder, shopForApiKey, writeOrderFields } from "../lib/invoice-mo
  *
  *   POST /api/v1/invoice-fields
  *   Authorization: Bearer acik_...
+ *   X-Shop-Domain: your-store.myshopify.com   (must be the store the key belongs to)
  *   { "order": "#1001", "fields": { "delivery_ref": "DR-55", "cost_center": "North" } }
  *     → saves the values on the order (merged with what's there; null removes a value)
  *
@@ -36,10 +37,20 @@ function rateLimited(key: string) {
   return h.n > 120;
 }
 
+/** "https://Shop.myshopify.com/" → "shop.myshopify.com"; anything that isn't a myshopify domain → "" */
+function normalizeShop(v: string | null) {
+  const d = (v || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  return /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(d) ? d : "";
+}
+
 async function auth(request: Request) {
   const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
   const found = key ? await shopForApiKey(key) : null;
   if (!found) throw reply(401, { error: "Invalid or missing API key. Send it as: Authorization: Bearer acik_..." });
+  // The store must be named too, and must be the store the key belongs to: a key can never act on another store
+  const shopHeader = normalizeShop(request.headers.get("x-shop-domain"));
+  if (!shopHeader) throw reply(400, { error: "Missing store. Send it as: X-Shop-Domain: your-store.myshopify.com" });
+  if (shopHeader !== found.shop) throw reply(401, { error: "This API key doesn't belong to that store." });
   if (rateLimited(key)) throw reply(429, { error: "Too many requests. Max 120 per minute." });
   const shop = await prisma.shop.findUnique({ where: { shop: found.shop }, select: { plan: true } });
   if (!shop || !hasPlan(shop.plan as PlanId, "premium")) throw reply(403, { error: "The invoice fields API needs the Premium plan." });

@@ -22,9 +22,12 @@ export const webhooks = {
     copy: "Copier",
     copied: "Clé copiée",
     rotate: "Créer une nouvelle clé",
-    rotateConfirm: "Créer une nouvelle clé ? Votre système doit utiliser la nouvelle clé immédiatement, sinon il refusera les appels.",
+    rotateConfirm: "Créer une nouvelle clé ? L'ancienne est supprimée et cesse de fonctionner immédiatement : votre système doit passer à la nouvelle.",
     rotated: "Nouvelle clé créée",
     none: "Une clé est créée lorsque vous enregistrez une URL.",
+    show: "Afficher",
+    hide: "Masquer",
+    hiddenHelp: "Masquée pour votre sécurité. Utilisez Copier pour le coller dans votre système.",
   },
   test: {
     title: "Envoyer un test",
@@ -66,6 +69,11 @@ export const webhooks = {
     verify: "Pour vérifier un appel, calculez un HMAC-SHA256 du corps brut avec votre clé, encodez-le en base64 et comparez-le à X-AccountCraft-Hmac-Sha256.",
     retries:
       "Si votre serveur ne répond pas avec un statut 2xx en moins de 4 secondes, nous réessayons après environ 5, 15 et 30 minutes, puis moins souvent pendant 2 jours maximum. Les commandes toujours en échec apparaissent dans File d'attente, où vous pouvez les renvoyer. Dans de rares cas, une même commande peut arriver deux fois ; utilisez X-AccountCraft-Webhook-Id pour ignorer les doublons.",
+    sampleTitle: "Exemple de contenu",
+    sampleNote: "Les vraies commandes contiennent le contenu complet de la commande Shopify : vous recevrez plus de champs qu'ici. Les appels de test ont \"test\": true.",
+    verifyTitle: "Vérifier la signature",
+    copy: "Copier",
+    copied: "Copié",
   },
   errors: {
     url_invalid: "Cette adresse web ne semble pas valide.",

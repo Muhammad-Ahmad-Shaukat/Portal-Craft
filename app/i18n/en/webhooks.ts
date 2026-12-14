@@ -22,9 +22,12 @@ export const webhooks = {
     copy: "Copy",
     copied: "Secret copied",
     rotate: "Create new secret",
-    rotateConfirm: "Create a new secret? Your system must use the new one straight away, or it will reject calls.",
+    rotateConfirm: "Create a new secret? The old secret is deleted and stops working straight away, so your system must switch to the new one.",
     rotated: "New secret created",
     none: "A secret is created when you save a URL.",
+    show: "Show",
+    hide: "Hide",
+    hiddenHelp: "Hidden for your safety. Use Copy to paste it into your system.",
   },
   test: {
     title: "Send a test",
@@ -66,6 +69,11 @@ export const webhooks = {
     verify: "To check a call, compute an HMAC-SHA256 of the raw body using your secret, base64-encode it, and compare it with X-AccountCraft-Hmac-Sha256.",
     retries:
       "If your server doesn't reply with a 2xx status within 4 seconds, we try again after about 5, 15 and 30 minutes, then less often for up to 2 days. Orders that still fail are listed under Queue, where you can send them again. The same order can arrive twice in rare cases; use X-AccountCraft-Webhook-Id to ignore repeats.",
+    sampleTitle: "Sample payload",
+    sampleNote: "Real orders contain Shopify's full order payload, so you'll get more fields than shown here. Test calls have \"test\": true.",
+    verifyTitle: "Check the signature",
+    copy: "Copy",
+    copied: "Copied",
   },
   errors: {
     url_invalid: "That doesn't look like a valid web address.",
