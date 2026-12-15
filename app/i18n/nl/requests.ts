@@ -2,6 +2,8 @@
 export const requests = {
   title: "Klantverzoeken",
   subtitle: "Retouren, ruilverzoeken en vragen die klanten vanaf hun accountpagina's sturen",
+  deletionBanner: "Verzoeken om account te verwijderen in de wacht: {count}",
+  deletionReview: "Bekijken",
   status: {
     open: "Nieuw",
     in_progress: "Bezig",

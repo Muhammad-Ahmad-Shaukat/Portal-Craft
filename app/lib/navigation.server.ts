@@ -195,10 +195,10 @@ export function syncMessage(r: SyncResult, t: T): string | null {
 // ---------------------------------------------------------------- editor deep link
 
 /**
- * Link that opens the checkout & accounts editor on the Apps tab, scrolled to the AccountCraft collection.
- * Falls back to the plain editor if the published configuration can't be read.
+ * Link that opens the checkout & accounts editor on the Apps tab, scrolled to the AccountCraft collection
+ * (or to one extension, e.g. "account-delete"). Falls back to the plain editor if the configuration can't be read.
  */
-export async function editorLink(admin: Admin): Promise<string> {
+export async function editorLink(admin: Admin, handle: string = COLLECTION_HANDLE): Promise<string> {
   try {
     const data = await gql(
       admin,
@@ -212,7 +212,7 @@ export async function editorLink(admin: Admin): Promise<string> {
     const nodes: { id: string; isPublished: boolean }[] = data?.checkoutAndAccountsConfigurations?.nodes ?? [];
     const published = nodes.find((n) => n.isPublished) ?? nodes[0];
     const numeric = published?.id.split("/").pop();
-    if (numeric) return `extension:${COLLECTION_HANDLE}?checkoutProfileId=${numeric}`;
+    if (numeric) return `extension:${handle}?checkoutProfileId=${numeric}`;
   } catch (e) {
     console.error("Could not read checkout & accounts configuration", e);
   }

@@ -1,0 +1,11 @@
+{
+  "name": "account-delete",
+  "private": true,
+  "version": "1.0.0",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "preact": "^10.26.9",
+    "@shopify/ui-extensions": "2026.10.2",
+    "@preact/signals": "^2.11.4"
+  }
+}

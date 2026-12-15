@@ -17,6 +17,7 @@ import { help } from "./nl/help";
 import { webhooks } from "./nl/webhooks";
 import { invoiceModule } from "./nl/invoiceModule";
 import { profileFields } from "./nl/profileFields";
+import { accountDeletion } from "./nl/accountDeletion";
 
 export const nl: Dict = {
   common,
@@ -36,4 +37,5 @@ export const nl: Dict = {
   webhooks,
   invoiceModule,
   profileFields,
+  accountDeletion,
 };

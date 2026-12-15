@@ -8,5 +8,6 @@ export const nav = {
   webhooks: "Bestellingswebhooks",
   invoices: "Factuurmodule",
   profileFields: "Profielvelden",
+  accountDeletion: "Account verwijderen",
   help: "Handleiding",
 };

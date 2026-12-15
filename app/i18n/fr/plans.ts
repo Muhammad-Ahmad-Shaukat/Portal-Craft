@@ -47,6 +47,7 @@ export const plans = {
         "Les clients peuvent annuler ou modifier leur adresse dans un délai défini",
         "Boîte de réception des demandes dans votre interface administrateur",
         "Champs de profil client (anniversaire, n° d'entreprise…) enregistrés dans Shopify",
+        "Les clients peuvent supprimer leur compte depuis leur page Profil",
       ],
     },
     pro: {

@@ -8,6 +8,7 @@ const files = [
   "extensions/account-pages/src/shared/api.ts",
   "extensions/order-actions/src/ActionModal.tsx",
   "extensions/order-actions/src/MenuItem.tsx",
+  "extensions/account-delete/src/ProfileBlock.tsx",
 ];
 // Shopify status words shown through tr(humanize(status)) and request kinds
 const dynamic = [
@@ -17,6 +18,8 @@ const dynamic = [
   "Return", "Exchange", "Support",
   "Wrong size", "Damaged or faulty", "Not as described", "Changed my mind", "Other", "Different size", "Different colour",
   "Question about my order", "Delivery problem", "Product question", "Account help",
+  // Account deletion reasons (app/lib/account-deletion.ts)
+  "I don't shop here any more", "I have another account", "Privacy concerns", "Too many emails",
 ];
 const keys = new Set(dynamic);
 for (const f of files) {

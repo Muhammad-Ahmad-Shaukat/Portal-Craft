@@ -111,6 +111,26 @@ const T: Record<string, { es: string; fr: string; nl: string }> = {
     fr: "Nous n'avons pas pu enregistrer vos informations. Veuillez réessayer.",
     nl: "We konden je gegevens niet opslaan. Probeer het opnieuw.",
   },
+  "Please tick the box to confirm.": {
+    es: "Marca la casilla para confirmar.",
+    fr: "Cochez la case pour confirmer.",
+    nl: "Vink het vakje aan om te bevestigen.",
+  },
+  "There's no request to withdraw. The store may have handled it already.": {
+    es: "No hay ninguna solicitud que retirar. Puede que la tienda ya la haya gestionado.",
+    fr: "Il n'y a aucune demande à retirer. La boutique l'a peut-être déjà traitée.",
+    nl: "Er is geen verzoek om in te trekken. De winkel heeft het misschien al afgehandeld.",
+  },
+  "You've tried several times already. Please try again later.": {
+    es: "Ya lo has intentado varias veces. Inténtalo de nuevo más tarde.",
+    fr: "Vous avez déjà essayé plusieurs fois. Réessayez plus tard.",
+    nl: "Je hebt het al een paar keer geprobeerd. Probeer het later opnieuw.",
+  },
+  "You have an order that's still on its way. You can delete your account once it has arrived.": {
+    es: "Tienes un pedido que aún está en camino. Podrás eliminar tu cuenta cuando haya llegado.",
+    fr: "Vous avez une commande encore en cours d'acheminement. Vous pourrez supprimer votre compte une fois qu'elle sera arrivée.",
+    nl: "Je hebt een bestelling die nog onderweg is. Je kunt je account verwijderen zodra die is aangekomen.",
+  },
 };
 
 export function customerText(lang: Lang, en: string): string {

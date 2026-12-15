@@ -20,6 +20,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
       await db.wishlistItem.deleteMany({ where: { shop, customerId } });
       await db.supportRequest.deleteMany({ where: { shop, customerId } });
       await db.orderChange.deleteMany({ where: { shop, customerId } });
+      // Account deletion requests: Shopify has now erased the customer, so the request is done
+      await db.accountDeletion.deleteMany({ where: { shop, customerId } });
       // Profile field answers live on the customer in Shopify (app metafields), so Shopify removes them with the customer.
       // Orders the merchant sent through the Orders API for this customer
       const email = typeof p?.customer?.email === "string" ? p.customer.email.toLowerCase() : null;
@@ -45,6 +47,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
         db.externalOrder.deleteMany({ where: { shop } }),
         db.apiUsage.deleteMany({ where: { shop } }),
         db.profileSettings.deleteMany({ where: { shop } }),
+        db.accountDeletionSettings.deleteMany({ where: { shop } }),
+        db.accountDeletion.deleteMany({ where: { shop } }),
         db.session.deleteMany({ where: { shop } }),
         db.shop.deleteMany({ where: { shop } }),
       ]);

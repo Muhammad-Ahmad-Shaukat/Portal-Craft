@@ -2,6 +2,8 @@
 export const requests = {
   title: "Solicitudes de clientes",
   subtitle: "Devoluciones, cambios y preguntas enviadas desde las páginas de cuenta de tus clientes",
+  deletionBanner: "Solicitudes de eliminación de cuenta pendientes: {count}",
+  deletionReview: "Revisar",
   status: {
     open: "Nueva",
     in_progress: "En curso",

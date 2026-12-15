@@ -47,6 +47,7 @@ export const plans = {
         "Inbox voor verzoeken in je beheeromgeving",
         "Klantprofielvelden (verjaardag, KvK-nummer…) opgeslagen in Shopify",
         "Profielvelden voor klanten (verjaardag, KvK-nummer…) opgeslagen in Shopify",
+        "Klanten kunnen hun account verwijderen vanaf hun profielpagina",
       ],
     },
     pro: {

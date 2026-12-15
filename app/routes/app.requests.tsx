@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import { useAppBridge } from "@shopify/app-bridge-react";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { useFetcher, useLoaderData, useSearchParams } from "@remix-run/react";
-import { Badge, BlockStack, Box, Button, Card, EmptyState, InlineStack, Page, Select, Tabs, Text } from "@shopify/polaris";
+import { useFetcher, useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import { Badge, Banner, BlockStack, Box, Button, Card, EmptyState, InlineStack, Page, Select, Tabs, Text } from "@shopify/polaris";
 import { authenticate } from "../shopify.server";
 import prisma from "../db.server";
 import { getShop } from "../models/shop.server";
@@ -20,7 +20,7 @@ const STATUSES = ["open", "in_progress", "resolved"];
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { session } = await authenticate.admin(request);
   const status = new URL(request.url).searchParams.get("status") || "open";
-  const [requests, counts, changes] = await Promise.all([
+  const [requests, counts, changes, deletions] = await Promise.all([
     prisma.supportRequest.findMany({
       where: { shop: session.shop, ...(status !== "all" ? { status } : {}) },
       orderBy: { createdAt: "desc" },
@@ -28,11 +28,14 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     }),
     prisma.supportRequest.groupBy({ by: ["status"], where: { shop: session.shop }, _count: true }),
     prisma.orderChange.findMany({ where: { shop: session.shop }, orderBy: { createdAt: "desc" }, take: 10 }),
+    // Account deletion requests live on their own screen; point to them from here
+    prisma.accountDeletion.count({ where: { shop: session.shop, status: { in: ["pending", "failed"] } } }),
   ]);
   return json({
     status,
     requests,
     changes,
+    deletions,
     counts: Object.fromEntries(counts.map((c) => [c.status, c._count])),
   });
 };
@@ -86,7 +89,8 @@ const orderAdminUrl = (gid: string) => `shopify:admin/orders/${gid.split("/").po
 const customerAdminUrl = (gid: string) => `shopify:admin/customers/${gid.split("/").pop()}`;
 
 export default function Requests() {
-  const { requests, counts, status, changes } = useLoaderData<typeof loader>();
+  const { requests, counts, status, changes, deletions } = useLoaderData<typeof loader>();
+  const navigate = useNavigate();
   const { t, lang } = useT();
   const [, setParams] = useSearchParams();
   const selected = Math.max(0, TABS.indexOf(status));
@@ -94,6 +98,13 @@ export default function Requests() {
   return (
     <Page title={t("requests.title")} subtitle={t("requests.subtitle")}>
       <BlockStack gap="400">
+        {deletions ? (
+          <Banner
+            tone="warning"
+            title={t("requests.deletionBanner", { count: deletions })}
+            action={{ content: t("requests.deletionReview"), onAction: () => navigate("/app/account-deletion") }}
+          />
+        ) : null}
         <Card padding="0">
           <Tabs
             tabs={TABS.map((id) => ({

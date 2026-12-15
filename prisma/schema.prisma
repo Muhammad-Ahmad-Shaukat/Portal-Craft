@@ -250,3 +250,33 @@ model ProfileSettings {
   fields    Json     @default("[]")
   updatedAt DateTime @updatedAt
 }
+
+/// Advance: customers can delete their account from the Profile page
+model AccountDeletionSettings {
+  shop            String   @id
+  enabled         Boolean  @default(false)
+  mode            String   @default("review") // review | automatic
+  blockOpenOrders Boolean  @default(true)
+  reviewB2b       Boolean  @default(true)
+  message         String   @default("")
+  updatedAt       DateTime @updatedAt
+}
+
+/// A customer's request to delete their account. Removed when Shopify sends customers/redact.
+model AccountDeletion {
+  id            String    @id @default(cuid())
+  shop          String
+  customerId    String
+  customerName  String?
+  customerEmail String?
+  reason        String    @default("")
+  /// pending (waiting for the merchant) | erasing (sent to Shopify) | declined | cancelled | failed
+  status        String    @default("pending")
+  note          String    @default("")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  decidedAt     DateTime?
+
+  @@index([shop, status])
+  @@index([shop, customerId])
+}

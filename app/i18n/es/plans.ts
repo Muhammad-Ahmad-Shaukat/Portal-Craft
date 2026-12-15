@@ -46,6 +46,7 @@ export const plans = {
         "Los clientes pueden cancelar o cambiar su dirección dentro de un plazo",
         "Bandeja de solicitudes en tu panel de control",
         "Campos de perfil del cliente (cumpleaños, n.º de empresa…) guardados en Shopify",
+        "Los clientes pueden eliminar su cuenta desde su página de perfil",
       ],
     },
     pro: {

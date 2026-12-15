@@ -2,6 +2,8 @@
 export const requests = {
   title: "Customer requests",
   subtitle: "Returns, exchanges and questions sent from your customers' account pages",
+  deletionBanner: "Account deletion requests waiting: {count}",
+  deletionReview: "Review",
   status: {
     open: "New",
     in_progress: "In progress",
