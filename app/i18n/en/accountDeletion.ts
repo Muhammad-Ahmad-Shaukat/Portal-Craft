@@ -25,6 +25,8 @@ export const accountDeletion = {
   blockOpenOrders: "Wait until open orders have arrived",
   blockOpenOrdersHelp:
     "Customers can't ask while one of their recent orders hasn't been fulfilled yet, so you can still reach them about it.",
+  hideB2b: "Hide it from B2B customers",
+  hideB2bHelp: "Customers who belong to a company don't see “Delete account” on their Profile page. Their accounts are usually managed by you.",
   reviewB2b: "Always review B2B customers",
   reviewB2bHelp:
     "Customers who belong to a company wait for your approval, even with automatic deletion.",
@@ -73,7 +75,7 @@ export const accountDeletion = {
   setup1: "Switch it on above and click Save.",
   setup2:
     "Click “Open the editor”. It opens at the AccountCraft: Delete account block.",
-  setup3: "Add the block to the Profile page, then click Save in the editor.",
+  setup3: "Add the block at the bottom of the Profile page (it starts there), then click Save in the editor.",
   openEditor: "Open the editor",
   howTitle: "How it works",
   how1: "Customers open their Profile page, click Delete account, and confirm in a short window. They can say why they're leaving if they want to.",

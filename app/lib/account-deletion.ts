@@ -10,6 +10,8 @@ export interface DeletionSettings {
   blockOpenOrders: boolean;
   /** Even in automatic mode, B2B (company) customers wait for the merchant */
   reviewB2b: boolean;
+  /** B2B (company) customers don't see "Delete account" at all */
+  hideB2b: boolean;
   /** Optional extra text shown above the delete button, e.g. what the store keeps */
   message: string;
 }
@@ -19,6 +21,7 @@ export const DEFAULT_DELETION_SETTINGS: DeletionSettings = {
   mode: "review",
   blockOpenOrders: true,
   reviewB2b: true,
+  hideB2b: false,
   message: "",
 };
 
@@ -52,6 +55,7 @@ export function cleanDeletionSettings(input: unknown): DeletionSettings {
     mode: o.mode === "automatic" ? "automatic" : "review",
     blockOpenOrders: o.blockOpenOrders !== false,
     reviewB2b: o.reviewB2b !== false,
+    hideB2b: o.hideB2b === true,
     message:
       typeof o.message === "string"
         ? o.message.trim().slice(0, DELETION_LIMITS.message)

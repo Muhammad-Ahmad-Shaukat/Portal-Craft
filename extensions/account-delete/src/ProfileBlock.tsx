@@ -185,13 +185,12 @@ function ProfileBlock() {
             ))}
           </s-select>
           <s-checkbox
+            label={tr("I understand this can't be undone.")}
             checked={confirmed}
             onChange={(e: any) =>
               setConfirmed(Boolean(e.currentTarget?.checked))
             }
-          >
-            {tr("I understand this can't be undone.")}
-          </s-checkbox>
+          />
           {err ? <s-banner tone="critical">{err}</s-banner> : null}
         </s-stack>
         <s-button

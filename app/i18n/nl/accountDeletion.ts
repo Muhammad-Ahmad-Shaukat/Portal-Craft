@@ -25,6 +25,8 @@ export const accountDeletion = {
   blockOpenOrders: "Wachten tot openstaande bestellingen zijn aangekomen",
   blockOpenOrdersHelp:
     "Klanten kunnen geen verzoek doen zolang een recente bestelling nog niet is verwerkt, zodat je ze er nog over kunt bereiken.",
+  hideB2b: "Verbergen voor B2B-klanten",
+  hideB2bHelp: "Klanten die bij een bedrijf horen zien „Account verwijderen” niet op hun profielpagina. Hun accounts beheer je meestal zelf.",
   reviewB2b: "B2B-klanten altijd zelf bekijken",
   reviewB2bHelp:
     "Klanten die bij een bedrijf horen wachten op je goedkeuring, ook bij automatisch verwijderen.",
@@ -74,7 +76,7 @@ export const accountDeletion = {
   setup2:
     "Klik op „Editor openen”. Die opent bij het blok AccountCraft: Delete account.",
   setup3:
-    "Voeg het blok toe aan de profielpagina en klik in de editor op Opslaan.",
+    "Voeg het blok onderaan de profielpagina toe (daar staat het standaard) en klik in de editor op Opslaan.",
   openEditor: "Editor openen",
   howTitle: "Zo werkt het",
   how1: "Klanten openen hun profielpagina, klikken op Account verwijderen en bevestigen in een klein venster. Als ze willen, kunnen ze aangeven waarom ze vertrekken.",

@@ -258,6 +258,7 @@ model AccountDeletionSettings {
   mode            String   @default("review") // review | automatic
   blockOpenOrders Boolean  @default(true)
   reviewB2b       Boolean  @default(true)
+  hideB2b         Boolean  @default(false)
   message         String   @default("")
   updatedAt       DateTime @updatedAt
 }

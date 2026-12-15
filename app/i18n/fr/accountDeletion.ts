@@ -26,6 +26,8 @@ export const accountDeletion = {
   blockOpenOrders: "Attendre l'arrivée des commandes en cours",
   blockOpenOrdersHelp:
     "Les clients ne peuvent pas faire de demande tant qu'une de leurs commandes récentes n'est pas expédiée, pour que vous puissiez encore les joindre à ce sujet.",
+  hideB2b: "Le masquer pour les clients B2B",
+  hideB2bHelp: "Les clients rattachés à une entreprise ne voient pas « Supprimer le compte » sur leur page Profil. Leurs comptes sont généralement gérés par vous.",
   reviewB2b: "Toujours examiner les clients B2B",
   reviewB2bHelp:
     "Les clients rattachés à une entreprise attendent votre accord, même avec la suppression automatique.",
@@ -75,7 +77,7 @@ export const accountDeletion = {
   setup2:
     "Cliquez sur « Ouvrir l'éditeur ». Il s'ouvre sur le bloc AccountCraft: Delete account.",
   setup3:
-    "Ajoutez le bloc à la page Profil, puis cliquez sur Enregistrer dans l'éditeur.",
+    "Ajoutez le bloc en bas de la page Profil (il y est placé par défaut), puis cliquez sur Enregistrer dans l'éditeur.",
   openEditor: "Ouvrir l'éditeur",
   howTitle: "Comment ça marche",
   how1: "Les clients ouvrent leur page Profil, cliquent sur Supprimer le compte et confirment dans une petite fenêtre. Ils peuvent indiquer pourquoi ils partent s'ils le souhaitent.",

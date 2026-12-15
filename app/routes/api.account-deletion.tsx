@@ -33,9 +33,12 @@ export const loader = async ({ request }: LoaderFunctionArgs) =>
         status: active.status === "erasing" ? "erasing" : "pending",
         requestedAt: active.createdAt,
       };
-    const check = settings.blockOpenOrders
-      ? await checkCustomer(admin, cid)
-      : null;
+    const check =
+      settings.blockOpenOrders || settings.hideB2b
+        ? await checkCustomer(admin, cid)
+        : null;
+    // Hidden from company customers: the Profile page shows nothing
+    if (check?.isB2b && settings.hideB2b) return { enabled: false };
     return {
       enabled: true,
       status: "none",
@@ -92,6 +95,8 @@ export const action = async ({ request }: ActionFunctionArgs) =>
     }
 
     const check = await checkCustomer(admin, cid);
+    if (check.isB2b && settings.hideB2b)
+      throw new HttpError(403, "This feature isn't available.");
     if (settings.blockOpenOrders && check.openOrders.length) {
       throw new HttpError(
         409,

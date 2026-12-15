@@ -3,6 +3,7 @@ api_version = "2026-10"
 [[extensions]]
 name = "AccountCraft: Delete account"
 handle = "account-delete"
+uid = "4f8f5889-699f-a889-367f-cccbf8cd7de11b2be0df"
 type = "ui_extension"
 
 # Adds a "Delete account" section to Shopify's Profile page (Advance plan).
@@ -10,6 +11,8 @@ type = "ui_extension"
 [[extensions.targeting]]
 module = "./src/ProfileBlock.tsx"
 target = "customer-account.profile.block.render"
+# Start at the lowest spot on the Profile page; merchants can still move it in the editor
+default_placement = "PROFILE2"
 
 [extensions.capabilities]
 network_access = true

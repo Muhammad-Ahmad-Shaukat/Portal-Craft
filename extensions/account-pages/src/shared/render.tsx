@@ -1645,14 +1645,13 @@ function ProfileFields({
         return (
           <s-checkbox
             key={f.key}
+            label={f.label}
             error={error}
             checked={value === "true"}
             onChange={(e: any) =>
               set(f.key, e.currentTarget.checked ? "true" : "false")
             }
-          >
-            {f.label}
-          </s-checkbox>
+          />
         );
       default:
         return (

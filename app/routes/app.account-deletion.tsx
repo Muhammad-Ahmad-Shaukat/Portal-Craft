@@ -345,10 +345,17 @@ export default function AccountDeletionPage() {
                   onChange={(v) => set("blockOpenOrders", v)}
                 />
                 <Checkbox
+                  label={t("accountDeletion.hideB2b")}
+                  helpText={t("accountDeletion.hideB2bHelp")}
+                  checked={form.hideB2b}
+                  disabled={locked}
+                  onChange={(v) => set("hideB2b", v)}
+                />
+                <Checkbox
                   label={t("accountDeletion.reviewB2b")}
                   helpText={t("accountDeletion.reviewB2bHelp")}
                   checked={form.reviewB2b}
-                  disabled={locked || form.mode === "review"}
+                  disabled={locked || form.mode === "review" || form.hideB2b}
                   onChange={(v) => set("reviewB2b", v)}
                 />
                 <TextField
