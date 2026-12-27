@@ -1,11 +1,11 @@
-# AccountCraft – ficha de la Shopify App Store (español)
+# PortalCraft – ficha de la Shopify App Store (español)
 
 Recuentos de caracteres calculados por código (cada carácter acentuado, emoji o viñeta cuenta como 1; los saltos de línea cuentan como 1).
 
 ## App name (≤30) — 30
-AccountCraft: Página de cuenta
+PortalCraft: Página de cuenta
 
-> "AccountCraft: Páginas de cuenta" tiene 31 caracteres y no cabe, así que se usa el singular. Alternativa: mantener el nombre en inglés "AccountCraft: Account Pages" (27).
+> "PortalCraft: Páginas de cuenta" (30) también cabe, si prefieres el plural. Alternativa: mantener el nombre en inglés "PortalCraft: Account Pages" (26).
 
 ## Subtitle (≤62) — 56
 Ofrece páginas de cuenta útiles y recibe menos consultas
@@ -16,7 +16,7 @@ Añade facturas, seguimiento de pedidos, ofertas y más a las cuentas de cliente
 ## App details (≤500) — 468
 (Plain paragraphs — Shopify doesn't display bullet lists here.)
 
-Da a tus clientes más motivos para iniciar sesión. AccountCraft añade páginas útiles a las nuevas cuentas de clientes de Shopify, para que tus clientes se ayuden solos.
+Da a tus clientes más motivos para iniciar sesión. PortalCraft añade páginas útiles a las nuevas cuentas de clientes de Shopify, para que tus clientes se ayuden solos.
 
 Pueden imprimir facturas, seguir pedidos y cancelarlos o corregir la dirección en el plazo que elijas. También ven ofertas exclusivas, su lista de deseos y un formulario de devoluciones.
 
@@ -37,13 +37,13 @@ Elige una plantilla, edítala con un clic y aparecerá sola en el menú de la cu
 5. (15) lista de deseos
 
 ## Title tag (≤60) — 56
-AccountCraft: Cuentas de cliente, facturas y seguimiento
+PortalCraft: Cuentas de cliente, facturas y seguimiento
 
 ## Meta description (≤160) — 154
 Añade facturas, seguimiento de pedidos, ofertas VIP, lista de deseos y devoluciones a las cuentas de clientes. Plantillas listas, sin código. Plan gratis.
 
 ## Image alt texts
-1. (91) AccountCraft añade facturas, seguimiento de pedidos y ofertas VIP a las cuentas de clientes
+1. (90) PortalCraft añade facturas, seguimiento de pedidos y ofertas VIP a las cuentas de clientes
 2. (88) Galería con 8 plantillas listas, como facturas, seguimiento de pedidos y lista de deseos
 3. (94) Editor de páginas con un clic mostrando un Centro de ayuda con ajustes de preguntas frecuentes
 4. (89) Cliente cambiando una dirección de envío dentro del plazo, junto a una factura imprimible

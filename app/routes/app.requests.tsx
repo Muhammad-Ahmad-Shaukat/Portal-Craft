@@ -146,7 +146,9 @@ export default function Requests() {
                         {r.reason}
                       </Text>
                     ) : null}
-                    <Text as="p">{r.message}</Text>
+                    <div className="ac-message">
+                      <Text as="p">{r.message}</Text>
+                    </div>
                     <InlineStack gap="300" blockAlign="end">
                       <StatusPicker id={r.id} status={r.status} />
                       {r.customerEmail ? (

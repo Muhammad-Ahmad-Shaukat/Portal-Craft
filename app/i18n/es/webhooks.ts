@@ -17,7 +17,7 @@ export const webhooks = {
   secret: {
     title: "Clave de firma",
     description:
-      "Cada llamada se firma con esta clave para que tu sistema pueda comprobar que de verdad viene de AccountCraft. Mantenla en privado.",
+      "Cada llamada se firma con esta clave para que tu sistema pueda comprobar que de verdad viene de PortalCraft. Mantenla en privado.",
     label: "Clave",
     copy: "Copiar",
     copied: "Clave copiada",
@@ -66,9 +66,9 @@ export const webhooks = {
     description: "Cómo son las llamadas y cómo comprobar la firma.",
     headers: "Cada llamada es un POST con un cuerpo JSON y estos encabezados:",
     body: "El cuerpo contiene topic, shop, sent_at, test y order. El pedido usa el formato estándar del webhook de pedidos de Shopify.",
-    verify: "Para comprobar una llamada, calcula un HMAC-SHA256 del cuerpo sin procesar con tu clave, codifícalo en base64 y compáralo con X-AccountCraft-Hmac-Sha256.",
+    verify: "Para comprobar una llamada, calcula un HMAC-SHA256 del cuerpo sin procesar con tu clave, codifícalo en base64 y compáralo con X-PortalCraft-Hmac-Sha256.",
     retries:
-      "Si tu servidor no responde con un estado 2xx en 4 segundos, lo intentamos de nuevo tras unos 5, 15 y 30 minutos, y después con menos frecuencia durante hasta 2 días. Los pedidos que sigan fallando aparecen en Cola, donde puedes volver a enviarlos. En casos poco frecuentes, el mismo pedido puede llegar dos veces; usa X-AccountCraft-Webhook-Id para ignorar repeticiones.",
+      "Si tu servidor no responde con un estado 2xx en 4 segundos, lo intentamos de nuevo tras unos 5, 15 y 30 minutos, y después con menos frecuencia durante hasta 2 días. Los pedidos que sigan fallando aparecen en Cola, donde puedes volver a enviarlos. En casos poco frecuentes, el mismo pedido puede llegar dos veces; usa X-PortalCraft-Webhook-Id para ignorar repeticiones.",
     sampleTitle: "Ejemplo de contenido",
     sampleNote: "Los pedidos reales incluyen el contenido completo del pedido de Shopify, así que recibirás más campos que aquí. Las llamadas de prueba llevan \"test\": true.",
     verifyTitle: "Comprobar la firma",

@@ -69,7 +69,7 @@ export const PLANS: Record<PlanId, PlanDef> = {
       "Everything in Advance",
       "Show deals only to tagged customers (e.g. VIP, Wholesale)",
       "Schedule deals with start and end dates",
-      "Remove the small “Powered by AccountCraft” note",
+      "Remove the small “Powered by PortalCraft” note",
       "Priority support",
     ],
   },

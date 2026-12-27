@@ -1,9 +1,9 @@
-# AccountCraft — Shopify App Store listing (Nederlands / nl)
+# PortalCraft — Shopify App Store listing (Nederlands / nl)
 
 Character counts are in brackets (limit after the slash).
 
 ## App name (29/30)
-AccountCraft: Accountpagina's
+PortalCraft: Accountpagina's
 
 ## Subtitle (≤62) — 59
 Geef klanten handige accountpagina's en krijg minder vragen
@@ -14,7 +14,7 @@ Voeg facturen, track & trace, aanbiedingen en meer toe aan klantaccounts — zon
 ## App details (≤500) — 446
 (Plain paragraphs — Shopify doesn't display bullet lists here.)
 
-AccountCraft voegt handige pagina's toe aan de nieuwe klantaccounts van Shopify, zodat shoppers zichzelf helpen en je inbox rustig blijft.
+PortalCraft voegt handige pagina's toe aan de nieuwe klantaccounts van Shopify, zodat shoppers zichzelf helpen en je inbox rustig blijft.
 
 Klanten printen facturen, volgen bestellingen en annuleren of wijzigen het adres binnen de tijd die jij kiest. Ze zien ook exclusieve aanbiedingen, hun verlanglijst en een retourformulier.
 
@@ -35,13 +35,13 @@ Kies een template, pas het met één klik aan en het verschijnt vanzelf in het a
 5. (12) verlanglijst
 
 ## Title tag (60/60)
-AccountCraft: Klantaccountpagina's, facturen & track & trace
+PortalCraft: Klantaccountpagina's, facturen & track & trace
 
 ## Meta description (152/160)
 Voeg facturen, track & trace, VIP-deals, verlanglijsten en retouren toe aan klantaccountpagina's. Kant-en-klare templates, geen code. Gratis abonnement.
 
 ## Image alt texts
-1. (91) AccountCraft voegt facturen, track & trace en VIP-aanbiedingen toe aan klantaccountpagina's
+1. (90) PortalCraft voegt facturen, track & trace en VIP-aanbiedingen toe aan klantaccountpagina's
 2. (95) Templategalerij met 8 kant-en-klare pagina's, waaronder facturen, track & trace en verlanglijst
 3. (102) Paginabouwer met klik-om-te-bewerken: een pagina Helpcentrum met instellingen voor veelgestelde vragen
 4. (81) Klant wijzigt een bezorgadres binnen de tijdslimiet, naast een afdrukbare factuur

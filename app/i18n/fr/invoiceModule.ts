@@ -90,7 +90,7 @@ export const invoiceModule = {
     title: "Où sont vos commandes ?",
     description: "Choisissez d'où viennent les commandes du tableau de factures de vos clients. Cochez une ou plusieurs options : vos clients verront alors toutes leurs commandes ensemble, des plus récentes aux plus anciennes.",
     default: "Par défaut",
-    usesApi: "Envoyé par votre système à AccountCraft",
+    usesApi: "Envoyé par votre système à PortalCraft",
     combined: "Vos clients verront leurs commandes Shopify et celles envoyées par votre système dans une seule liste, des plus récentes aux plus anciennes. Une seule clé API et une seule adresse gèrent les deux types de commandes envoyées ; l'en-tête X-Order-Type les distingue.",
     unsaved: "Enregistrez pour appliquer ce choix. Vos clients verront alors les commandes de la nouvelle source.",
     shopify: {
@@ -99,19 +99,19 @@ export const invoiceModule = {
     },
     external_products: {
       label: "Commandes hors de Shopify, produits dans Shopify",
-      help: "Votre système (ERP, caisse, portail B2B…) nous envoie chaque commande. Les articles renvoient à vos produits Shopify par ID de variante, SKU ou ID de produit, et nous complétons les noms et prix depuis Shopify. Enregistré dans AccountCraft, pas dans Shopify.",
+      help: "Votre système (ERP, caisse, portail B2B…) nous envoie chaque commande. Les articles renvoient à vos produits Shopify par ID de variante, SKU ou ID de produit, et nous complétons les noms et prix depuis Shopify. Enregistré dans PortalCraft, pas dans Shopify.",
     },
     external: {
       label: "Commandes et produits hors de Shopify",
-      help: "Votre système envoie des commandes complètes, avec le nom et le prix de chaque article. Enregistré dans AccountCraft, pas dans Shopify.",
+      help: "Votre système envoie des commandes complètes, avec le nom et le prix de chaque article. Enregistré dans PortalCraft, pas dans Shopify.",
     },
   },
   orders: {
-    title: "API Commandes AccountCraft",
+    title: "API Commandes PortalCraft",
     description: {
-      external_products: "Envoyez les commandes depuis votre propre système. Les articles doivent être des produits Shopify. Les commandes sont enregistrées par AccountCraft et affichées dans le tableau de factures de vos clients.",
-      external: "Envoyez des commandes complètes depuis votre propre système. Les commandes sont enregistrées par AccountCraft et affichées dans le tableau de factures de vos clients.",
-      mixed: "Envoyez des commandes depuis votre propre système, avec des produits Shopify, vos propres produits, ou les deux. Les commandes sont enregistrées par AccountCraft et affichées dans le tableau de factures de vos clients.",
+      external_products: "Envoyez les commandes depuis votre propre système. Les articles doivent être des produits Shopify. Les commandes sont enregistrées par PortalCraft et affichées dans le tableau de factures de vos clients.",
+      external: "Envoyez des commandes complètes depuis votre propre système. Les commandes sont enregistrées par PortalCraft et affichées dans le tableau de factures de vos clients.",
+      mixed: "Envoyez des commandes depuis votre propre système, avec des produits Shopify, vos propres produits, ou les deux. Les commandes sont enregistrées par PortalCraft et affichées dans le tableau de factures de vos clients.",
     },
     needKey: "Créez d'abord une clé API dans la section API des champs ci-dessus. La même clé fonctionne pour les deux API.",
     importantTitle: "Important avant de commencer",

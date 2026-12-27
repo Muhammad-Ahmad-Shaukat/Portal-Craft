@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useFetcher } from "@remix-run/react";
-import { Badge, BlockStack, Box, Button, Card, Icon, InlineStack, Text } from "@shopify/polaris";
+import { Badge, BlockStack, Button, Card, Icon, InlineStack, Text } from "@shopify/polaris";
 import { CheckCircleIcon, ExternalIcon, RefreshIcon } from "@shopify/polaris-icons";
 import { useAppBridge } from "@shopify/app-bridge-react";
 import { useT } from "../i18n/react";
@@ -9,7 +9,7 @@ const DONE_KEY = "acct-editor-added";
 
 /**
  * The whole "show it to customers" setup in one place:
- * 1. (once) open the editor at AccountCraft → merchant clicks Add, then Save
+ * 1. (once) open the editor at PortalCraft → merchant clicks Add, then Save
  * 2. automatic: live pages are kept in the customer account menu with their real names
  */
 export function AccountSetupCard({ compact = false }: { compact?: boolean }) {
@@ -78,7 +78,12 @@ export function AccountSetupCard({ compact = false }: { compact?: boolean }) {
                 {t("setup.openEditor")}
               </Button>
             ) : null}
-            <Button variant="plain" icon={RefreshIcon} loading={sync.state !== "idle"} onClick={() => sync.submit({}, { method: "post", action: "/app/menu" })}>
+            <Button
+              variant="plain"
+              icon={RefreshIcon}
+              loading={sync.state !== "idle"}
+              onClick={() => sync.submit({}, { method: "post", action: "/app/menu" })}
+            >
               {t("setup.syncNow")}
             </Button>
           </InlineStack>
@@ -99,12 +104,7 @@ export function AccountSetupCard({ compact = false }: { compact?: boolean }) {
           </Text>
         </BlockStack>
 
-        <Step
-          n={1}
-          done={editorDone}
-          title={t("setup.steps.addApp.title")}
-          body={t("setup.steps.addApp.body")}
-        >
+        <Step n={1} done={editorDone} title={t("setup.steps.addApp.title")} body={t("setup.steps.addApp.body")}>
           <InlineStack gap="200" blockAlign="center">
             <Button variant={editorDone ? "secondary" : "primary"} icon={ExternalIcon} onClick={openEditor} loading={link.state !== "idle"}>
               {editorDone ? t("setup.openEditorAgain") : t("setup.openEditor")}
@@ -117,15 +117,14 @@ export function AccountSetupCard({ compact = false }: { compact?: boolean }) {
           </InlineStack>
         </Step>
 
-        <Step
-          n={2}
-          done={editorDone}
-          auto
-          title={t("setup.steps.menu.title")}
-          body={t("setup.steps.menu.body")}
-        >
+        <Step n={2} done={editorDone} auto title={t("setup.steps.menu.title")} body={t("setup.steps.menu.body")}>
           <InlineStack>
-            <Button variant="plain" icon={RefreshIcon} loading={sync.state !== "idle"} onClick={() => sync.submit({}, { method: "post", action: "/app/menu" })}>
+            <Button
+              variant="plain"
+              icon={RefreshIcon}
+              loading={sync.state !== "idle"}
+              onClick={() => sync.submit({}, { method: "post", action: "/app/menu" })}
+            >
               {t("setup.syncNow")}
             </Button>
           </InlineStack>
@@ -152,41 +151,22 @@ function Step({
 }) {
   const { t } = useT();
   return (
-    <Box padding="400" borderRadius="300" background={done ? "bg-surface-success" : "bg-surface-secondary"}>
-      <InlineStack gap="300" wrap={false} blockAlign="start">
-        <Box minWidth="28px">
-          {done ? (
-            <Icon source={CheckCircleIcon} tone="success" />
-          ) : (
-            <div
-              style={{
-                width: 24,
-                height: 24,
-                borderRadius: 99,
-                border: "2px solid #8a8a8a",
-                display: "grid",
-                placeItems: "center",
-                fontSize: 12,
-                fontWeight: 700,
-              }}
-            >
-              {n}
-            </div>
-          )}
-        </Box>
-        <BlockStack gap="200">
-          <InlineStack gap="200" blockAlign="center">
-            <Text as="h3" variant="headingSm">
-              {title}
-            </Text>
-            {auto ? <Badge tone="success">{t("setup.automatic")}</Badge> : null}
-          </InlineStack>
-          <Text as="p" tone="subdued">
-            {body}
+    <div className="ac-step" data-done={done}>
+      <div className="ac-step__mark">
+        {done ? <Icon source={CheckCircleIcon} tone="success" /> : <div className="ac-step__number">{n}</div>}
+      </div>
+      <BlockStack gap="200">
+        <InlineStack gap="200" blockAlign="center">
+          <Text as="h3" variant="headingSm">
+            {title}
           </Text>
-          {children}
-        </BlockStack>
-      </InlineStack>
-    </Box>
+          {auto ? <Badge tone="success">{t("setup.automatic")}</Badge> : null}
+        </InlineStack>
+        <Text as="p" tone="subdued">
+          {body}
+        </Text>
+        {children}
+      </BlockStack>
+    </div>
   );
 }

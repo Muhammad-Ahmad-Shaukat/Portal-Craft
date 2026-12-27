@@ -7,10 +7,8 @@ import {
   Badge,
   Banner,
   BlockStack,
-  Box,
   Button,
   Card,
-  Icon,
   InlineStack,
   EmptyState,
   Modal,
@@ -37,7 +35,7 @@ import {
 import { slotName } from "../lib/slots";
 import { TEMPLATES } from "../lib/catalog";
 import { PLANS, formatLimit, type PlanId } from "../lib/plans";
-import { iconFor } from "../components/icons";
+import { IconTile } from "../components/IconTile";
 import { AccountSetupCard } from "../components/AccountSetupCard";
 import { makeT } from "../i18n/core";
 import { adminLang } from "../i18n/server";
@@ -192,31 +190,21 @@ export default function PagesIndex() {
           </Card>
         ) : (
           <Card padding="0">
-            {visible.map((p, i) => {
+            {visible.map((p) => {
               const tpl = TEMPLATES.find((x) => x.id === p.template); // icon only
               const inMenu = p.published && !p.overLimit && p.slot >= 1;
               return (
-                <Box key={p.id} padding="400" borderBlockStartWidth={i ? "025" : "0"} borderColor="border">
+                <div key={p.id} className="ac-row">
                   <InlineStack align="space-between" blockAlign="center" gap="400">
                     <button
                       type="button"
                       onClick={() => navigate(`/app/pages/${p.id}`)}
-                      style={{
-                        all: "unset",
-                        cursor: "pointer",
-                        flex: 1,
-                        minWidth: 220,
-                        display: "flex",
-                        justifyContent: "flex-start",
-                        textAlign: "left",
-                      }}
+                      className="ac-plain ac-plain--grow"
                     >
-                      <InlineStack gap="300" blockAlign="center" wrap={false}>
-                        <Box background="bg-fill-info-secondary" borderRadius="200" padding="200">
-                          <Icon source={iconFor(tpl?.icon ?? "page")} tone="info" />
-                        </Box>
+                      <InlineStack gap="300" align="start" blockAlign="center" wrap={false}>
+                        <IconTile icon={tpl?.icon ?? "page"} />
                         <BlockStack gap="100">
-                          <InlineStack gap="200" blockAlign="center">
+                          <InlineStack gap="200" align="start" blockAlign="center">
                             <Text as="span" variant="headingSm">
                               {p.title}
                             </Text>
@@ -262,12 +250,12 @@ export default function PagesIndex() {
                           onClick={() => setToDelete(p)}
                         />
                       </Tooltip>
-                      <Button variant="primary" icon={EditIcon} onClick={() => navigate(`/app/pages/${p.id}`)}>
+                      <Button icon={EditIcon} onClick={() => navigate(`/app/pages/${p.id}`)}>
                         {t("common.edit")}
                       </Button>
                     </InlineStack>
                   </InlineStack>
-                </Box>
+                </div>
               );
             })}
           </Card>

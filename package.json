@@ -1,5 +1,5 @@
 {
-  "name": "account-page-customization",
+  "name": "portalcraft",
   "private": true,
   "scripts": {
     "build": "prisma generate && remix vite:build",

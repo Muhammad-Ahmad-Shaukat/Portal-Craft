@@ -1,0 +1,161 @@
+/* PortalCraft admin look: a thin layer on top of Polaris.
+   Colours match the App Store listing (branding/shots.css). Everything else uses Polaris tokens. */
+:root {
+  --ac-violet: #5b3df5;
+  --ac-violet-soft: #ece8ff;
+  --ac-violet-line: #d9d1ff;
+}
+
+/* ---------- Coloured icon squares ---------- */
+.ac-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--p-border-radius-200);
+  background: var(--ac-violet-soft);
+  color: var(--ac-violet);
+}
+.ac-icon[data-size="large"] { width: 44px; height: 44px; border-radius: var(--p-border-radius-300); }
+.ac-icon[data-size="small"] { width: 32px; height: 32px; }
+.ac-icon[data-color="blue"] { background: #e0f0ff; color: #00629b; }
+.ac-icon[data-color="amber"] { background: #fff1c7; color: #7d5700; }
+.ac-icon[data-color="pink"] { background: #ffe4ea; color: #b8264c; }
+.ac-icon[data-color="green"] { background: #e0f6e8; color: #0c6b3a; }
+.ac-icon[data-color="grey"] { background: var(--p-color-bg-fill-secondary); color: var(--p-color-icon-secondary); }
+
+/* ---------- Home header ---------- */
+.ac-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid var(--ac-violet-line);
+  border-radius: 16px;
+  background: linear-gradient(120deg, #e9e4ff 0%, #f6f4ff 55%, #fff 100%);
+}
+.ac-hero__logo { width: 56px; height: 56px; border-radius: 14px; flex: 0 0 auto; }
+.ac-hero__text { flex: 1 1 320px; min-width: 0; }
+.ac-hero__side { flex: 0 0 180px; }
+
+/* ---------- Cards that stretch to the tallest in their row, with the action at the bottom ---------- */
+.ac-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--p-color-bg-surface);
+  border: 1px solid var(--p-color-border-secondary);
+  border-radius: var(--p-border-radius-300);
+  box-shadow: var(--p-shadow-100);
+}
+.ac-card__foot { margin-top: auto; padding-top: 4px; }
+.ac-stat__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* ---------- Clickable cards ---------- */
+.ac-tile {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: var(--p-color-bg-surface);
+  border: 1px solid var(--p-color-border);
+  border-radius: var(--p-border-radius-300);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+.ac-tile[data-row] { flex-direction: row; align-items: flex-start; padding: 12px; }
+.ac-tile:hover:not(:disabled) { border-color: var(--ac-violet); box-shadow: 0 4px 14px rgba(91, 61, 245, 0.12); }
+.ac-tile:disabled { cursor: wait; }
+.ac-tile:disabled:not([aria-busy="true"]) { opacity: 0.5; }
+.ac-tile__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; }
+
+/* ---------- Rows and plain buttons ---------- */
+.ac-row { padding: 16px; transition: background-color 0.12s ease; }
+.ac-row + .ac-row { border-top: 1px solid var(--p-color-border-secondary); }
+.ac-row:hover { background: var(--p-color-bg-surface-hover); }
+.ac-plain {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ac-plain--grow { display: flex; justify-content: flex-start; flex: 1; min-width: 220px; }
+.ac-plain--block { display: block; width: 100%; }
+
+.ac-tile:focus-visible,
+.ac-plain:focus-visible,
+.ac-toc:focus-visible {
+  outline: 2px solid var(--p-color-border-focus);
+  outline-offset: 2px;
+  border-radius: var(--p-border-radius-200);
+}
+.ac-tile:focus-visible { border-radius: var(--p-border-radius-300); }
+
+/* ---------- Setup steps ---------- */
+.ac-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px;
+  border: 1px solid var(--p-color-border-secondary);
+  border-radius: var(--p-border-radius-300);
+}
+.ac-step[data-done="true"] { background: var(--p-color-bg-surface-success); border-color: transparent; }
+.ac-step__mark { flex: 0 0 24px; }
+.ac-step__number {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ac-violet);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* ---------- Customer message in Requests ---------- */
+.ac-message {
+  padding: 12px 14px;
+  border-radius: var(--p-border-radius-200);
+  background: var(--p-color-bg-surface-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- User guide contents ---------- */
+.ac-toc {
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--p-border-radius-200);
+  background: none;
+  font: inherit;
+  color: var(--p-color-text);
+  text-align: left;
+  cursor: pointer;
+}
+.ac-toc:hover { background: var(--ac-violet-soft); color: #3d20d6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-tile, .ac-row { transition: none; }
+}

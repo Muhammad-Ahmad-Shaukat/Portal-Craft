@@ -57,7 +57,7 @@ export const plans = {
         "Alles uit Advance",
         "Toon aanbiedingen alleen aan klanten met een tag (bijv. VIP, Groothandel)",
         "Plan aanbiedingen in met een start- en einddatum",
-        "Verwijder het kleine label “Powered by AccountCraft”",
+        "Verwijder het kleine label “Powered by PortalCraft”",
         "Support met voorrang",
       ],
     },

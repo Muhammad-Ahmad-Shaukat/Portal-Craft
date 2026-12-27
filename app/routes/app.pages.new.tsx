@@ -1,7 +1,7 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "@remix-run/node";
 import { json, redirect } from "@remix-run/node";
 import { useFetcher, useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
-import { Badge, Banner, BlockStack, Box, Button, Card, Icon, InlineGrid, InlineStack, Page, Text } from "@shopify/polaris";
+import { Badge, Banner, BlockStack, Button, InlineGrid, InlineStack, Page, Text } from "@shopify/polaris";
 import { LockIcon, PlusIcon } from "@shopify/polaris-icons";
 import { authenticate } from "../shopify.server";
 import { syncCustomerMenus } from "../lib/navigation.server";
@@ -10,7 +10,7 @@ import { getShop } from "../models/shop.server";
 import { createPage, LimitError } from "../models/pages.server";
 import { localizedBlockMap, localizedTemplates } from "../lib/catalog";
 import { PLANS, hasPlan, type PlanId } from "../lib/plans";
-import { iconFor } from "../components/icons";
+import { IconTile } from "../components/IconTile";
 import { slotName } from "../lib/slots";
 import { useT } from "../i18n/react";
 
@@ -52,7 +52,7 @@ export default function NewPage() {
   // Which template is being created right now ("" = blank page), so only that button spins
   const pending = busy ? String(fetcher.formData?.get("template") ?? "") : null;
 
-  // Coming from an empty menu link row ("Add a page" next to AccountCraft page N) keeps that link
+  // Coming from an empty menu link row ("Add a page" next to PortalCraft page N) keeps that link
   const [params] = useSearchParams();
   const slot = params.get("slot") || "";
   const create = (template: string) => fetcher.submit({ template, slot }, { method: "post" });
@@ -83,33 +83,34 @@ export default function NewPage() {
           {templates.map((tpl) => {
             const locked = !hasPlan(plan, tpl.minPlan);
             return (
-              <Card key={tpl.id}>
-                <BlockStack gap="300">
-                  <InlineStack align="space-between" blockAlign="start">
-                    <Box background="bg-fill-info-secondary" borderRadius="300" padding="300">
-                      <Icon source={iconFor(tpl.icon)} tone="info" />
-                    </Box>
-                    {locked ? (
-                      <Badge tone="info" icon={LockIcon}>
-                        {t("newPage.planBadge", { plan: PLANS[tpl.minPlan].name })}
-                      </Badge>
-                    ) : null}
-                  </InlineStack>
-                  <BlockStack gap="100">
-                    <Text as="h3" variant="headingMd">
-                      {tpl.name}
-                    </Text>
-                    <Text as="p" tone="subdued">
-                      {tpl.description}
-                    </Text>
-                  </BlockStack>
-                  <Text as="p" variant="bodySm" tone="subdued">
-                    {t("newPage.includes", { blocks: tpl.blocks.map((b) => blockMap[b.type]?.name).join(", ") })}
-                  </Text>
+              <div key={tpl.id} className="ac-card">
+                <InlineStack align="space-between" blockAlign="start">
+                  <IconTile icon={tpl.icon} size="large" />
                   {locked ? (
-                    <Button onClick={() => navigate("/app/plans")}>{t("newPage.upgradeToUse")}</Button>
+                    <Badge tone="info" icon={LockIcon}>
+                      {t("newPage.planBadge", { plan: PLANS[tpl.minPlan].name })}
+                    </Badge>
+                  ) : null}
+                </InlineStack>
+                <BlockStack gap="100">
+                  <Text as="h3" variant="headingMd">
+                    {tpl.name}
+                  </Text>
+                  <Text as="p" tone="subdued">
+                    {tpl.description}
+                  </Text>
+                </BlockStack>
+                <Text as="p" variant="bodySm" tone="subdued">
+                  {t("newPage.includes", { blocks: tpl.blocks.map((b) => blockMap[b.type]?.name).join(", ") })}
+                </Text>
+                <div className="ac-card__foot">
+                  {locked ? (
+                    <Button fullWidth onClick={() => navigate("/app/plans")}>
+                      {t("newPage.upgradeToUse")}
+                    </Button>
                   ) : (
                     <Button
+                      fullWidth
                       variant="primary"
                       disabled={atLimit || (busy && pending !== tpl.id)}
                       loading={pending === tpl.id}
@@ -118,28 +119,31 @@ export default function NewPage() {
                       {t("newPage.useTemplate")}
                     </Button>
                   )}
-                </BlockStack>
-              </Card>
+                </div>
+              </div>
             );
           })}
-          <Card>
-            <BlockStack gap="300">
-              <Box background="bg-fill-secondary" borderRadius="300" padding="300" width="48px">
-                <Icon source={PlusIcon} />
-              </Box>
-              <BlockStack gap="100">
-                <Text as="h3" variant="headingMd">
-                  {t("newPage.blank.title")}
-                </Text>
-                <Text as="p" tone="subdued">
-                  {t("newPage.blank.body")}
-                </Text>
-              </BlockStack>
-              <Button disabled={atLimit || (busy && pending !== "")} loading={pending === ""} onClick={() => create("")}>
+          <div className="ac-card">
+            <IconTile icon="page" source={PlusIcon} color="grey" size="large" />
+            <BlockStack gap="100">
+              <Text as="h3" variant="headingMd">
+                {t("newPage.blank.title")}
+              </Text>
+              <Text as="p" tone="subdued">
+                {t("newPage.blank.body")}
+              </Text>
+            </BlockStack>
+            <div className="ac-card__foot">
+              <Button
+                fullWidth
+                disabled={atLimit || (busy && pending !== "")}
+                loading={pending === ""}
+                onClick={() => create("")}
+              >
                 {t("newPage.blank.action")}
               </Button>
-            </BlockStack>
-          </Card>
+            </div>
+          </div>
         </InlineGrid>
       </BlockStack>
     </Page>

@@ -8,7 +8,7 @@ export const accountDeletion = {
   seePlans: "Abonnementen bekijken",
   scopeTitle: "Nog één stap: keur de nieuwe toestemming goed",
   scopeBody:
-    "Om klantgegevens te verwijderen heeft Shopify je akkoord nodig voor een nieuwe toestemming. Open AccountCraft vanuit je lijst met apps en keur de update goed wanneer Shopify erom vraagt. Tot die tijd kun je verzoeken ontvangen, maar niet goedkeuren.",
+    "Om klantgegevens te verwijderen heeft Shopify je akkoord nodig voor een nieuwe toestemming. Open PortalCraft vanuit je lijst met apps en keur de update goed wanneer Shopify erom vraagt. Tot die tijd kun je verzoeken ontvangen, maar niet goedkeuren.",
   settingsTitle: "Instellingen",
   enabled: "„Account verwijderen” tonen op de profielpagina",
   enabledHelp:
@@ -74,12 +74,12 @@ export const accountDeletion = {
   setupTitle: "Toevoegen aan de profielpagina",
   setup1: "Zet het hierboven aan en klik op Opslaan.",
   setup2:
-    "Klik op „Editor openen”. Die opent bij het blok AccountCraft: Delete account.",
+    "Klik op „Editor openen”. Die opent bij het blok PortalCraft: Delete account.",
   setup3:
     "Voeg het blok onderaan de profielpagina toe (daar staat het standaard) en klik in de editor op Opslaan.",
   openEditor: "Editor openen",
   howTitle: "Zo werkt het",
   how1: "Klanten openen hun profielpagina, klikken op Account verwijderen en bevestigen in een klein venster. Als ze willen, kunnen ze aangeven waarom ze vertrekken.",
-  how2: "AccountCraft vraagt Shopify de gegevens van de klant te wissen. Shopify voert het verwijderen uit, en AccountCraft wist zijn eigen kopie (verlanglijst, verzoeken) zodra Shopify dat bevestigt.",
+  how2: "PortalCraft vraagt Shopify de gegevens van de klant te wissen. Shopify voert het verwijderen uit, en PortalCraft wist zijn eigen kopie (verlanglijst, verzoeken) zodra Shopify dat bevestigt.",
   how3: "Dit helpt bij privacywetten zoals de AVG, maar het is geen juridisch advies. Controleer wat je winkel moet bewaren.",
 };

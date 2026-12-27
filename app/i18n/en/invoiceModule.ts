@@ -90,7 +90,7 @@ export const invoiceModule = {
     title: "Where are your orders?",
     description: "Choose where the orders in your customers' invoice table come from. Tick one or more: with several, customers see all their orders together, newest first.",
     default: "Default",
-    usesApi: "Sent by your system to AccountCraft",
+    usesApi: "Sent by your system to PortalCraft",
     combined: "Customers will see their Shopify orders and the orders your system sends together in one list, newest first. One API key and one address handle both kinds of order you send; the X-Order-Type header tells them apart.",
     unsaved: "Save to apply this choice. Customers will then see orders from the new source.",
     shopify: {
@@ -99,19 +99,19 @@ export const invoiceModule = {
     },
     external_products: {
       label: "Orders are outside Shopify, products are in Shopify",
-      help: "Your system (ERP, POS, B2B portal…) sends each order to us. Items point to your Shopify products by variant ID, SKU or product ID, and we fill in the names and prices from Shopify. Saved in AccountCraft, not in Shopify.",
+      help: "Your system (ERP, POS, B2B portal…) sends each order to us. Items point to your Shopify products by variant ID, SKU or product ID, and we fill in the names and prices from Shopify. Saved in PortalCraft, not in Shopify.",
     },
     external: {
       label: "Orders and products are both outside Shopify",
-      help: "Your system sends complete orders, including each item's name and price. Saved in AccountCraft, not in Shopify.",
+      help: "Your system sends complete orders, including each item's name and price. Saved in PortalCraft, not in Shopify.",
     },
   },
   orders: {
-    title: "AccountCraft Orders API",
+    title: "PortalCraft Orders API",
     description: {
-      external_products: "Send orders from your own system. Items must be Shopify products. Orders are saved by AccountCraft and shown in your customers' invoice table.",
-      external: "Send complete orders from your own system. Orders are saved by AccountCraft and shown in your customers' invoice table.",
-      mixed: "Send orders from your own system, with Shopify products, your own products, or both. Orders are saved by AccountCraft and shown in your customers' invoice table.",
+      external_products: "Send orders from your own system. Items must be Shopify products. Orders are saved by PortalCraft and shown in your customers' invoice table.",
+      external: "Send complete orders from your own system. Orders are saved by PortalCraft and shown in your customers' invoice table.",
+      mixed: "Send orders from your own system, with Shopify products, your own products, or both. Orders are saved by PortalCraft and shown in your customers' invoice table.",
     },
     needKey: "Create an API key in the Fields API section above first. The same key works for both APIs.",
     importantTitle: "Important before you start",

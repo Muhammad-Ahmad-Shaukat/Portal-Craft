@@ -83,7 +83,7 @@ const hashKey = (key: string) => crypto.createHash("sha256").update(key, "utf8")
 
 /** Creates a new API key (the old one stops working). Returns the key; only its hash is stored. */
 export async function rotateApiKey(shop: string) {
-  const key = "acik_" + crypto.randomBytes(24).toString("hex");
+  const key = "pcik_" + crypto.randomBytes(24).toString("hex");
   await prisma.invoiceSettings.upsert({
     where: { shop },
     create: { shop, apiKeyHash: hashKey(key), apiKeyHint: key.slice(-4) },

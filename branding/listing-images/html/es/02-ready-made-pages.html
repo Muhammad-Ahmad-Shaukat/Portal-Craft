@@ -1,0 +1,95 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16123a;--muted:#6b6790;--line:#e9e6f5;--violet:#5b3df5;--gold:#ffb21e;--blue:#005bd3;--ca-line:#dedede;--ca-muted:#6d7175}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:900px;overflow:hidden}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#fff;position:relative;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1000px 650px at 8% 0%,#8a6bff 0%,rgba(138,107,255,0) 60%),radial-gradient(900px 700px at 100% 100%,#2a14b8 0%,rgba(42,20,184,0) 60%),linear-gradient(135deg,#5536f0 0%,#3d20d6 55%,#2b16a8 100%)}
+.glow{position:absolute;border-radius:50%;filter:blur(80px);opacity:.35}
+.head{position:absolute;left:90px;top:44px;right:90px;display:flex;justify-content:space-between;align-items:flex-start;gap:40px}
+.head h1{font-size:44px;line-height:1.08;font-weight:800;letter-spacing:-.03em}
+.head h1 em,.hero h1 em{font-style:normal;color:var(--gold)}
+.head p{font-size:19px;color:rgba(255,255,255,.86);margin-top:12px;max-width:1080px;line-height:1.4}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;white-space:nowrap;padding-top:6px}
+.brand img{width:46px;height:46px;border-radius:12px}
+.win{position:absolute;background:#fff;color:#303030;border-radius:20px 20px 0 0;box-shadow:0 40px 90px rgba(12,5,70,.45);overflow:hidden}
+.bar{height:42px;background:#f6f6f7;border-bottom:1px solid #e3e3e3;display:flex;align-items:center;gap:8px;padding:0 18px}
+.dot{width:11px;height:11px;border-radius:50%}
+.url{margin-left:14px;flex:1;max-width:560px;height:24px;border-radius:8px;background:#fff;border:1px solid #e3e3e3;font-size:12.5px;color:#8a8a8a;display:flex;align-items:center;padding-left:12px}
+.callout{position:absolute;background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 24px 55px rgba(12,5,70,.4);padding:15px 20px;display:flex;gap:13px;align-items:center;font-size:16px;font-weight:700;z-index:5}
+.callout small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
+.cbox{font-weight:400}
+.cbox .ca-sub{white-space:nowrap}
+.ci{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;background:#e6f8ee;color:#11a35a}
+
+/* customer account (Shopify new customer accounts look) */
+.ca{display:flex;height:calc(100% - 42px);background:#fff;font-family:"Segoe UI",Inter,system-ui,sans-serif}
+.ca-side{width:300px;padding:30px 0 0 40px;flex:none}
+.ca-store{font-size:19px;font-weight:600;color:#000;margin-bottom:34px}
+.ca-side a{display:block;font-size:18px;color:#707070;font-weight:500;padding:5px 12px 5px 0;line-height:1.3}
+.ca-side a.on{color:#000;font-weight:600}
+.ca-main{flex:1;padding:78px 44px 0 10px;min-width:0}
+.ca-main h2{font-size:19px;font-weight:600;color:#000;margin-bottom:22px}
+.ca-p{font-size:14.5px;color:#000;margin-bottom:16px}
+.ca-card{border:1px solid #e3e3e3;border-radius:14px;padding:18px 18px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04);margin-bottom:16px}
+.ca-card h3{font-size:19px;font-weight:600;color:#000;margin-bottom:6px}
+.ca-in{border:1px solid #e3e3e3;border-radius:12px;padding:14px 16px}
+.ca-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ca-strong{font-size:14.5px;font-weight:600;color:#000}
+.ca-sub{font-size:14px;color:var(--ca-muted);margin-top:2px}
+.ca-badge{font-size:12px;font-weight:600;color:#fff;background:#6b6b6b;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.ca-badge.green{background:#e3f1df;color:#0c5132}
+.ca-badge.blue{background:#e0f0ff;color:#00527c}
+.ca-btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:9px;font-size:14.5px;font-weight:600;white-space:nowrap}
+.ca-btn.pri{background:var(--blue);color:#fff}
+.ca-btn.sec{background:#fff;color:var(--blue);border:1px solid #d4d4d4}
+.ca-link{color:var(--blue);font-size:14px;font-weight:500}
+.ca-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ca-f{border:1px solid #d4d4d4;border-radius:9px;padding:6px 12px;min-height:48px;display:flex;flex-direction:column;justify-content:center}
+.ca-f label{font-size:11.5px;color:#707070}
+.ca-f span{font-size:14.5px;color:#000}
+.ca-f.ph span{color:#707070}
+.ca-f.sel{flex-direction:row;align-items:center;justify-content:space-between}
+.ca-f.focus{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.ca-banner{border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:16px}
+.ca-banner b{display:block;margin-bottom:2px}
+.ca-banner.ok{background:#e3f1df;color:#0c5132}
+.ca-banner.info{background:#eaf4ff;color:#00527c}
+.code{border:1.5px dashed #bdbdbd;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px;color:#000;letter-spacing:.04em}
+
+/* Shopify admin (Polaris look) */
+.adm{background:#f1f1f1;height:calc(100% - 42px);font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#303030}
+.adm-top{height:48px;background:#1a1a1a;color:#e3e3e3;display:flex;align-items:center;gap:10px;padding:0 20px;font-size:14px;font-weight:600}
+.adm-top img{width:22px;height:22px;border-radius:6px}
+.adm-body{padding:26px 36px}
+.adm h2{font-size:22px;font-weight:700;color:#303030}
+.pc{background:#fff;border-radius:13px;box-shadow:0 1px 0 rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.06)}
+.a-link{color:var(--blue);font-weight:500}
+.a-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:9px;font-size:13.5px;font-weight:600;background:#303030;color:#fff;white-space:nowrap;box-shadow:inset 0 -1px 0 rgba(0,0,0,.5)}
+.a-btn.sec{background:#fff;color:#303030;box-shadow:0 1px 0 rgba(0,0,0,.08),0 0 0 1px #d4d4d4}
+.a-badge{display:inline-flex;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:8px;background:#b4fed2;color:#0c5132;white-space:nowrap}
+.a-badge.gold{background:#ffef9d;color:#4f4700}
+.a-badge.grey{background:#e3e3e3;color:#303030}
+.a-ico{width:40px;height:40px;border-radius:10px;background:#d5ebff;color:#0068b8;display:grid;place-items:center;flex:none}
+.a-ico.grey{background:#f1f1f1;color:#303030;border:1px solid #e3e3e3;width:36px;height:36px;border-radius:9px}
+.cb{width:18px;height:18px;border-radius:5px;background:#303030;color:#fff;display:grid;place-items:center;flex:none}
+.win{left:90px;right:90px;top:276px;bottom:-30px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+  .stat{padding:22px 22px}.stat small{display:block;font-size:13.5px;color:#616161}.stat b{display:block;font-size:24px;margin:6px 0 10px;color:#303030}.stat .a-link{display:block;text-align:center;font-size:14px}
+  .tg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .tc{border:1px solid #e3e3e3;border-radius:12px;padding:16px;font-weight:600;font-size:15px;min-height:124px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}</style></head><body>
+<div class="head"><div><h1>8 páginas listas para usar.<br><em>Empieza con un clic.</em></h1><p>Seguimiento de pedidos, facturas, centro de ayuda, ofertas, lista de deseos, devoluciones y más. Elige una y ya está publicada.</p></div><div class="brand"><img src="file:///C:/Users/Muhammad%20Ahmad/Documents/presonal/account-page-customization/branding/portalcraft-icon-1200.png" alt="">PortalCraft</div></div>
+<div class="win"><div class="bar"><span class="dot" style="background:#ff6b6b"></span><span class="dot" style="background:#ffc94d"></span><span class="dot" style="background:#4cd38a"></span><div class="url">admin.shopify.com/store/your-store/apps/portalcraft</div></div><div class="adm"><div class="adm-top"><img src="file:///C:/Users/Muhammad%20Ahmad/Documents/presonal/account-page-customization/branding/portalcraft-icon-1200.png" alt="">PortalCraft</div><div class="adm-body">
+  <div class="stats">
+    <div class="pc stat"><small>Páginas usadas</small><b>8 / Ilimitadas</b><span class="a-link">Gestionar páginas</span></div>
+    <div class="pc stat"><small>Solicitudes abiertas</small><b>2</b><span class="a-link">Ver bandeja</span></div>
+    <div class="pc stat"><small>Ofertas activas</small><b>2</b><span class="a-link">Gestionar ofertas</span></div>
+    <div class="pc stat"><small>Tu plan</small><b>Pro</b><span class="a-link">Comparar planes</span></div>
+  </div>
+  <div class="pc" style="padding:18px 20px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:14px"><b style="font-size:15px">Empieza con una plantilla</b><span class="a-link" style="font-size:14px">Ver todas</span></div>
+    <div class="tg"><div class="tc"><span class="a-ico grey"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg></span>Seguimiento de pedidos</div><div class="tc"><span class="a-ico grey"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>Facturas</div><div class="tc"><span class="a-ico grey"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></svg></span>Centro de ayuda</div><div class="tc"><span class="a-ico grey"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>Contáctanos</div><div class="tc"><span class="a-ico grey"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 1.6 2.7-.2.9 2.6 2.3 1.4-.8 2.6.8 2.6-2.3 1.4-.9 2.6-2.7-.2L12 21l-2.2-1.6-2.7.2-.9-2.6-2.3-1.4.8-2.6-.8-2.6 2.3-1.4.9-2.6 2.7.2z"/><path d="M9.5 14.5l5-5"/></svg></span>Ofertas especiales para ti</div><div class="tc"><span class="a-ico grey"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-9-8.6C1.6 8.3 3.6 5 7 5c2 0 3.4 1.1 5 2.8C13.6 6.1 15 5 17 5c3.4 0 5.4 3.3 4 6.4-2 4.2-9 8.6-9 8.6z"/></svg></span>Lista de deseos</div><div class="tc"><span class="a-ico grey"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-2"/></svg></span>Devoluciones y soporte</div><div class="tc"><span class="a-ico grey"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></span>Editar o cancelar pedido</div></div>
+  </div>
+</div></div></div>
+<div class="callout" style="right:60px;top:254px"><div class="ci"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div>Añadida al menú de la cuenta<small>Automáticamente, con el nombre de la página</small></div></div></body></html>

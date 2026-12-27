@@ -5,11 +5,9 @@ import {
   Badge,
   Banner,
   BlockStack,
-  Box,
   CalloutCard,
   Button,
   Card,
-  Icon,
   InlineGrid,
   InlineStack,
   Layout,
@@ -26,7 +24,7 @@ import { getShop, syncPlanThrottled } from "../models/shop.server";
 import { createPage, LimitError } from "../models/pages.server";
 import { localizedTemplates } from "../lib/catalog";
 import { PLANS, formatLimit, hasPlan, type PlanId } from "../lib/plans";
-import { iconFor } from "../components/icons";
+import { IconTile } from "../components/IconTile";
 import { AccountSetupCard } from "../components/AccountSetupCard";
 import { LanguagePicker } from "../components/LanguagePicker";
 import { useT } from "../i18n/react";
@@ -90,24 +88,27 @@ export default function Home() {
 
   return (
     <Page>
-      <TitleBar title="AccountCraft" />
+      <TitleBar title="PortalCraft" />
       <BlockStack gap="500">
-        <BlockStack gap="100">
-          <Text as="h1" variant="headingXl">
-            {t("home.welcome")}
-          </Text>
-          <Text as="p" tone="subdued">
-            {t("home.intro")}
-          </Text>
-          <InlineStack gap="400" blockAlign="center" align="space-between">
-            <Box minWidth="180px">
-              <LanguagePicker labelHidden />
-            </Box>
-            <Button variant="plain" url="/app/help">
-              {t("home.readGuide")}
-            </Button>
-          </InlineStack>
-        </BlockStack>
+        <div className="ac-hero">
+          <img className="ac-hero__logo" src="/apple-touch-icon.png?v=3" alt="" width={56} height={56} />
+          <div className="ac-hero__text">
+            <BlockStack gap="150" inlineAlign="start">
+              <Text as="h1" variant="headingXl">
+                {t("home.welcome")}
+              </Text>
+              <Text as="p" tone="subdued">
+                {t("home.intro")}
+              </Text>
+              <Button variant="plain" url="/app/help">
+                {t("home.readGuide")}
+              </Button>
+            </BlockStack>
+          </div>
+          <div className="ac-hero__side">
+            <LanguagePicker labelHidden />
+          </div>
+        </div>
 
         {fetcher.data?.error ? (
           <Banner tone="warning" title={t("home.upgradeNeeded")} action={{ content: t("common.seePlans"), url: "/app/plans" }}>
@@ -129,22 +130,30 @@ export default function Home() {
 
         <InlineGrid columns={{ xs: 1, sm: 2, md: 4 }} gap="400">
           <Stat
+            icon="page"
             label={t("home.stats.pagesUsed")}
             value={`${data.pageCount} / ${formatLimit(plan.maxPages)}`}
             progress={Number.isFinite(plan.maxPages) ? (data.pageCount / plan.maxPages) * 100 : undefined}
             action={{ label: t("home.stats.managePages"), url: "/app/pages" }}
           />
           <Stat
+            icon="request"
             label={t("home.stats.openRequests")}
             value={String(data.openRequests)}
             action={{ label: t("home.stats.viewInbox"), url: "/app/requests" }}
           />
           <Stat
+            icon="deals"
             label={t("home.stats.activeDeals")}
             value={String(data.activeDeals)}
             action={{ label: t("home.stats.manageDeals"), url: "/app/deals" }}
           />
-          <Stat label={t("home.stats.yourPlan")} value={plan.name} action={{ label: t("home.stats.comparePlans"), url: "/app/plans" }} />
+          <Stat
+            icon="invoice"
+            label={t("home.stats.yourPlan")}
+            value={plan.name}
+            action={{ label: t("home.stats.comparePlans"), url: "/app/plans" }}
+          />
         </InlineGrid>
 
         <Layout>
@@ -171,33 +180,19 @@ export default function Home() {
                           disabled={Boolean(creating)}
                           aria-busy={creating === tpl.id}
                           onClick={locked ? () => navigate("/app/plans") : undefined}
-                          style={{
-                            all: "unset",
-                            textAlign: "left",
-                            cursor: creating ? "wait" : "pointer",
-                            opacity: creating && creating !== tpl.id ? 0.5 : 1,
-                            display: "block",
-                            width: "100%",
-                            boxSizing: "border-box",
-                          }}
+                          className="ac-tile"
                         >
-                          <Box padding="300" borderRadius="300" borderWidth="025" borderColor="border" minHeight="100%">
-                            <BlockStack gap="200">
-                              <InlineStack align="space-between">
-                                <Box background="bg-fill-secondary" borderRadius="200" padding="150">
-                                  <Icon source={iconFor(tpl.icon)} />
-                                </Box>
-                                {creating === tpl.id ? (
-                                  <Spinner size="small" accessibilityLabel={t("home.templates.creating")} />
-                                ) : locked ? (
-                                  <Badge tone="info">{PLANS[tpl.minPlan].name}</Badge>
-                                ) : null}
-                              </InlineStack>
-                              <Text as="span" variant="headingSm">
-                                {tpl.name}
-                              </Text>
-                            </BlockStack>
-                          </Box>
+                          <span className="ac-tile__top">
+                            <IconTile icon={tpl.icon} />
+                            {creating === tpl.id ? (
+                              <Spinner size="small" accessibilityLabel={t("home.templates.creating")} />
+                            ) : locked ? (
+                              <Badge tone="info">{PLANS[tpl.minPlan].name}</Badge>
+                            ) : null}
+                          </span>
+                          <Text as="span" variant="headingSm">
+                            {tpl.name}
+                          </Text>
                         </button>
                       </fetcher.Form>
                     );
@@ -213,32 +208,37 @@ export default function Home() {
 }
 
 function Stat({
+  icon,
   label,
   value,
   progress,
   action,
 }: {
+  icon: string;
   label: string;
   value: string;
   progress?: number;
   action: { label: string; url: string };
 }) {
   return (
-    <Card>
-      <BlockStack gap="200">
-        <Text as="span" tone="subdued" variant="bodySm">
+    <div className="ac-card">
+      <div className="ac-stat__head">
+        <Text as="span" tone="subdued">
           {label}
         </Text>
-        <Text as="p" variant="headingLg">
-          {value}
-        </Text>
-        {progress !== undefined ? (
-          <ProgressBar progress={Math.min(progress, 100)} size="small" tone={progress >= 100 ? "critical" : "primary"} />
-        ) : null}
+        <IconTile icon={icon} size="small" />
+      </div>
+      <Text as="p" variant="headingLg">
+        {value}
+      </Text>
+      {progress !== undefined ? (
+        <ProgressBar progress={Math.min(progress, 100)} size="small" tone={progress >= 100 ? "critical" : "primary"} />
+      ) : null}
+      <div className="ac-card__foot">
         <Button variant="plain" url={action.url}>
           {action.label}
         </Button>
-      </BlockStack>
-    </Card>
+      </div>
+    </div>
   );
 }

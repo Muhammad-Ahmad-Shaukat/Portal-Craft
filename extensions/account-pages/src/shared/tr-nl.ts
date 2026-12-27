@@ -77,7 +77,7 @@ export const nl: Record<string, string> = {
   "Phone:": "Telefoon:",
   "Picked up": "Opgehaald",
   "Postcode / ZIP": "Postcode",
-  "Powered by AccountCraft": "Powered by AccountCraft",
+  "Powered by PortalCraft": "Powered by PortalCraft",
   "Processing": "Wordt verwerkt",
   "Product question": "Vraag over een product",
   "Question about my order": "Vraag over mijn bestelling",
@@ -117,8 +117,8 @@ export const nl: Record<string, string> = {
     "Dit kan niet ongedaan worden gemaakt. Heb je al betaald, dan neemt de winkel contact met je op over je terugbetaling.",
   "This can't be undone. If you've already paid, your money goes back to your original payment method.":
     "Dit kan niet ongedaan worden gemaakt. Heb je al betaald, dan krijg je je geld terug via je oorspronkelijke betaalmethode.",
-  "This menu item (AccountCraft page {slot}) has no page. In the AccountCraft app, open Account pages and click “Sync menu now” — your menu will then only show your live pages.":
-    "Bij dit menu-item (AccountCraft page {slot}) hoort geen pagina. Open in de AccountCraft-app Accountpagina's en klik op “Menu nu synchroniseren” — je menu toont dan alleen je live pagina's.",
+  "This menu item (PortalCraft page {slot}) has no page. In the PortalCraft app, open Account pages and click “Sync menu now” — your menu will then only show your live pages.":
+    "Bij dit menu-item (PortalCraft page {slot}) hoort geen pagina. Open in de PortalCraft-app Accountpagina's en klik op “Menu nu synchroniseren” — je menu toont dan alleen je live pagina's.",
   "This page hasn't been set up yet. Please check back soon.": "Deze pagina is nog niet ingesteld. Kom snel nog eens terug.",
   "This page is empty for now.": "Deze pagina is nog leeg.",
   "This page isn't available right now. Please check back later.":

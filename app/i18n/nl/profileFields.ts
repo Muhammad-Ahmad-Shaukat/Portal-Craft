@@ -6,7 +6,7 @@ export const profileFields = {
   savedWithProblems: "Opgeslagen, maar sommige velden hebben je aandacht nodig",
   permission: {
     title: "Keur eerst de nieuwe toestemming goed",
-    body: "Om de gegevens van klanten in Shopify op te slaan, heeft AccountCraft toestemming nodig om klanten te bewerken. Shopify vraagt je dit goed te keuren: open de app opnieuw via Apps in je Shopify-beheer en accepteer de update. Tot die tijd kunnen klanten hun gegevens niet opslaan.",
+    body: "Om de gegevens van klanten in Shopify op te slaan, heeft PortalCraft toestemming nodig om klanten te bewerken. Shopify vraagt je dit goed te keuren: open de app opnieuw via Apps in je Shopify-beheer en accepteer de update. Tot die tijd kunnen klanten hun gegevens niet opslaan.",
   },
   how: {
     title: "Zo werkt het",

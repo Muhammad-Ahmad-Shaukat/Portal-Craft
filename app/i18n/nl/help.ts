@@ -1,7 +1,7 @@
 // In-app "User guide" (app/routes/app.help.tsx).
 export const help = {
   title: "Handleiding",
-  subtitle: "Alles wat je nodig hebt om AccountCraft in te stellen — zonder code",
+  subtitle: "Alles wat je nodig hebt om PortalCraft in te stellen — zonder code",
   contents: "Inhoud",
   sections: {
     start: "Aan de slag",
@@ -17,11 +17,11 @@ export const help = {
   start: {
     title: "Aan de slag",
     intro:
-      "AccountCraft voegt extra pagina's toe aan de accounts van je klanten — zoals facturen, het volgen van bestellingen of speciale aanbiedingen. Instellen duurt ongeveer een minuut:",
+      "PortalCraft voegt extra pagina's toe aan de accounts van je klanten — zoals facturen, het volgen van bestellingen of speciale aanbiedingen. Instellen duurt ongeveer een minuut:",
     createBold: "Maak een pagina aan",
     createRest: " via Accountpagina's › Pagina toevoegen. Kies een template, pas de tekst aan en klik op Opslaan.",
-    addBold: "Voeg AccountCraft toe aan klantaccounts (eenmalig)",
-    addRest1: ": klik op “Editor openen”. De editor van Shopify opent direct bij AccountCraft — klik op ",
+    addBold: "Voeg PortalCraft toe aan klantaccounts (eenmalig)",
+    addRest1: ": klik op “Editor openen”. De editor van Shopify opent direct bij PortalCraft — klik op ",
     addAdd: "Toevoegen",
     addRest2: " en daarna op ",
     addSave: "Opslaan",
@@ -43,7 +43,7 @@ export const help = {
     linkBefore: "Achter de schermen gebruikt elke pagina een ",
     linkBold: "menulink",
     linkAfter:
-      " (“AccountCraft page 1”, “2”…). Je ziet deze namen alleen in de editor van Shopify — je hoeft ze nooit zelf in te stellen.",
+      " (“PortalCraft page 1”, “2”…). Je ziet deze namen alleen in de editor van Shopify — je hoeft ze nooit zelf in te stellen.",
   },
   blocks: {
     title: "Blokken uitgelegd",
@@ -53,7 +53,7 @@ export const help = {
     title: "Speciale aanbiedingen",
     steps: {
       discount: "Maak een kortingscode aan bij Kortingen in Shopify (als je dat nog niet hebt gedaan).",
-      add: "Klik in AccountCraft › Speciale aanbiedingen op “Aanbieding toevoegen”, kies de code en geef hem een vriendelijke titel.",
+      add: "Klik in PortalCraft › Speciale aanbiedingen op “Aanbieding toevoegen”, kies de code en geef hem een vriendelijke titel.",
       block: "Voeg een blok “Speciale aanbiedingen” toe aan een pagina (of gebruik de template “Speciale aanbiedingen voor jou”).",
     },
     note: "Met Pro kun je een aanbieding alleen tonen aan klanten met een bepaalde tag (zoals VIP) en een start- en einddatum instellen. Klanten kunnen de code kopiëren of op de knop tikken om hem toe te passen.",
@@ -66,7 +66,7 @@ export const help = {
       what: "Klanten kunnen de bestelling annuleren en/of het bezorgadres wijzigen (straat, plaats, postcode, telefoon).",
       shipped: "Zodra een bestelling is verzonden, kan hij niet meer worden gewijzigd, ook niet binnen de tijdslimiet.",
       button:
-        "Er verschijnt een knop “Wijzigen of annuleren” bij de bestelling zelf. Zet deze eenmalig aan door “AccountCraft: Change or cancel order” toe te voegen in de editor voor checkout en accounts.",
+        "Er verschijnt een knop “Wijzigen of annuleren” bij de bestelling zelf. Zet deze eenmalig aan door “PortalCraft: Change or cancel order” toe te voegen in de editor voor checkout en accounts.",
       log: "Elke wijziging staat onderaan bij Klantverzoeken.",
     },
   },
@@ -97,7 +97,7 @@ export const help = {
     items: [
       {
         q: "Mijn pagina staat niet in het klantaccountmenu",
-        a: "Controleer of de pagina live staat en klik daarna op “Menu nu synchroniseren” op het scherm Accountpagina's. Staat hij er nog steeds niet? Klik dan op “Editor openen” en controleer of AccountCraft is toegevoegd en opgeslagen.",
+        a: "Controleer of de pagina live staat en klik daarna op “Menu nu synchroniseren” op het scherm Accountpagina's. Staat hij er nog steeds niet? Klik dan op “Editor openen” en controleer of PortalCraft is toegevoegd en opgeslagen.",
       },
       {
         q: "Klanten zien “Deze pagina is op dit moment niet beschikbaar”",
@@ -109,7 +109,7 @@ export const help = {
       },
       {
         q: "Bestellingen, facturen of aanbiedingen tonen “Log in”",
-        a: "Klanten moeten ingelogd zijn om hun bestellingen, facturen, aanbiedingen en verlanglijst te zien. Wil je het zelf testen? Log dan in op je winkel als klant (niet via de voorbeeldweergave van de editor) en open de pagina opnieuw. Gebeurt het daarna nog steeds, neem dan contact op met de support van AccountCraft en laat ons weten op welke pagina je was.",
+        a: "Klanten moeten ingelogd zijn om hun bestellingen, facturen, aanbiedingen en verlanglijst te zien. Wil je het zelf testen? Log dan in op je winkel als klant (niet via de voorbeeldweergave van de editor) en open de pagina opnieuw. Gebeurt het daarna nog steeds, neem dan contact op met de support van PortalCraft en laat ons weten op welke pagina je was.",
       },
       {
         q: "Oude bestellingen worden niet getoond",

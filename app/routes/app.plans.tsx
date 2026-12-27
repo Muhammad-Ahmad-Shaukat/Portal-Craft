@@ -40,7 +40,7 @@ const PLANS_CSS = `
 @media (max-width:620px){.acc-plans{grid-template-columns:minmax(0,1fr)}}
 .acc-plan{display:flex;flex-direction:column;background:var(--p-color-bg-surface);border-radius:14px;
   border:1px solid var(--p-color-border);box-shadow:var(--p-shadow-100);padding:20px;min-width:0}
-.acc-plan[data-tone="popular"]{border:2px solid var(--p-color-border-emphasis);padding:19px}
+.acc-plan[data-tone="popular"]{border:2px solid var(--ac-violet);padding:19px;box-shadow:0 8px 24px rgba(91,61,245,.14)}
 .acc-plan[data-tone="current"]{border:2px solid var(--p-color-border-success);padding:19px}
 .acc-plan-top{display:flex;flex-direction:column;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--p-color-border-secondary)}
 .acc-plan-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
@@ -49,7 +49,7 @@ const PLANS_CSS = `
 .acc-plan-badges{display:flex;flex-wrap:wrap;gap:6px;min-height:22px}
 .acc-plan-features{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
 .acc-plan-features li{display:flex;gap:8px;align-items:flex-start}
-.acc-plan-check{flex:0 0 20px;margin-top:1px}
+.acc-plan-check{flex:0 0 20px}
 `;
 
 export default function Plans() {

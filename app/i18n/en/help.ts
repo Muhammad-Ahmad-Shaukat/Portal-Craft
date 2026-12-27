@@ -1,7 +1,7 @@
 // In-app "User guide" (app/routes/app.help.tsx).
 export const help = {
   title: "User guide",
-  subtitle: "Everything you need to set up AccountCraft — no coding needed",
+  subtitle: "Everything you need to set up PortalCraft — no coding needed",
   contents: "Contents",
   sections: {
     start: "Getting started",
@@ -17,11 +17,11 @@ export const help = {
   start: {
     title: "Getting started",
     intro:
-      "AccountCraft adds extra pages to your customers' accounts — like invoices, order tracking or special deals. Setup takes about a minute:",
+      "PortalCraft adds extra pages to your customers' accounts — like invoices, order tracking or special deals. Setup takes about a minute:",
     createBold: "Create a page",
     createRest: " in Account pages › Add page. Pick a template, change the text, press Save.",
-    addBold: "Add AccountCraft to customer accounts (only once)",
-    addRest1: ": click “Open the editor”. Shopify's editor opens right at AccountCraft — click ",
+    addBold: "Add PortalCraft to customer accounts (only once)",
+    addRest1: ": click “Open the editor”. Shopify's editor opens right at PortalCraft — click ",
     addAdd: "Add",
     addRest2: ", then ",
     addSave: "Save",
@@ -43,7 +43,7 @@ export const help = {
     linkBefore: "Behind the scenes each page uses a ",
     linkBold: "menu link",
     linkAfter:
-      " (“AccountCraft page 1”, “2”…). You only see these names in Shopify's editor — you never need to set them up yourself.",
+      " (“PortalCraft page 1”, “2”…). You only see these names in Shopify's editor — you never need to set them up yourself.",
   },
   blocks: {
     title: "Blocks explained",
@@ -53,7 +53,7 @@ export const help = {
     title: "Special deals",
     steps: {
       discount: "Create a discount code in Shopify's Discounts section (if you haven't already).",
-      add: "In AccountCraft › Special deals, click “Add deal”, pick the code and give it a friendly title.",
+      add: "In PortalCraft › Special deals, click “Add deal”, pick the code and give it a friendly title.",
       block: "Add a “Special deals” block to a page (or use the “Special deals for you” template).",
     },
     note: "On Pro you can show a deal only to customers with a tag (like VIP) and set start and end dates. Customers can copy the code or tap the button to apply it.",
@@ -66,7 +66,7 @@ export const help = {
       what: "Customers can cancel the order and/or change the delivery address (street, city, postcode, phone).",
       shipped: "Once an order ships it can't be changed, even inside the time limit.",
       button:
-        "A “Change or cancel” button appears on the order itself. Turn it on once by adding “AccountCraft: Change or cancel order” in the checkout & accounts editor.",
+        "A “Change or cancel” button appears on the order itself. Turn it on once by adding “PortalCraft: Change or cancel order” in the checkout & accounts editor.",
       log: "Every change is listed at the bottom of Customer requests.",
     },
   },
@@ -97,7 +97,7 @@ export const help = {
     items: [
       {
         q: "My page isn't in the customer account menu",
-        a: "Make sure the page is live, then click “Sync menu now” on the Account pages screen. If it still doesn't show, click “Open the editor” and check that AccountCraft is added and saved.",
+        a: "Make sure the page is live, then click “Sync menu now” on the Account pages screen. If it still doesn't show, click “Open the editor” and check that PortalCraft is added and saved.",
       },
       {
         q: "Customers see “This page isn't available right now”",
@@ -109,7 +109,7 @@ export const help = {
       },
       {
         q: "Orders, invoices or deals say “Please log in”",
-        a: "Customers have to be logged in to see their orders, invoices, deals and wishlist. To test it yourself, log in to your store as a customer (not from the editor preview) and open the page again. If it still happens, contact AccountCraft support and tell us which page you were on.",
+        a: "Customers have to be logged in to see their orders, invoices, deals and wishlist. To test it yourself, log in to your store as a customer (not from the editor preview) and open the page again. If it still happens, contact PortalCraft support and tell us which page you were on.",
       },
       {
         q: "Old orders don't show up",

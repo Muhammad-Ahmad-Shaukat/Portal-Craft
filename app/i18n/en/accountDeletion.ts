@@ -8,7 +8,7 @@ export const accountDeletion = {
   seePlans: "See plans",
   scopeTitle: "One more step: approve the new permission",
   scopeBody:
-    "To delete customer data, Shopify needs your OK for a new permission. Open AccountCraft from your Apps list and approve the update when Shopify asks. Until then you can collect requests, but not approve them.",
+    "To delete customer data, Shopify needs your OK for a new permission. Open PortalCraft from your Apps list and approve the update when Shopify asks. Until then you can collect requests, but not approve them.",
   settingsTitle: "Settings",
   enabled: "Show “Delete account” on the Profile page",
   enabledHelp:
@@ -74,11 +74,11 @@ export const accountDeletion = {
   setupTitle: "Add it to the Profile page",
   setup1: "Switch it on above and click Save.",
   setup2:
-    "Click “Open the editor”. It opens at the AccountCraft: Delete account block.",
+    "Click “Open the editor”. It opens at the PortalCraft: Delete account block.",
   setup3: "Add the block at the bottom of the Profile page (it starts there), then click Save in the editor.",
   openEditor: "Open the editor",
   howTitle: "How it works",
   how1: "Customers open their Profile page, click Delete account, and confirm in a short window. They can say why they're leaving if they want to.",
-  how2: "AccountCraft asks Shopify to erase the customer's data. Shopify does the deletion, and AccountCraft removes its own copy (wishlist, requests) when Shopify confirms.",
+  how2: "PortalCraft asks Shopify to erase the customer's data. Shopify does the deletion, and PortalCraft removes its own copy (wishlist, requests) when Shopify confirms.",
   how3: "This helps with privacy laws like the GDPR, but it isn't legal advice. Check what your store must keep.",
 } as const;

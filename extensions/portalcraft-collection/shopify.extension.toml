@@ -1,9 +1,9 @@
-# Groups every AccountCraft extension so merchants can add them together in the
+# Groups every PortalCraft extension so merchants can add them together in the
 # checkout & accounts editor. The app's "Add to account pages" button links straight here.
 [[extensions]]
-name = "AccountCraft pages"
+name = "PortalCraft pages"
 type = "editor_extension_collection"
-handle = "accountcraft-pages"
+handle = "portalcraft-pages"
 uid = "54ff285d-9f7f-fc13-d626-734187ba0ab1c0933b43"
 includes = [
   "account-page-1", "account-page-2", "account-page-3", "account-page-4", "account-page-5",

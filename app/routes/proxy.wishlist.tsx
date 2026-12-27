@@ -5,7 +5,7 @@ import { toProductGid, toggleWishlist, wishlistIds } from "../lib/wishlist.serve
 import { hasPlan, type PlanId } from "../lib/plans";
 
 /**
- * App proxy: https://{store}/apps/account-extras/wishlist
+ * App proxy: https://{store}/apps/portalcraft/wishlist
  * Used by the "Wishlist button" theme block. Shopify signs the request and adds logged_in_customer_id.
  */
 async function ctx(request: Request) {

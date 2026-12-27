@@ -10,20 +10,20 @@ import prisma from "../db.server";
  * What the merchant's server receives:
  *   POST <their URL>
  *   Content-Type: application/json
- *   X-AccountCraft-Topic: orders/create        ("test" for the Send test button)
- *   X-AccountCraft-Shop-Domain: example.myshopify.com
- *   X-AccountCraft-Webhook-Id: <unique id per order event, the same if a call is repeated>
- *   X-AccountCraft-Hmac-Sha256: base64( HMAC-SHA256(raw body, their secret) )
+ *   X-PortalCraft-Topic: orders/create        ("test" for the Send test button)
+ *   X-PortalCraft-Shop-Domain: example.myshopify.com
+ *   X-PortalCraft-Webhook-Id: <unique id per order event, the same if a call is repeated>
+ *   X-PortalCraft-Hmac-Sha256: base64( HMAC-SHA256(raw body, their secret) )
  *   body: { topic, shop, sent_at, test, order: <Shopify's order webhook payload> }
  */
 
 /** Time we wait for the merchant's server on each try. Failed tries are retried by the queue
  * (app/lib/order-queue.server.ts), so a slow server is never a lost order. */
 const TIMEOUT_MS = 4000;
-const USER_AGENT = "AccountCraft-Webhooks/1.0";
+const USER_AGENT = "PortalCraft-Webhooks/1.0";
 
 export function newWebhookSecret() {
-  return "acwh_" + crypto.randomBytes(24).toString("hex");
+  return "pcwh_" + crypto.randomBytes(24).toString("hex");
 }
 
 export function signBody(body: string, secret: string) {
@@ -126,10 +126,10 @@ export async function deliverOrderWebhook(a: DeliverArgs): Promise<DeliveryResul
         headers: {
           "Content-Type": "application/json",
           "User-Agent": USER_AGENT,
-          "X-AccountCraft-Topic": a.topic,
-          "X-AccountCraft-Shop-Domain": a.shop,
-          "X-AccountCraft-Webhook-Id": a.eventId || `test-${crypto.randomUUID()}`,
-          "X-AccountCraft-Hmac-Sha256": signBody(body, a.secret),
+          "X-PortalCraft-Topic": a.topic,
+          "X-PortalCraft-Shop-Domain": a.shop,
+          "X-PortalCraft-Webhook-Id": a.eventId || `test-${crypto.randomUUID()}`,
+          "X-PortalCraft-Hmac-Sha256": signBody(body, a.secret),
         },
         body,
       });
@@ -204,6 +204,6 @@ export function sampleOrder(shop: string) {
     line_items: [
       { id: 3000000000001, title: "Sample product", variant_title: "Default", sku: "SAMPLE-1", quantity: 2, price: "25.00" },
     ],
-    note: `Test order from AccountCraft for ${shop}`,
+    note: `Test order from PortalCraft for ${shop}`,
   };
 }

@@ -9,7 +9,7 @@ export const menu = {
   removed: "{count} removed",
   listSeparator: ", ",
   errors: {
-    noPermission: "AccountCraft needs permission to edit your menus. Open the app again and approve the new permissions.",
+    noPermission: "PortalCraft needs permission to edit your menus. Open the app again and approve the new permissions.",
     failed: "We couldn't update your customer account menu right now.",
   },
 } as const;

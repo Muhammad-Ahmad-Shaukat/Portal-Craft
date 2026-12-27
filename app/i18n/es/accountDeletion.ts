@@ -9,7 +9,7 @@ export const accountDeletion = {
   seePlans: "Ver planes",
   scopeTitle: "Un paso más: aprueba el nuevo permiso",
   scopeBody:
-    "Para eliminar datos de clientes, Shopify necesita tu aprobación para un nuevo permiso. Abre AccountCraft desde tu lista de apps y aprueba la actualización cuando Shopify te lo pida. Mientras tanto puedes recibir solicitudes, pero no aprobarlas.",
+    "Para eliminar datos de clientes, Shopify necesita tu aprobación para un nuevo permiso. Abre PortalCraft desde tu lista de apps y aprueba la actualización cuando Shopify te lo pida. Mientras tanto puedes recibir solicitudes, pero no aprobarlas.",
   settingsTitle: "Ajustes",
   enabled: "Mostrar «Eliminar cuenta» en la página de perfil",
   enabledHelp:
@@ -75,12 +75,12 @@ export const accountDeletion = {
   setupTitle: "Añádelo a la página de perfil",
   setup1: "Actívalo arriba y haz clic en Guardar.",
   setup2:
-    "Haz clic en «Abrir el editor». Se abre en el bloque AccountCraft: Delete account.",
+    "Haz clic en «Abrir el editor». Se abre en el bloque PortalCraft: Delete account.",
   setup3:
     "Añade el bloque al final de la página de perfil (aparece ahí por defecto) y haz clic en Guardar en el editor.",
   openEditor: "Abrir el editor",
   howTitle: "Cómo funciona",
   how1: "Los clientes abren su página de perfil, hacen clic en Eliminar cuenta y confirman en una pequeña ventana. Si quieren, pueden indicar por qué se van.",
-  how2: "AccountCraft pide a Shopify que borre los datos del cliente. Shopify se encarga de la eliminación y AccountCraft borra su propia copia (lista de deseos, solicitudes) cuando Shopify lo confirma.",
+  how2: "PortalCraft pide a Shopify que borre los datos del cliente. Shopify se encarga de la eliminación y PortalCraft borra su propia copia (lista de deseos, solicitudes) cuando Shopify lo confirma.",
   how3: "Ayuda a cumplir leyes de privacidad como el RGPD, pero no es asesoramiento legal. Comprueba qué debe conservar tu tienda.",
 };

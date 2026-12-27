@@ -17,7 +17,7 @@ export const webhooks = {
   secret: {
     title: "Clé de signature",
     description:
-      "Chaque appel est signé avec cette clé, pour que votre système puisse vérifier qu'il vient bien d'AccountCraft. Gardez-la confidentielle.",
+      "Chaque appel est signé avec cette clé, pour que votre système puisse vérifier qu'il vient bien de PortalCraft. Gardez-la confidentielle.",
     label: "Clé",
     copy: "Copier",
     copied: "Clé copiée",
@@ -66,9 +66,9 @@ export const webhooks = {
     description: "Le format des appels et la vérification de la signature.",
     headers: "Chaque appel est un POST avec un corps JSON et ces en-têtes :",
     body: "Le corps contient topic, shop, sent_at, test et order. La commande suit le format standard des webhooks de commande Shopify.",
-    verify: "Pour vérifier un appel, calculez un HMAC-SHA256 du corps brut avec votre clé, encodez-le en base64 et comparez-le à X-AccountCraft-Hmac-Sha256.",
+    verify: "Pour vérifier un appel, calculez un HMAC-SHA256 du corps brut avec votre clé, encodez-le en base64 et comparez-le à X-PortalCraft-Hmac-Sha256.",
     retries:
-      "Si votre serveur ne répond pas avec un statut 2xx en moins de 4 secondes, nous réessayons après environ 5, 15 et 30 minutes, puis moins souvent pendant 2 jours maximum. Les commandes toujours en échec apparaissent dans File d'attente, où vous pouvez les renvoyer. Dans de rares cas, une même commande peut arriver deux fois ; utilisez X-AccountCraft-Webhook-Id pour ignorer les doublons.",
+      "Si votre serveur ne répond pas avec un statut 2xx en moins de 4 secondes, nous réessayons après environ 5, 15 et 30 minutes, puis moins souvent pendant 2 jours maximum. Les commandes toujours en échec apparaissent dans File d'attente, où vous pouvez les renvoyer. Dans de rares cas, une même commande peut arriver deux fois ; utilisez X-PortalCraft-Webhook-Id pour ignorer les doublons.",
     sampleTitle: "Exemple de contenu",
     sampleNote: "Les vraies commandes contiennent le contenu complet de la commande Shopify : vous recevrez plus de champs qu'ici. Les appels de test ont \"test\": true.",
     verifyTitle: "Vérifier la signature",

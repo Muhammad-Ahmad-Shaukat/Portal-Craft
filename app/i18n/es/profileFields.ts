@@ -6,7 +6,7 @@ export const profileFields = {
   savedWithProblems: "Guardado, pero algunos campos necesitan tu atención",
   permission: {
     title: "Primero aprueba el nuevo permiso",
-    body: "Para guardar los datos de tus clientes en Shopify, AccountCraft necesita permiso para editar clientes. Shopify te pedirá que lo apruebes: vuelve a abrir la app desde Aplicaciones en tu admin de Shopify y acepta la actualización. Hasta entonces, tus clientes no pueden guardar sus datos.",
+    body: "Para guardar los datos de tus clientes en Shopify, PortalCraft necesita permiso para editar clientes. Shopify te pedirá que lo apruebes: vuelve a abrir la app desde Aplicaciones en tu admin de Shopify y acepta la actualización. Hasta entonces, tus clientes no pueden guardar sus datos.",
   },
   how: {
     title: "Cómo funciona",

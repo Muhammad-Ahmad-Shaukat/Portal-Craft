@@ -1,6 +1,6 @@
 // Home screen (app/routes/app._index.tsx)
 export const home = {
-  welcome: "Bienvenue dans AccountCraft 👋",
+  welcome: "Bienvenue dans PortalCraft 👋",
   intro: "Ajoutez des pages utiles aux comptes de vos clients : factures, suivi de commande, offres spéciales et plus encore. Aucun code nécessaire.",
   readGuide: "Nouveau ici ? Lisez le guide d'utilisation",
   upgradeNeeded: "Forfait supérieur requis",

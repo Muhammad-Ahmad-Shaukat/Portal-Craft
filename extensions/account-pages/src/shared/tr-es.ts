@@ -77,7 +77,7 @@ export const es: Record<string, string> = {
   "Phone:": "Teléfono:",
   "Picked up": "Recogido",
   "Postcode / ZIP": "Código postal",
-  "Powered by AccountCraft": "Con la tecnología de AccountCraft",
+  "Powered by PortalCraft": "Con la tecnología de PortalCraft",
   "Processing": "Procesando",
   "Product question": "Pregunta sobre un producto",
   "Question about my order": "Pregunta sobre mi pedido",
@@ -117,8 +117,8 @@ export const es: Record<string, string> = {
     "Esta acción no se puede deshacer. Si ya pagaste, la tienda se pondrá en contacto contigo para el reembolso.",
   "This can't be undone. If you've already paid, your money goes back to your original payment method.":
     "Esta acción no se puede deshacer. Si ya pagaste, se te devolverá el dinero con tu método de pago original.",
-  "This menu item (AccountCraft page {slot}) has no page. In the AccountCraft app, open Account pages and click “Sync menu now” — your menu will then only show your live pages.":
-    "Este elemento del menú (AccountCraft page {slot}) no tiene página. En la app AccountCraft, abre Páginas de cuenta y haz clic en “Sincronizar menú ahora”: así tu menú solo mostrará tus páginas publicadas.",
+  "This menu item (PortalCraft page {slot}) has no page. In the PortalCraft app, open Account pages and click “Sync menu now” — your menu will then only show your live pages.":
+    "Este elemento del menú (PortalCraft page {slot}) no tiene página. En la app PortalCraft, abre Páginas de cuenta y haz clic en “Sincronizar menú ahora”: así tu menú solo mostrará tus páginas publicadas.",
   "This page hasn't been set up yet. Please check back soon.": "Esta página aún no está configurada. Vuelve pronto.",
   "This page is empty for now.": "Por ahora, esta página está vacía.",
   "This page isn't available right now. Please check back later.":

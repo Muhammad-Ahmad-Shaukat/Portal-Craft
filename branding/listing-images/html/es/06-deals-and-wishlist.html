@@ -1,0 +1,94 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16123a;--muted:#6b6790;--line:#e9e6f5;--violet:#5b3df5;--gold:#ffb21e;--blue:#005bd3;--ca-line:#dedede;--ca-muted:#6d7175}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:900px;overflow:hidden}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#fff;position:relative;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1000px 650px at 8% 0%,#8a6bff 0%,rgba(138,107,255,0) 60%),radial-gradient(900px 700px at 100% 100%,#2a14b8 0%,rgba(42,20,184,0) 60%),linear-gradient(135deg,#5536f0 0%,#3d20d6 55%,#2b16a8 100%)}
+.glow{position:absolute;border-radius:50%;filter:blur(80px);opacity:.35}
+.head{position:absolute;left:90px;top:44px;right:90px;display:flex;justify-content:space-between;align-items:flex-start;gap:40px}
+.head h1{font-size:44px;line-height:1.08;font-weight:800;letter-spacing:-.03em}
+.head h1 em,.hero h1 em{font-style:normal;color:var(--gold)}
+.head p{font-size:19px;color:rgba(255,255,255,.86);margin-top:12px;max-width:1080px;line-height:1.4}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;white-space:nowrap;padding-top:6px}
+.brand img{width:46px;height:46px;border-radius:12px}
+.win{position:absolute;background:#fff;color:#303030;border-radius:20px 20px 0 0;box-shadow:0 40px 90px rgba(12,5,70,.45);overflow:hidden}
+.bar{height:42px;background:#f6f6f7;border-bottom:1px solid #e3e3e3;display:flex;align-items:center;gap:8px;padding:0 18px}
+.dot{width:11px;height:11px;border-radius:50%}
+.url{margin-left:14px;flex:1;max-width:560px;height:24px;border-radius:8px;background:#fff;border:1px solid #e3e3e3;font-size:12.5px;color:#8a8a8a;display:flex;align-items:center;padding-left:12px}
+.callout{position:absolute;background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 24px 55px rgba(12,5,70,.4);padding:15px 20px;display:flex;gap:13px;align-items:center;font-size:16px;font-weight:700;z-index:5}
+.callout small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
+.cbox{font-weight:400}
+.cbox .ca-sub{white-space:nowrap}
+.ci{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;background:#e6f8ee;color:#11a35a}
+
+/* customer account (Shopify new customer accounts look) */
+.ca{display:flex;height:calc(100% - 42px);background:#fff;font-family:"Segoe UI",Inter,system-ui,sans-serif}
+.ca-side{width:300px;padding:30px 0 0 40px;flex:none}
+.ca-store{font-size:19px;font-weight:600;color:#000;margin-bottom:34px}
+.ca-side a{display:block;font-size:18px;color:#707070;font-weight:500;padding:5px 12px 5px 0;line-height:1.3}
+.ca-side a.on{color:#000;font-weight:600}
+.ca-main{flex:1;padding:78px 44px 0 10px;min-width:0}
+.ca-main h2{font-size:19px;font-weight:600;color:#000;margin-bottom:22px}
+.ca-p{font-size:14.5px;color:#000;margin-bottom:16px}
+.ca-card{border:1px solid #e3e3e3;border-radius:14px;padding:18px 18px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04);margin-bottom:16px}
+.ca-card h3{font-size:19px;font-weight:600;color:#000;margin-bottom:6px}
+.ca-in{border:1px solid #e3e3e3;border-radius:12px;padding:14px 16px}
+.ca-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ca-strong{font-size:14.5px;font-weight:600;color:#000}
+.ca-sub{font-size:14px;color:var(--ca-muted);margin-top:2px}
+.ca-badge{font-size:12px;font-weight:600;color:#fff;background:#6b6b6b;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.ca-badge.green{background:#e3f1df;color:#0c5132}
+.ca-badge.blue{background:#e0f0ff;color:#00527c}
+.ca-btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:9px;font-size:14.5px;font-weight:600;white-space:nowrap}
+.ca-btn.pri{background:var(--blue);color:#fff}
+.ca-btn.sec{background:#fff;color:var(--blue);border:1px solid #d4d4d4}
+.ca-link{color:var(--blue);font-size:14px;font-weight:500}
+.ca-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ca-f{border:1px solid #d4d4d4;border-radius:9px;padding:6px 12px;min-height:48px;display:flex;flex-direction:column;justify-content:center}
+.ca-f label{font-size:11.5px;color:#707070}
+.ca-f span{font-size:14.5px;color:#000}
+.ca-f.ph span{color:#707070}
+.ca-f.sel{flex-direction:row;align-items:center;justify-content:space-between}
+.ca-f.focus{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.ca-banner{border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:16px}
+.ca-banner b{display:block;margin-bottom:2px}
+.ca-banner.ok{background:#e3f1df;color:#0c5132}
+.ca-banner.info{background:#eaf4ff;color:#00527c}
+.code{border:1.5px dashed #bdbdbd;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px;color:#000;letter-spacing:.04em}
+
+/* Shopify admin (Polaris look) */
+.adm{background:#f1f1f1;height:calc(100% - 42px);font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#303030}
+.adm-top{height:48px;background:#1a1a1a;color:#e3e3e3;display:flex;align-items:center;gap:10px;padding:0 20px;font-size:14px;font-weight:600}
+.adm-top img{width:22px;height:22px;border-radius:6px}
+.adm-body{padding:26px 36px}
+.adm h2{font-size:22px;font-weight:700;color:#303030}
+.pc{background:#fff;border-radius:13px;box-shadow:0 1px 0 rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.06)}
+.a-link{color:var(--blue);font-weight:500}
+.a-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:9px;font-size:13.5px;font-weight:600;background:#303030;color:#fff;white-space:nowrap;box-shadow:inset 0 -1px 0 rgba(0,0,0,.5)}
+.a-btn.sec{background:#fff;color:#303030;box-shadow:0 1px 0 rgba(0,0,0,.08),0 0 0 1px #d4d4d4}
+.a-badge{display:inline-flex;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:8px;background:#b4fed2;color:#0c5132;white-space:nowrap}
+.a-badge.gold{background:#ffef9d;color:#4f4700}
+.a-badge.grey{background:#e3e3e3;color:#303030}
+.a-ico{width:40px;height:40px;border-radius:10px;background:#d5ebff;color:#0068b8;display:grid;place-items:center;flex:none}
+.a-ico.grey{background:#f1f1f1;color:#303030;border:1px solid #e3e3e3;width:36px;height:36px;border-radius:9px}
+.cb{width:18px;height:18px;border-radius:5px;background:#303030;color:#fff;display:grid;place-items:center;flex:none}
+.win{left:90px;width:980px;top:276px;bottom:-30px}
+  .thumb{width:64px;height:64px;border-radius:10px;background:#f4f4f6;border:1px solid #e3e3e3;display:flex;gap:4px;align-items:center;justify-content:center;flex:none}
+  .board{width:13px;height:52px;border-radius:7px}
+  .dealc{position:absolute;right:60px;top:316px;width:470px;display:block;padding:22px 22px;font-family:"Segoe UI",Inter,sans-serif}</style></head><body>
+<div class="head"><div><h1>Ofertas VIP y listas de deseos<br><em>que hacen volver a tus clientes.</em></h1><p>Muestra tus códigos de descuento a los clientes con sesión iniciada y deja que guarden productos con un ♥.</p></div><div class="brand"><img src="file:///C:/Users/Muhammad%20Ahmad/Documents/presonal/account-page-customization/branding/portalcraft-icon-1200.png" alt="">PortalCraft</div></div>
+<div class="win"><div class="bar"><span class="dot" style="background:#ff6b6b"></span><span class="dot" style="background:#ffc94d"></span><span class="dot" style="background:#4cd38a"></span><div class="url">yourstore.com/account/pages/my-wishlist</div></div><div class="ca"><nav class="ca-side"><div class="ca-store">Tu tienda</div><a class="">Pedidos</a><a class="">Perfil</a><a class="">Seguir pedidos</a><a class="">Facturas</a><a class="">Centro de ayuda</a><a class="">Contáctanos</a><a class="">Ofertas especiales para ti</a><a class="on">Mi lista de deseos</a><a class="">Devoluciones y soporte</a><a class="">Cambiar un pedido</a></nav><div class="ca-main">
+  <h2>Mi lista de deseos</h2>
+  <div class="ca-card"><h3 style="margin-bottom:14px">Tu lista de deseos</h3>
+    <div class="ca-in" style="margin-bottom:10px"><div class="ca-row"><div style="display:flex;gap:14px;align-items:center"><div class="thumb"><span class="board" style="background:linear-gradient(#5ee6c4,#1b8f86)"></span><span class="board" style="background:linear-gradient(#c58cf0,#1b5e6e)"></span></div><div><div class="ca-strong">The Complete Snowboard</div><div class="ca-sub">Desde 699,95 US$</div></div></div><div style="display:flex;gap:8px"><span class="ca-btn pri" style="height:36px">Ver</span><span class="ca-btn sec" style="height:36px">Quitar</span></div></div></div>
+    <div class="ca-in" style="margin-bottom:10px"><div class="ca-row"><div style="display:flex;gap:14px;align-items:center"><div class="thumb"><span class="board" style="background:linear-gradient(#333,#111)"></span><span class="board" style="background:linear-gradient(#d6a6ff,#b06df0)"></span></div><div><div class="ca-strong">The Collection Snowboard: Hydrogen</div><div class="ca-sub">Desde 600,00 US$</div></div></div><div style="display:flex;gap:8px"><span class="ca-btn pri" style="height:36px">Ver</span><span class="ca-btn sec" style="height:36px">Quitar</span></div></div></div>
+    <div class="ca-in" style="margin-bottom:10px"><div class="ca-row"><div style="display:flex;gap:14px;align-items:center"><div class="thumb"><span class="board" style="background:linear-gradient(#ffb36b,#5a3d8f)"></span><span class="board" style="background:linear-gradient(#7fe0d0,#2a7f8f)"></span></div><div><div class="ca-strong">The Videographer Snowboard</div><div class="ca-sub">Desde 885,95 US$</div></div></div><div style="display:flex;gap:8px"><span class="ca-btn pri" style="height:36px">Ver</span><span class="ca-btn sec" style="height:36px">Quitar</span></div></div></div>
+  </div>
+</div></div></div>
+<div class="callout cbox dealc">
+  <div class="ca-banner ok" style="margin-bottom:14px"><b>Solo para miembros</b>Estas ofertas solo están disponibles para ti como cliente con sesión iniciada.</div>
+  <div class="ca-strong" style="font-size:18px">20 % de descuento en todo</div><div class="ca-p" style="margin:4px 0 6px;font-weight:400">Nuestro agradecimiento a los clientes fieles.</div><div class="ca-sub" style="font-weight:400;margin-bottom:12px">Termina el 31 dic 2026</div>
+  <div style="display:flex;gap:8px;align-items:center"><span class="code">VIP20</span><span class="ca-btn sec" style="height:36px">Copiar código</span><span class="ca-btn pri" style="height:36px">Comprar ahora</span></div>
+</div></body></html>

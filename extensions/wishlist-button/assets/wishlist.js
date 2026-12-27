@@ -1,7 +1,7 @@
 (function () {
   if (window.__acctWishlistLoaded) return;
   window.__acctWishlistLoaded = true;
-  var ENDPOINT = "/apps/account-extras/wishlist";
+  var ENDPOINT = "/apps/portalcraft/wishlist";
 
   function setState(btn, saved) {
     btn.setAttribute("aria-pressed", saved ? "true" : "false");

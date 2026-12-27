@@ -23,7 +23,8 @@ export default function App() {
   return (
     <div className={styles.index}>
       <div className={styles.content}>
-        <h1 className={styles.heading}>AccountCraft: Account Pages</h1>
+        <img className={styles.logo} src="/apple-touch-icon.png?v=3" alt="" width={72} height={72} />
+        <h1 className={styles.heading}>PortalCraft: Account Pages</h1>
         <p className={styles.text}>
           Give customers helpful account pages — invoices, order tracking, special deals and more — so they need less
           support.
@@ -53,7 +54,7 @@ export default function App() {
             <strong>No code</strong>. Click-to-edit builder, automatic account menu and your store's own branding.
           </li>
         </ul>
-        <p className={styles.text}>
+        <p className={styles.footer}>
           <a href={PRIVACY_POLICY_URL}>Privacy policy</a> · <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
         </p>
       </div>

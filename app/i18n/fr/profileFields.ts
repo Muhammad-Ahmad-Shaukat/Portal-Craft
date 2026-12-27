@@ -6,7 +6,7 @@ export const profileFields = {
   savedWithProblems: "Enregistré, mais certains champs demandent votre attention",
   permission: {
     title: "Approuvez d'abord la nouvelle autorisation",
-    body: "Pour enregistrer les informations de vos clients dans Shopify, AccountCraft doit pouvoir modifier les clients. Shopify vous demandera de l'approuver : rouvrez l'application depuis Applications dans votre admin Shopify et acceptez la mise à jour. D'ici là, vos clients ne peuvent pas enregistrer leurs informations.",
+    body: "Pour enregistrer les informations de vos clients dans Shopify, PortalCraft doit pouvoir modifier les clients. Shopify vous demandera de l'approuver : rouvrez l'application depuis Applications dans votre admin Shopify et acceptez la mise à jour. D'ici là, vos clients ne peuvent pas enregistrer leurs informations.",
   },
   how: {
     title: "Comment ça marche",

@@ -1,13 +1,13 @@
 api_version = "2026-10"
 
 [[extensions]]
-name = "AccountCraft: Delete account"
+name = "PortalCraft: Delete account"
 handle = "account-delete"
 uid = "4f8f5889-699f-a889-367f-cccbf8cd7de11b2be0df"
 type = "ui_extension"
 
 # Adds a "Delete account" section to Shopify's Profile page (Advance plan).
-# The merchant switches it on in AccountCraft › Account deletion, then adds this block in the editor.
+# The merchant switches it on in PortalCraft › Account deletion, then adds this block in the editor.
 [[extensions.targeting]]
 module = "./src/ProfileBlock.tsx"
 target = "customer-account.profile.block.render"

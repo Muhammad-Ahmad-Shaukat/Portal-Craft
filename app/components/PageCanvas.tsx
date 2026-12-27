@@ -25,15 +25,15 @@ const css = `
 .acc-canvas__body{padding:20px 20px 28px;max-width:680px;margin:0 auto;display:flex;flex-direction:column}
 .acc-block{position:relative;border-radius:12px;outline:2px solid transparent;outline-offset:6px;transition:outline-color .12s ease;cursor:pointer;margin:6px 0}
 .acc-block:hover{outline-color:var(--p-color-border-hover,#c9c9c9)}
-.acc-block[data-selected="true"]{outline-color:var(--p-color-border-emphasis,#005bd3)}
+.acc-block[data-selected="true"],.acc-block:focus-visible{outline-color:var(--ac-violet)}
 .acc-block__label{position:absolute;top:-30px;left:-6px;display:none;z-index:2}
 .acc-block__tools{position:absolute;top:-34px;right:-6px;display:none;z-index:2;background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .acc-block:hover .acc-block__label,.acc-block[data-selected="true"] .acc-block__label,
 .acc-block:hover .acc-block__tools,.acc-block[data-selected="true"] .acc-block__tools{display:block}
 .acc-insert{height:28px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .12s ease}
 .acc-insert:hover,.acc-insert:focus-within{opacity:1}
-.acc-insert::before{content:"";flex:1;border-top:2px dashed var(--p-color-border-emphasis,#005bd3);margin-right:8px;opacity:.5}
-.acc-insert::after{content:"";flex:1;border-top:2px dashed var(--p-color-border-emphasis,#005bd3);margin-left:8px;opacity:.5}
+.acc-insert::before{content:"";flex:1;border-top:2px dashed var(--ac-violet);margin-right:8px;opacity:.5}
+.acc-insert::after{content:"";flex:1;border-top:2px dashed var(--ac-violet);margin-left:8px;opacity:.5}
 .acc-locked{opacity:.55}
 @media (hover:none){.acc-insert{opacity:1}}
 `;

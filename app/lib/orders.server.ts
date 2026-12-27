@@ -205,7 +205,7 @@ export interface AddressChange {
 // logs a "not supported" warning for this version; the request itself works.
 // https://shopify.dev/changelog (Updating an order's shipping address recalculates taxes as of 2026-10)
 const ADDRESS_API_VERSION = "2026-10";
-export const TAX_CHANGED_TAG = "AccountCraft: tax changed";
+export const TAX_CHANGED_TAG = "PortalCraft: tax changed";
 
 type Money = { amount: string; currencyCode: string };
 export type TaxChange = { direction: "up" | "down"; taxDifference: Money; balanceDue: Money } | null;
@@ -257,7 +257,7 @@ function taxNote(lang: string, up: boolean, diff: string, balance: string) {
     },
   };
   const t = L[lang] ?? L.en;
-  return `[AccountCraft ${date}] ${up ? t.up : t.down}`;
+  return `[PortalCraft ${date}] ${up ? t.up : t.down}`;
 }
 
 export async function updateShippingAddress(admin: Admin, order: any, change: AddressChange, lang = "en"): Promise<TaxChange> {

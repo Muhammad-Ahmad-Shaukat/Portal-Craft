@@ -9,7 +9,7 @@ export const accountDeletion = {
   seePlans: "Voir les forfaits",
   scopeTitle: "Encore une étape : approuvez la nouvelle autorisation",
   scopeBody:
-    "Pour supprimer les données d'un client, Shopify a besoin de votre accord pour une nouvelle autorisation. Ouvrez AccountCraft depuis votre liste d'applications et approuvez la mise à jour quand Shopify le demande. D'ici là, vous pouvez recevoir des demandes, mais pas les approuver.",
+    "Pour supprimer les données d'un client, Shopify a besoin de votre accord pour une nouvelle autorisation. Ouvrez PortalCraft depuis votre liste d'applications et approuvez la mise à jour quand Shopify le demande. D'ici là, vous pouvez recevoir des demandes, mais pas les approuver.",
   settingsTitle: "Réglages",
   enabled: "Afficher « Supprimer le compte » sur la page Profil",
   enabledHelp:
@@ -75,12 +75,12 @@ export const accountDeletion = {
   setupTitle: "L'ajouter à la page Profil",
   setup1: "Activez-le ci-dessus et cliquez sur Enregistrer.",
   setup2:
-    "Cliquez sur « Ouvrir l'éditeur ». Il s'ouvre sur le bloc AccountCraft: Delete account.",
+    "Cliquez sur « Ouvrir l'éditeur ». Il s'ouvre sur le bloc PortalCraft: Delete account.",
   setup3:
     "Ajoutez le bloc en bas de la page Profil (il y est placé par défaut), puis cliquez sur Enregistrer dans l'éditeur.",
   openEditor: "Ouvrir l'éditeur",
   howTitle: "Comment ça marche",
   how1: "Les clients ouvrent leur page Profil, cliquent sur Supprimer le compte et confirment dans une petite fenêtre. Ils peuvent indiquer pourquoi ils partent s'ils le souhaitent.",
-  how2: "AccountCraft demande à Shopify d'effacer les données du client. Shopify se charge de la suppression, et AccountCraft supprime sa propre copie (liste de souhaits, demandes) quand Shopify le confirme.",
+  how2: "PortalCraft demande à Shopify d'effacer les données du client. Shopify se charge de la suppression, et PortalCraft supprime sa propre copie (liste de souhaits, demandes) quand Shopify le confirme.",
   how3: "Cela aide à respecter des lois comme le RGPD, mais ce n'est pas un conseil juridique. Vérifiez ce que votre boutique doit conserver.",
 };

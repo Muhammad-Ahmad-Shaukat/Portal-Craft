@@ -1,0 +1,102 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16123a;--muted:#6b6790;--line:#e9e6f5;--violet:#5b3df5;--gold:#ffb21e;--blue:#005bd3;--ca-line:#dedede;--ca-muted:#6d7175}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:900px;overflow:hidden}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#fff;position:relative;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1000px 650px at 8% 0%,#8a6bff 0%,rgba(138,107,255,0) 60%),radial-gradient(900px 700px at 100% 100%,#2a14b8 0%,rgba(42,20,184,0) 60%),linear-gradient(135deg,#5536f0 0%,#3d20d6 55%,#2b16a8 100%)}
+.glow{position:absolute;border-radius:50%;filter:blur(80px);opacity:.35}
+.head{position:absolute;left:90px;top:44px;right:90px;display:flex;justify-content:space-between;align-items:flex-start;gap:40px}
+.head h1{font-size:44px;line-height:1.08;font-weight:800;letter-spacing:-.03em}
+.head h1 em,.hero h1 em{font-style:normal;color:var(--gold)}
+.head p{font-size:19px;color:rgba(255,255,255,.86);margin-top:12px;max-width:1080px;line-height:1.4}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;white-space:nowrap;padding-top:6px}
+.brand img{width:46px;height:46px;border-radius:12px}
+.win{position:absolute;background:#fff;color:#303030;border-radius:20px 20px 0 0;box-shadow:0 40px 90px rgba(12,5,70,.45);overflow:hidden}
+.bar{height:42px;background:#f6f6f7;border-bottom:1px solid #e3e3e3;display:flex;align-items:center;gap:8px;padding:0 18px}
+.dot{width:11px;height:11px;border-radius:50%}
+.url{margin-left:14px;flex:1;max-width:560px;height:24px;border-radius:8px;background:#fff;border:1px solid #e3e3e3;font-size:12.5px;color:#8a8a8a;display:flex;align-items:center;padding-left:12px}
+.callout{position:absolute;background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 24px 55px rgba(12,5,70,.4);padding:15px 20px;display:flex;gap:13px;align-items:center;font-size:16px;font-weight:700;z-index:5}
+.callout small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:2px}
+.cbox{font-weight:400}
+.cbox .ca-sub{white-space:nowrap}
+.ci{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;background:#e6f8ee;color:#11a35a}
+
+/* customer account (Shopify new customer accounts look) */
+.ca{display:flex;height:calc(100% - 42px);background:#fff;font-family:"Segoe UI",Inter,system-ui,sans-serif}
+.ca-side{width:300px;padding:30px 0 0 40px;flex:none}
+.ca-store{font-size:19px;font-weight:600;color:#000;margin-bottom:34px}
+.ca-side a{display:block;font-size:18px;color:#707070;font-weight:500;padding:5px 12px 5px 0;line-height:1.3}
+.ca-side a.on{color:#000;font-weight:600}
+.ca-main{flex:1;padding:78px 44px 0 10px;min-width:0}
+.ca-main h2{font-size:19px;font-weight:600;color:#000;margin-bottom:22px}
+.ca-p{font-size:14.5px;color:#000;margin-bottom:16px}
+.ca-card{border:1px solid #e3e3e3;border-radius:14px;padding:18px 18px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04);margin-bottom:16px}
+.ca-card h3{font-size:19px;font-weight:600;color:#000;margin-bottom:6px}
+.ca-in{border:1px solid #e3e3e3;border-radius:12px;padding:14px 16px}
+.ca-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ca-strong{font-size:14.5px;font-weight:600;color:#000}
+.ca-sub{font-size:14px;color:var(--ca-muted);margin-top:2px}
+.ca-badge{font-size:12px;font-weight:600;color:#fff;background:#6b6b6b;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.ca-badge.green{background:#e3f1df;color:#0c5132}
+.ca-badge.blue{background:#e0f0ff;color:#00527c}
+.ca-btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:9px;font-size:14.5px;font-weight:600;white-space:nowrap}
+.ca-btn.pri{background:var(--blue);color:#fff}
+.ca-btn.sec{background:#fff;color:var(--blue);border:1px solid #d4d4d4}
+.ca-link{color:var(--blue);font-size:14px;font-weight:500}
+.ca-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ca-f{border:1px solid #d4d4d4;border-radius:9px;padding:6px 12px;min-height:48px;display:flex;flex-direction:column;justify-content:center}
+.ca-f label{font-size:11.5px;color:#707070}
+.ca-f span{font-size:14.5px;color:#000}
+.ca-f.ph span{color:#707070}
+.ca-f.sel{flex-direction:row;align-items:center;justify-content:space-between}
+.ca-f.focus{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.ca-banner{border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:16px}
+.ca-banner b{display:block;margin-bottom:2px}
+.ca-banner.ok{background:#e3f1df;color:#0c5132}
+.ca-banner.info{background:#eaf4ff;color:#00527c}
+.code{border:1.5px dashed #bdbdbd;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px;color:#000;letter-spacing:.04em}
+
+/* Shopify admin (Polaris look) */
+.adm{background:#f1f1f1;height:calc(100% - 42px);font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#303030}
+.adm-top{height:48px;background:#1a1a1a;color:#e3e3e3;display:flex;align-items:center;gap:10px;padding:0 20px;font-size:14px;font-weight:600}
+.adm-top img{width:22px;height:22px;border-radius:6px}
+.adm-body{padding:26px 36px}
+.adm h2{font-size:22px;font-weight:700;color:#303030}
+.pc{background:#fff;border-radius:13px;box-shadow:0 1px 0 rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.06)}
+.a-link{color:var(--blue);font-weight:500}
+.a-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:9px;font-size:13.5px;font-weight:600;background:#303030;color:#fff;white-space:nowrap;box-shadow:inset 0 -1px 0 rgba(0,0,0,.5)}
+.a-btn.sec{background:#fff;color:#303030;box-shadow:0 1px 0 rgba(0,0,0,.08),0 0 0 1px #d4d4d4}
+.a-badge{display:inline-flex;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:8px;background:#b4fed2;color:#0c5132;white-space:nowrap}
+.a-badge.gold{background:#ffef9d;color:#4f4700}
+.a-badge.grey{background:#e3e3e3;color:#303030}
+.a-ico{width:40px;height:40px;border-radius:10px;background:#d5ebff;color:#0068b8;display:grid;place-items:center;flex:none}
+.a-ico.grey{background:#f1f1f1;color:#303030;border:1px solid #e3e3e3;width:36px;height:36px;border-radius:9px}
+.cb{width:18px;height:18px;border-radius:5px;background:#303030;color:#fff;display:grid;place-items:center;flex:none}
+.win{left:90px;width:1000px;top:276px;bottom:-30px}
+  .set{position:absolute;right:70px;top:326px;width:460px;padding:22px 24px;color:#303030;border-radius:16px;box-shadow:0 30px 70px rgba(12,5,70,.45)}
+  .set h4{font-size:15px;margin-bottom:14px}.set .lbl{font-size:13.5px;margin-bottom:6px}
+  .set .selx{border:1px solid #8a8a8a;border-radius:8px;height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:14px;width:200px;margin-bottom:16px}
+  .opt{display:flex;gap:10px;align-items:center;font-size:14px;margin-top:11px}.opt.sub{margin-left:28px}</style></head><body>
+<div class="head"><div><h1>Klanten passen zelf hun bestelling aan.<br><em>Minder mails.</em></h1><p>Binnen de tijd die jij kiest, wijzigen ze het bezorgadres of annuleren ze. Geen supportticket nodig.</p></div><div class="brand"><img src="file:///C:/Users/Muhammad%20Ahmad/Documents/presonal/account-page-customization/branding/portalcraft-icon-1200.png" alt="">PortalCraft</div></div>
+<div class="win"><div class="bar"><span class="dot" style="background:#ff6b6b"></span><span class="dot" style="background:#ffc94d"></span><span class="dot" style="background:#4cd38a"></span><div class="url">yourstore.com/account/pages/change-an-order</div></div><div class="ca"><nav class="ca-side"><div class="ca-store">Jouw winkel</div><a class="">Bestellingen</a><a class="">Profiel</a><a class="">Bestellingen volgen</a><a class="">Facturen</a><a class="">Helpcentrum</a><a class="">Contact</a><a class="">Speciale aanbiedingen voor jou</a><a class="">Mijn verlanglijst</a><a class="">Retouren en support</a><a class="on">Bestelling wijzigen</a></nav><div class="ca-main">
+  <h2>Bestelling wijzigen</h2>
+  <div class="ca-card"><h3>Iets wijzigen?</h3><div class="ca-p">Je kunt een bestelling annuleren of het bezorgadres aanpassen tot kort na het plaatsen ervan.</div>
+    <div class="ca-in">
+      <div class="ca-row"><div><div class="ca-strong">Bestelling #1002</div><div class="ca-sub">11 dec 2026 · US$ 964,95</div></div><span class="ca-badge">Nog 8 min om wijzigingen door te voeren</span></div>
+      <div class="ca-strong" style="margin:14px 0 10px">Nieuw bezorgadres</div>
+      <div class="ca-grid"><div class="ca-f "><label>Voornaam</label><span>Sanne</span></div><div class="ca-f "><label>Achternaam</label><span>de Vries</span></div><div style="grid-column:1/-1"><div class="ca-f focus"><label>Straat en huisnummer</label><span>Prinsengracht 263</span></div></div><div class="ca-f "><label>Plaats</label><span>Amsterdam</span></div><div class="ca-f "><label>Postcode</label><span>1016 GV</span></div></div>
+      <div style="display:flex;gap:10px;margin-top:14px"><span class="ca-btn pri">Nieuw adres opslaan</span><span class="ca-btn sec">Laat maar</span></div>
+    </div>
+  </div>
+</div></div></div>
+<div class="callout set" style="display:block">
+  <h4>Bestellingen wijzigen of annuleren</h4>
+  <div class="lbl">Hoelang kunnen klanten wijzigingen doorvoeren?</div>
+  <div class="selx">15 minuten<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></div>
+  <div class="opt"><span class="cb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Klanten kunnen hun bestelling annuleren</div>
+  <div class="opt sub"><span class="cb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Betaling automatisch terugbetalen</div>
+  <div class="opt sub"><span class="cb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Artikelen terug op voorraad zetten</div>
+  <div class="opt"><span class="cb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Klanten kunnen het bezorgadres wijzigen</div>
+</div></body></html>

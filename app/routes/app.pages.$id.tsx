@@ -6,11 +6,9 @@ import {
   Badge,
   Banner,
   BlockStack,
-  Box,
   Button,
   Card,
   Checkbox,
-  Icon,
   InlineGrid,
   InlineStack,
   Layout,
@@ -43,7 +41,7 @@ import { PLANS, hasPlan, type PlanId } from "../lib/plans";
 import { BlockFields } from "../components/BlockFields";
 import { PageCanvas } from "../components/PageCanvas";
 import { AccountSetupCard } from "../components/AccountSetupCard";
-import { iconFor } from "../components/icons";
+import { IconTile } from "../components/IconTile";
 
 export const loader = async ({ request, params }: LoaderFunctionArgs) => {
   const { session } = await authenticate.admin(request);
@@ -334,9 +332,7 @@ export default function PageEditor() {
                   <BlockStack gap="300">
                     <InlineStack align="space-between" blockAlign="center" wrap={false}>
                       <InlineStack gap="200" blockAlign="center" wrap={false}>
-                        <Box background="bg-fill-info-secondary" borderRadius="200" padding="150">
-                          <Icon source={iconFor(selectedDef?.icon ?? "page")} tone="info" />
-                        </Box>
+                        <IconTile icon={selectedDef?.icon ?? "page"} size="small" />
                         <Text as="h2" variant="headingMd">
                           {selectedDef?.name ?? t("editor.block")}
                         </Text>
@@ -416,26 +412,26 @@ export default function PageEditor() {
                       key={b.type}
                       type="button"
                       onClick={() => (locked ? navigate("/app/plans") : add(b.type))}
-                      style={{ all: "unset", cursor: "pointer", display: "block", textAlign: "left" }}
+                      className="ac-tile"
+                      data-row=""
                     >
-                      <Box padding="300" borderRadius="300" borderWidth="025" borderColor="border" minHeight="100%">
-                        <InlineStack gap="300" wrap={false} blockAlign="start">
-                          <Box background={locked ? "bg-fill-secondary" : "bg-fill-info-secondary"} borderRadius="200" padding="150">
-                            <Icon source={locked ? LockIcon : iconFor(b.icon)} tone={locked ? "subdued" : "info"} />
-                          </Box>
-                          <BlockStack gap="050">
-                            <InlineStack gap="150" blockAlign="center">
-                              <Text as="span" variant="headingSm">
-                                {b.name}
-                              </Text>
-                              {locked ? <Badge size="small">{PLANS[b.minPlan].name}</Badge> : null}
-                            </InlineStack>
-                            <Text as="span" variant="bodySm" tone="subdued">
-                              {b.description}
-                            </Text>
-                          </BlockStack>
+                      <IconTile
+                        icon={b.icon}
+                        source={locked ? LockIcon : undefined}
+                        color={locked ? "grey" : undefined}
+                        size="small"
+                      />
+                      <BlockStack gap="050">
+                        <InlineStack gap="150" blockAlign="center">
+                          <Text as="span" variant="headingSm">
+                            {b.name}
+                          </Text>
+                          {locked ? <Badge size="small">{PLANS[b.minPlan].name}</Badge> : null}
                         </InlineStack>
-                      </Box>
+                        <Text as="span" variant="bodySm" tone="subdued">
+                          {b.description}
+                        </Text>
+                      </BlockStack>
                     </button>
                   );
                 })}

@@ -6,7 +6,7 @@ import { getShop } from "../models/shop.server";
 import { makeT } from "../i18n/core";
 import { adminLang } from "../i18n/server";
 
-/** GET: link that opens the checkout & accounts editor at the AccountCraft extensions */
+/** GET: link that opens the checkout & accounts editor at the PortalCraft extensions */
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { admin } = await authenticate.admin(request);
   return json({ url: await editorLink(admin) });

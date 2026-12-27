@@ -19,7 +19,7 @@ async function cachedPages(shop: string) {
 
 /**
  * GET /api/account?slot=N
- * Returns the page connected to menu link N ("AccountCraft page N"), plus links to the other live pages.
+ * Returns the page connected to menu link N ("PortalCraft page N"), plus links to the other live pages.
  */
 export const loader = async ({ request }: LoaderFunctionArgs) =>
   handle(request, async ({ shop, plan }) => {

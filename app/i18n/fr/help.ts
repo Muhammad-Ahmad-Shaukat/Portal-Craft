@@ -1,7 +1,7 @@
 // In-app "User guide" (app/routes/app.help.tsx).
 export const help = {
   title: "Guide d'utilisation",
-  subtitle: "Tout ce qu'il faut pour configurer AccountCraft, sans aucun code",
+  subtitle: "Tout ce qu'il faut pour configurer PortalCraft, sans aucun code",
   contents: "Sommaire",
   sections: {
     start: "Premiers pas",
@@ -17,11 +17,11 @@ export const help = {
   start: {
     title: "Premiers pas",
     intro:
-      "AccountCraft ajoute des pages supplémentaires aux comptes de vos clients, comme des factures, le suivi de commande ou des offres spéciales. La configuration prend environ une minute :",
+      "PortalCraft ajoute des pages supplémentaires aux comptes de vos clients, comme des factures, le suivi de commande ou des offres spéciales. La configuration prend environ une minute :",
     createBold: "Créez une page",
     createRest: " dans Pages de compte › Ajouter une page. Choisissez un modèle, modifiez le texte et appuyez sur Enregistrer.",
-    addBold: "Ajoutez AccountCraft aux comptes clients (une seule fois)",
-    addRest1: " : cliquez sur “Ouvrir l'éditeur”. L'éditeur de Shopify s'ouvre directement sur AccountCraft. Cliquez sur ",
+    addBold: "Ajoutez PortalCraft aux comptes clients (une seule fois)",
+    addRest1: " : cliquez sur “Ouvrir l'éditeur”. L'éditeur de Shopify s'ouvre directement sur PortalCraft. Cliquez sur ",
     addAdd: "Ajouter",
     addRest2: ", puis sur ",
     addSave: "Enregistrer",
@@ -43,7 +43,7 @@ export const help = {
     linkBefore: "En coulisses, chaque page utilise un ",
     linkBold: "lien de menu",
     linkAfter:
-      " (“AccountCraft page 1”, “2”…). Vous ne voyez ces noms que dans l'éditeur de Shopify : vous n'avez jamais besoin de les configurer vous-même.",
+      " (“PortalCraft page 1”, “2”…). Vous ne voyez ces noms que dans l'éditeur de Shopify : vous n'avez jamais besoin de les configurer vous-même.",
   },
   blocks: {
     title: "Les blocs en détail",
@@ -53,7 +53,7 @@ export const help = {
     title: "Offres spéciales",
     steps: {
       discount: "Créez un code de réduction dans la section Réductions de Shopify (si ce n'est pas déjà fait).",
-      add: "Dans AccountCraft › Offres spéciales, cliquez sur “Ajouter une offre”, choisissez le code et donnez-lui un titre accrocheur.",
+      add: "Dans PortalCraft › Offres spéciales, cliquez sur “Ajouter une offre”, choisissez le code et donnez-lui un titre accrocheur.",
       block: "Ajoutez un bloc “Offres spéciales” à une page (ou utilisez le modèle “Offres spéciales pour vous”).",
     },
     note: "Avec Pro, vous pouvez réserver une offre aux clients ayant une balise (comme VIP) et définir des dates de début et de fin. Les clients peuvent copier le code ou toucher le bouton pour l'appliquer.",
@@ -66,7 +66,7 @@ export const help = {
       what: "Les clients peuvent annuler la commande et/ou modifier l'adresse de livraison (rue, ville, code postal, téléphone).",
       shipped: "Une fois expédiée, une commande ne peut plus être modifiée, même pendant le délai.",
       button:
-        "Un bouton “Modifier ou annuler” apparaît sur la commande elle-même. Activez-le une fois en ajoutant “AccountCraft: Change or cancel order” dans l'éditeur de paiement et de comptes.",
+        "Un bouton “Modifier ou annuler” apparaît sur la commande elle-même. Activez-le une fois en ajoutant “PortalCraft: Change or cancel order” dans l'éditeur de paiement et de comptes.",
       log: "Chaque modification est listée en bas de la page Demandes clients.",
     },
   },
@@ -97,7 +97,7 @@ export const help = {
     items: [
       {
         q: "Ma page n'apparaît pas dans le menu des comptes clients",
-        a: "Vérifiez que la page est en ligne, puis cliquez sur “Synchroniser le menu” dans l'écran Pages de compte. Si elle n'apparaît toujours pas, cliquez sur “Ouvrir l'éditeur” et vérifiez qu'AccountCraft est bien ajouté et enregistré.",
+        a: "Vérifiez que la page est en ligne, puis cliquez sur “Synchroniser le menu” dans l'écran Pages de compte. Si elle n'apparaît toujours pas, cliquez sur “Ouvrir l'éditeur” et vérifiez que PortalCraft est bien ajouté et enregistré.",
       },
       {
         q: "Les clients voient “Cette page n'est pas disponible pour le moment”",
@@ -109,7 +109,7 @@ export const help = {
       },
       {
         q: "Les commandes, factures ou offres affichent “Veuillez vous connecter”",
-        a: "Les clients doivent être connectés pour voir leurs commandes, factures, offres et liste de souhaits. Pour tester vous-même, connectez-vous à votre boutique en tant que client (pas depuis l'aperçu de l'éditeur) et rouvrez la page. Si le problème persiste, contactez l'assistance AccountCraft en précisant sur quelle page vous étiez.",
+        a: "Les clients doivent être connectés pour voir leurs commandes, factures, offres et liste de souhaits. Pour tester vous-même, connectez-vous à votre boutique en tant que client (pas depuis l'aperçu de l'éditeur) et rouvrez la page. Si le problème persiste, contactez l'assistance PortalCraft en précisant sur quelle page vous étiez.",
       },
       {
         q: "Les anciennes commandes n'apparaissent pas",

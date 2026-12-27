@@ -1,0 +1,383 @@
+{
+ "en": {
+  "label": "English",
+  "dir": "ltr",
+  "name": "PortalCraft: Customer Accounts",
+  "subtitle": "Self-service account pages, invoices and B2B tools, no code",
+  "intro": "Add invoices, order tracking, deals, wishlists and profile fields to new customer accounts.",
+  "details": "PortalCraft adds useful pages to Shopify's new customer accounts, so customers find answers themselves and you get fewer emails.\n\nCustomers print invoices, track orders, cancel or fix the address within your time limit, see members-only deals, keep a wishlist and fill in details like their birthday.\n\nFor B2B, the invoice table adds PO numbers, your own fields, a custom invoice design and orders from your ERP.\n\nPick a template, edit it with a click, and it appears in the account menu.",
+  "features": [
+   "Ready pages: invoices, order tracking, deals, wishlist, FAQ and contact",
+   "Customers cancel orders or change the address within the time you set",
+   "Profile fields like birthday or VAT number, saved on the customer in Shopify",
+   "Invoice table with PO numbers, your own fields and a custom invoice design",
+   "Show orders from your ERP or POS next to Shopify orders, through an API"
+  ],
+  "search": [
+   "customer account",
+   "invoice",
+   "order tracking",
+   "b2b portal",
+   "account page"
+  ],
+  "title": "PortalCraft: Customer Account Pages, Invoices & Tracking",
+  "meta": "Add invoices, order tracking, VIP deals, wishlists, returns and profile fields to Shopify customer accounts. B2B invoice tools, no code. Free plan.",
+  "alts": [
+   "PortalCraft special deals page in a Shopify customer account",
+   "PortalCraft dashboard with 8 ready-made account page templates",
+   "Customer changes the delivery address of a recent order",
+   "Order tracking page and a printable customer invoice",
+   "Returns and support form with the merchant requests inbox",
+   "Customer wishlist page next to a members-only VIP deal",
+   "List of account pages, all live in the customer menu"
+  ],
+  "plans": {
+   "Basic": [
+    "2 account pages",
+    "Tracking, invoice, help & contact pages",
+    "Text, image, button and FAQ blocks",
+    "Matches your store's colours and fonts",
+    "Added to the account menu for you"
+   ],
+   "Advance": [
+    "10 account pages",
+    "8 page templates",
+    "Deals page with your discount codes",
+    "Wishlist, returns and support requests",
+    "Cancel or edit address within a limit",
+    "Customer profile fields (birthday…)"
+   ],
+   "Pro": [
+    "Unlimited account pages",
+    "Everything in Advance",
+    "Deals for tagged customers (VIP…)",
+    "Deals with start and end dates",
+    "No “Powered by PortalCraft” note",
+    "Priority support"
+   ],
+   "Premium": [
+    "Everything in Pro",
+    "All 9 page templates",
+    "Invoice table: PO numbers & your fields",
+    "Custom invoice design (HTML & Liquid)",
+    "Orders from your ERP via Orders API",
+    "Order webhooks to your own system"
+   ]
+  }
+ },
+ "fr": {
+  "label": "Français",
+  "dir": "ltr",
+  "name": "PortalCraft: Compte client",
+  "subtitle": "Pages de compte libre-service, factures et outils B2B",
+  "intro": "Ajoutez factures, suivi, offres, liste de souhaits et champs de profil au compte client.",
+  "details": "PortalCraft ajoute des pages utiles au nouveau compte client Shopify : vos clients trouvent leurs réponses seuls et vous recevez moins d'e-mails.\n\nIls impriment leurs factures, suivent leurs commandes, les annulent ou corrigent l'adresse dans le délai choisi, voient des offres réservées et complètent leur profil.\n\nPour le B2B : tableau de factures avec n° de bon de commande, vos champs, votre design et les commandes de votre ERP.\n\nChoisissez un modèle : il apparaît dans le menu du compte.",
+  "features": [
+   "Pages prêtes : factures, suivi, offres, liste de souhaits, FAQ, contact",
+   "Les clients annulent ou modifient leur commande dans le délai que vous fixez",
+   "Champs de profil (anniversaire, n° de TVA…) enregistrés sur le client Shopify",
+   "Tableau de factures : n° de bon de commande, vos champs, votre propre design",
+   "Affichez les commandes de votre ERP à côté des commandes Shopify, via une API"
+  ],
+  "search": [
+   "compte client",
+   "espace client",
+   "facture",
+   "suivi de commande",
+   "portail B2B"
+  ],
+  "title": "PortalCraft: Compte client, factures et suivi de commande",
+  "meta": "Ajoutez factures, suivi, offres VIP, liste de souhaits, retours et champs de profil au compte client Shopify. Outils B2B, sans code. Forfait gratuit.",
+  "alts": [
+   "Factures, suivi de commande et offres VIP dans le compte client",
+   "Galerie de modèles : factures, suivi, liste de souhaits et plus",
+   "Éditeur de pages par blocs avec réglages de FAQ",
+   "Client qui modifie son adresse de livraison dans le délai prévu"
+  ],
+  "plans": {
+   "Basic": [
+    "2 pages de compte",
+    "Modèles suivi, factures, aide, contact",
+    "Blocs texte, image, bouton et FAQ",
+    "Aux couleurs et polices de la boutique",
+    "Ajout automatique au menu du compte"
+   ],
+   "Advance": [
+    "10 pages de compte",
+    "8 modèles de pages",
+    "Page d’offres avec vos codes promo",
+    "Liste de souhaits, retours et demandes",
+    "Annulation ou adresse dans un délai fixé",
+    "Champs de profil client (anniversaire…)"
+   ],
+   "Pro": [
+    "Pages de compte illimitées",
+    "Tout le forfait Advance",
+    "Offres pour clients étiquetés (VIP…)",
+    "Offres avec dates de début et de fin",
+    "Sans mention « Powered by PortalCraft »",
+    "Assistance prioritaire"
+   ],
+   "Premium": [
+    "Tout le forfait Pro",
+    "Les 9 modèles de pages",
+    "Factures : n° de commande et vos champs",
+    "Design de facture sur mesure (Liquid)",
+    "Commandes de votre ERP via l’API",
+    "Webhooks de commandes vers vos outils"
+   ]
+  }
+ },
+ "de": {
+  "label": "Deutsch",
+  "dir": "ltr",
+  "name": "PortalCraft: Kundenkonto",
+  "subtitle": "Self-Service-Kontoseiten, Rechnungen und B2B-Tools ohne Code",
+  "intro": "Bringe Rechnungen, Tracking, Angebote, Wunschliste und Profilfelder ins Kundenkonto.",
+  "details": "PortalCraft erweitert das neue Shopify-Kundenkonto um nützliche Seiten. So klären Kunden ihre Fragen selbst und du bekommst weniger E-Mails.\n\nKunden drucken Rechnungen, verfolgen Bestellungen, stornieren oder ändern die Adresse in deiner Frist, sehen exklusive Angebote und ergänzen ihr Profil.\n\nFür B2B: Rechnungstabelle mit Bestellnummer, eigenen Feldern, eigenem Design und Bestellungen aus deinem ERP.\n\nVorlage wählen, per Klick anpassen, fertig.",
+  "features": [
+   "Fertige Seiten: Rechnungen, Sendungsverfolgung, Angebote, Wunschliste, FAQ",
+   "Kunden stornieren Bestellungen oder ändern die Adresse in deiner Frist",
+   "Profilfelder wie Geburtstag oder USt-ID, gespeichert am Kunden in Shopify",
+   "Rechnungstabelle mit Bestellnummern, eigenen Feldern und eigenem Design",
+   "Zeige Bestellungen aus deinem ERP neben Shopify-Bestellungen, per API"
+  ],
+  "search": [
+   "Kundenkonto",
+   "Rechnung",
+   "Sendungsverfolgung",
+   "B2B Portal",
+   "Kundenportal"
+  ],
+  "title": "PortalCraft: Kundenkonto, Rechnungen & Sendungsverfolgung",
+  "meta": "Erweitere das Kundenkonto um Rechnungen, Tracking, VIP-Angebote, Wunschliste, Retouren und Profilfelder. B2B-Tools, kein Code, kostenloser Plan.",
+  "alts": [
+   "Rechnungen, Sendungsverfolgung und VIP-Angebote im Kundenkonto",
+   "Vorlagengalerie: Rechnungen, Sendungsverfolgung, Wunschliste",
+   "Seiteneditor mit Blöcken und FAQ-Einstellungen",
+   "Kunde ändert die Lieferadresse innerhalb der Frist"
+  ],
+  "plans": {
+   "Basic": [
+    "2 Kontoseiten",
+    "Vorlagen: Tracking, Rechnung, Hilfe",
+    "Blöcke: Text, Bild, Button und FAQ",
+    "Passt sich Farben und Schriften an",
+    "Automatisch im Kontomenü"
+   ],
+   "Advance": [
+    "10 Kontoseiten",
+    "8 Seitenvorlagen",
+    "Angebotsseite mit deinen Rabattcodes",
+    "Wunschliste, Retouren und Anfragen",
+    "Storno oder Adressänderung mit Frist",
+    "Profilfelder für Kunden (Geburtstag…)"
+   ],
+   "Pro": [
+    "Unbegrenzte Kontoseiten",
+    "Alles aus Advance",
+    "Angebote nur für getaggte Kunden (VIP)",
+    "Angebote mit Start- und Enddatum",
+    "Ohne „Powered by PortalCraft“-Hinweis",
+    "Priorisierter Support"
+   ],
+   "Premium": [
+    "Alles aus Pro",
+    "Alle 9 Seitenvorlagen",
+    "Rechnungstabelle: Bestellnr. & Felder",
+    "Eigenes Rechnungsdesign (Liquid)",
+    "Bestellungen aus deinem ERP per API",
+    "Bestell-Webhooks an dein System"
+   ]
+  }
+ },
+ "es": {
+  "label": "Español",
+  "dir": "ltr",
+  "name": "PortalCraft: Mi cuenta",
+  "subtitle": "Páginas de cuenta de autoservicio, facturas y herramientas B2B",
+  "intro": "Añade facturas, seguimiento, ofertas, lista de deseos y campos de perfil a la cuenta.",
+  "details": "PortalCraft añade páginas útiles a la nueva cuenta de cliente de Shopify, para que tus clientes resuelvan sus dudas solos y recibas menos correos.\n\nImprimen facturas, siguen pedidos, los cancelan o corrigen la dirección en tu plazo, ven ofertas exclusivas y completan su perfil.\n\nPara B2B: tabla de facturas con n.º de orden de compra, tus campos, tu diseño y pedidos de tu ERP.\n\nElige una plantilla, edítala con un clic y aparece en el menú de la cuenta.",
+  "features": [
+   "Páginas listas: facturas, seguimiento, ofertas, lista de deseos, FAQ, contacto",
+   "Los clientes cancelan o editan pedidos solos, dentro del plazo que elijas",
+   "Campos de perfil (cumpleaños, NIF…) guardados en el cliente de Shopify",
+   "Tabla de facturas con n.º de orden de compra, tus campos y tu propio diseño",
+   "Muestra pedidos de tu ERP junto a los de Shopify, mediante una API"
+  ],
+  "search": [
+   "cuenta de cliente",
+   "factura",
+   "seguimiento pedidos",
+   "portal B2B",
+   "mi cuenta"
+  ],
+  "title": "PortalCraft: Cuenta de cliente, facturas y seguimiento",
+  "meta": "Añade facturas, seguimiento, ofertas VIP, lista de deseos, devoluciones y campos de perfil a la cuenta de cliente. Herramientas B2B, sin código. Plan gratis.",
+  "alts": [
+   "Facturas, seguimiento y ofertas VIP en la cuenta de cliente",
+   "Galería de plantillas: facturas, seguimiento y lista de deseos",
+   "Editor de páginas por bloques con ajustes de FAQ",
+   "Cliente cambia la dirección de envío dentro del plazo"
+  ],
+  "plans": {
+   "Basic": [
+    "2 páginas de cuenta",
+    "Plantillas: pedidos, facturas y ayuda",
+    "Bloques de texto, imagen, botón y FAQ",
+    "Con los colores y fuentes de tu tienda",
+    "Se añade solo al menú de la cuenta"
+   ],
+   "Advance": [
+    "10 páginas de cuenta",
+    "8 plantillas de página",
+    "Página de ofertas con tus códigos",
+    "Lista de deseos, devoluciones y soporte",
+    "Cancelar o cambiar dirección con plazo",
+    "Campos de perfil (cumpleaños…)"
+   ],
+   "Pro": [
+    "Páginas de cuenta ilimitadas",
+    "Todo lo del plan Advance",
+    "Ofertas para clientes etiquetados (VIP)",
+    "Ofertas con fecha de inicio y fin",
+    "Sin el aviso «Powered by PortalCraft»",
+    "Soporte prioritario"
+   ],
+   "Premium": [
+    "Todo lo del plan Pro",
+    "Las 9 plantillas de página",
+    "Facturas: n.º de compra y tus campos",
+    "Diseño de factura propio (Liquid)",
+    "Pedidos de tu ERP con la API",
+    "Webhooks de pedidos a tu sistema"
+   ]
+  }
+ },
+ "nl": {
+  "label": "Nederlands",
+  "dir": "ltr",
+  "name": "PortalCraft: Klantaccount",
+  "subtitle": "Selfservice-accountpagina's, facturen en B2B-tools zonder code",
+  "intro": "Voeg facturen, track & trace, deals, een verlanglijst en profielvelden toe aan het account.",
+  "details": "PortalCraft voegt handige pagina's toe aan het nieuwe Shopify-klantaccount. Zo vinden klanten zelf antwoorden en krijg jij minder e-mails.\n\nKlanten printen facturen, volgen bestellingen, annuleren of wijzigen het adres binnen jouw termijn, zien exclusieve deals en vullen hun profiel aan.\n\nVoor B2B: een factuurtabel met PO-nummers, eigen velden, eigen ontwerp en bestellingen uit je ERP.\n\nKies een template, pas aan met een klik en het staat in het accountmenu.",
+  "features": [
+   "Kant-en-klaar: facturen, track & trace, deals, verlanglijst, FAQ en contact",
+   "Klanten annuleren of wijzigen zelf bestellingen binnen de tijd die jij instelt",
+   "Profielvelden zoals verjaardag of btw-nummer, opgeslagen bij de klant in Shopify",
+   "Factuurtabel met PO-nummers, eigen velden en een eigen factuurontwerp",
+   "Toon bestellingen uit je ERP naast Shopify-bestellingen, via een API"
+  ],
+  "search": [
+   "klantaccount",
+   "factuur",
+   "track en trace",
+   "B2B portaal",
+   "mijn account"
+  ],
+  "title": "PortalCraft: Klantaccount, facturen en track & trace",
+  "meta": "Voeg facturen, track & trace, VIP-deals, een verlanglijst, retouren en profielvelden toe aan het klantaccount. B2B-tools, zonder code. Gratis plan.",
+  "alts": [
+   "Facturen, track & trace en VIP-deals in het klantaccount",
+   "Templategalerij: facturen, track & trace en verlanglijst",
+   "Paginabouwer met blokken en FAQ-instellingen",
+   "Klant wijzigt het bezorgadres binnen de termijn"
+  ],
+  "plans": {
+   "Basic": [
+    "2 accountpagina's",
+    "Templates: bestelling, factuur en hulp",
+    "Blokken: tekst, afbeelding, knop en FAQ",
+    "In de kleuren en fonts van je winkel",
+    "Automatisch in het accountmenu"
+   ],
+   "Advance": [
+    "10 accountpagina's",
+    "8 paginatemplates",
+    "Dealspagina met je kortingscodes",
+    "Verlanglijst, retouren en klantvragen",
+    "Annuleren of adres wijzigen met termijn",
+    "Profielvelden voor klanten (verjaardag)"
+   ],
+   "Pro": [
+    "Onbeperkt accountpagina's",
+    "Alles uit Advance",
+    "Deals alleen voor getagde klanten (VIP)",
+    "Deals met start- en einddatum",
+    "Zonder melding ‘Powered by PortalCraft’",
+    "Support met voorrang"
+   ],
+   "Premium": [
+    "Alles uit Pro",
+    "Alle 9 paginatemplates",
+    "Factuurtabel: PO-nummers en eigen velden",
+    "Eigen factuurontwerp (HTML & Liquid)",
+    "Bestellingen uit je ERP via de API",
+    "Bestel-webhooks naar je eigen systeem"
+   ]
+  }
+ },
+ "ar": {
+  "label": "العربية",
+  "dir": "rtl",
+  "name": "PortalCraft: حساب العميل",
+  "subtitle": "صفحات حساب للخدمة الذاتية وفواتير وأدوات B2B دون برمجة",
+  "intro": "أضف الفواتير وتتبع الطلبات والعروض وقائمة الأمنيات وحقول الملف الشخصي إلى حساب العميل.",
+  "details": "يضيف PortalCraft صفحات مفيدة إلى حساب العميل الجديد في Shopify، فيجد عملاؤك إجاباتهم بأنفسهم وتصلك رسائل أقل.\n\nيطبع العملاء فواتيرهم ويتتبعون طلباتهم ويلغونها أو يصححون العنوان خلال المهلة التي تحددها، ويرون عروضًا حصرية ويكملون ملفهم الشخصي.\n\nللشركات: جدول فواتير بأرقام أوامر الشراء وحقولك الخاصة وتصميمك وطلبات نظام ERP لديك.\n\nاختر قالبًا وعدّله بنقرة فيظهر في قائمة الحساب.",
+  "features": [
+   "صفحات جاهزة: الفواتير وتتبع الطلبات والعروض وقائمة الأمنيات والأسئلة الشائعة",
+   "يلغي العملاء الطلب أو يعدّلون العنوان بأنفسهم خلال المهلة التي تحددها",
+   "حقول ملف شخصي مثل تاريخ الميلاد أو الرقم الضريبي، محفوظة على العميل في Shopify",
+   "جدول فواتير بأرقام أوامر الشراء وحقولك الخاصة وتصميم فاتورة خاص بك",
+   "اعرض طلبات نظام ERP لديك بجانب طلبات Shopify عبر واجهة API"
+  ],
+  "search": [
+   "حساب العميل",
+   "فاتورة",
+   "تتبع الطلبات",
+   "بوابة B2B",
+   "صفحة الحساب"
+  ],
+  "title": "PortalCraft: حساب العميل والفواتير وتتبع الطلبات",
+  "meta": "أضف الفواتير وتتبع الطلبات وعروض VIP وقائمة الأمنيات والإرجاع وحقول الملف الشخصي إلى حساب العميل في Shopify. أدوات B2B دون برمجة. خطة مجانية.",
+  "alts": [
+   "الفواتير وتتبع الطلبات وعروض VIP في حساب العميل",
+   "معرض القوالب: الفواتير وتتبع الطلبات وقائمة الأمنيات",
+   "محرر الصفحات بالكتل مع إعدادات الأسئلة الشائعة",
+   "عميل يعدّل عنوان الشحن خلال المهلة المحددة"
+  ],
+  "plans": {
+   "Basic": [
+    "صفحتان للحساب",
+    "قوالب: تتبع الطلب والفاتورة والمساعدة",
+    "كتل: نص وصورة وزر وأسئلة شائعة",
+    "بألوان متجرك وخطوطه تلقائيًا",
+    "تُضاف تلقائيًا إلى قائمة الحساب"
+   ],
+   "Advance": [
+    "10 صفحات للحساب",
+    "8 قوالب للصفحات",
+    "صفحة عروض بأكواد الخصم الخاصة بك",
+    "قائمة الأمنيات والإرجاع وطلبات الدعم",
+    "إلغاء الطلب أو تعديل العنوان خلال مهلة",
+    "حقول ملف العميل (تاريخ الميلاد…)"
+   ],
+   "Pro": [
+    "صفحات حساب غير محدودة",
+    "كل ميزات خطة Advance",
+    "عروض للعملاء الموسومين فقط (VIP)",
+    "عروض بتاريخ بدء وانتهاء",
+    "دون عبارة \"Powered by PortalCraft\"",
+    "دعم ذو أولوية"
+   ],
+   "Premium": [
+    "كل ميزات خطة Pro",
+    "جميع قوالب الصفحات التسعة",
+    "جدول فواتير بأرقام الشراء وحقولك",
+    "تصميم فاتورة خاص (HTML وLiquid)",
+    "طلبات نظام ERP لديك عبر API",
+    "Webhooks للطلبات إلى نظامك"
+   ]
+  }
+ }
+}

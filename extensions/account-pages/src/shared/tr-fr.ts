@@ -77,7 +77,7 @@ export const fr: Record<string, string> = {
   "Phone:": "Téléphone :",
   "Picked up": "Retirée",
   "Postcode / ZIP": "Code postal",
-  "Powered by AccountCraft": "Propulsé par AccountCraft",
+  "Powered by PortalCraft": "Propulsé par PortalCraft",
   "Processing": "En préparation",
   "Product question": "Question sur un produit",
   "Question about my order": "Question sur ma commande",
@@ -117,8 +117,8 @@ export const fr: Record<string, string> = {
     "Cette action est irréversible. Si vous avez déjà payé, la boutique vous contactera au sujet de votre remboursement.",
   "This can't be undone. If you've already paid, your money goes back to your original payment method.":
     "Cette action est irréversible. Si vous avez déjà payé, vous serez remboursé sur votre moyen de paiement d'origine.",
-  "This menu item (AccountCraft page {slot}) has no page. In the AccountCraft app, open Account pages and click “Sync menu now” — your menu will then only show your live pages.":
-    "Cet élément de menu (AccountCraft page {slot}) n'a pas de page. Dans l'application AccountCraft, ouvrez Pages de compte et cliquez sur “Synchroniser le menu” : votre menu n'affichera alors que vos pages en ligne.",
+  "This menu item (PortalCraft page {slot}) has no page. In the PortalCraft app, open Account pages and click “Sync menu now” — your menu will then only show your live pages.":
+    "Cet élément de menu (PortalCraft page {slot}) n'a pas de page. Dans l'application PortalCraft, ouvrez Pages de compte et cliquez sur “Synchroniser le menu” : votre menu n'affichera alors que vos pages en ligne.",
   "This page hasn't been set up yet. Please check back soon.": "Cette page n'a pas encore été configurée. Revenez bientôt.",
   "This page is empty for now.": "Cette page est vide pour le moment.",
   "This page isn't available right now. Please check back later.":

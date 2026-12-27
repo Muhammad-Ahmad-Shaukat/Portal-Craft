@@ -5,6 +5,7 @@ import { boundary } from "@shopify/shopify-app-remix/server";
 import { AppProvider } from "@shopify/shopify-app-remix/react";
 import { NavMenu } from "@shopify/app-bridge-react";
 import polarisStyles from "@shopify/polaris/build/esm/styles.css?url";
+import appStyles from "../styles/app.css?url";
 
 import { authenticate } from "../shopify.server";
 import { getShop, syncPlanThrottled } from "../models/shop.server";
@@ -20,6 +21,7 @@ export const links = () => [
   { rel: "preconnect", href: "https://cdn.shopify.com" },
   { rel: "dns-prefetch", href: "https://cdn.shopify.com" },
   { rel: "stylesheet", href: polarisStyles },
+  { rel: "stylesheet", href: appStyles },
 ];
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {

@@ -18,8 +18,8 @@ import {
 import { apiView, saveExternalOrders } from "../lib/external-orders.server";
 
 /**
- * AccountCraft Orders API (Premium invoice module): for orders that live outside Shopify.
- * The orders are stored by AccountCraft (not in Shopify) and shown in customers' invoice tables.
+ * PortalCraft Orders API (Premium invoice module): for orders that live outside Shopify.
+ * The orders are stored by PortalCraft (not in Shopify) and shown in customers' invoice tables.
  *
  *   Headers (every call):
  *     Authorization: Bearer acik_...

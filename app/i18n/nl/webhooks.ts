@@ -17,7 +17,7 @@ export const webhooks = {
   secret: {
     title: "Ondertekeningssleutel",
     description:
-      "Elke oproep wordt ondertekend met deze sleutel, zodat je systeem kan controleren dat hij echt van AccountCraft komt. Houd hem geheim.",
+      "Elke oproep wordt ondertekend met deze sleutel, zodat je systeem kan controleren dat hij echt van PortalCraft komt. Houd hem geheim.",
     label: "Sleutel",
     copy: "Kopiëren",
     copied: "Sleutel gekopieerd",
@@ -66,9 +66,9 @@ export const webhooks = {
     description: "Hoe de oproepen eruitzien en hoe je de handtekening controleert.",
     headers: "Elke oproep is een POST met een JSON-body en deze headers:",
     body: "De body bevat topic, shop, sent_at, test en order. De bestelling heeft het standaardformaat van de Shopify-bestellingswebhook.",
-    verify: "Controleer een oproep door een HMAC-SHA256 van de ruwe body te berekenen met je sleutel, die in base64 te coderen en te vergelijken met X-AccountCraft-Hmac-Sha256.",
+    verify: "Controleer een oproep door een HMAC-SHA256 van de ruwe body te berekenen met je sleutel, die in base64 te coderen en te vergelijken met X-PortalCraft-Hmac-Sha256.",
     retries:
-      "Als je server niet binnen 4 seconden antwoordt met een 2xx-status, proberen we het opnieuw na ongeveer 5, 15 en 30 minuten, en daarna minder vaak tot 2 dagen lang. Bestellingen die blijven mislukken staan onder Wachtrij, waar je ze opnieuw kunt versturen. In zeldzame gevallen kan dezelfde bestelling twee keer aankomen; gebruik X-AccountCraft-Webhook-Id om herhalingen te negeren.",
+      "Als je server niet binnen 4 seconden antwoordt met een 2xx-status, proberen we het opnieuw na ongeveer 5, 15 en 30 minuten, en daarna minder vaak tot 2 dagen lang. Bestellingen die blijven mislukken staan onder Wachtrij, waar je ze opnieuw kunt versturen. In zeldzame gevallen kan dezelfde bestelling twee keer aankomen; gebruik X-PortalCraft-Webhook-Id om herhalingen te negeren.",
     sampleTitle: "Voorbeeldinhoud",
     sampleNote: "Echte bestellingen bevatten de volledige Shopify-bestelling, dus je krijgt meer velden dan hier. Testoproepen hebben \"test\": true.",
     verifyTitle: "Handtekening controleren",

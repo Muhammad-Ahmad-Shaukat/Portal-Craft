@@ -4,7 +4,7 @@ import { useCallback, useEffect, useReducer, useState } from "preact/hooks";
 import { api, humanize, money, niceDate } from "./api";
 import { tr } from "./i18n";
 
-/** Every "AccountCraft page N" extension calls this with its own N. */
+/** Every "PortalCraft page N" extension calls this with its own N. */
 export function renderSlot(slot: number) {
   render(<App slot={slot} />, document.body);
 }
@@ -147,7 +147,7 @@ function App({ slot }: { slot: number }) {
           "This page hasn't been set up yet. Please check back soon.",
         )}
         ownerHint={tr(
-          "This menu item (AccountCraft page {slot}) has no page. In the AccountCraft app, open Account pages and click “Sync menu now” — your menu will then only show your live pages.",
+          "This menu item (PortalCraft page {slot}) has no page. In the PortalCraft app, open Account pages and click “Sync menu now” — your menu will then only show your live pages.",
           { slot },
         )}
       />
@@ -186,7 +186,7 @@ function App({ slot }: { slot: number }) {
 
         {data.poweredBy ? (
           <s-text color="subdued" type="small">
-            {tr("Powered by AccountCraft")}
+            {tr("Powered by PortalCraft")}
           </s-text>
         ) : null}
       </s-stack>

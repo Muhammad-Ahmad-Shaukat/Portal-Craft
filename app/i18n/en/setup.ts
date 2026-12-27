@@ -9,8 +9,8 @@ export const setup = {
   automatic: "Automatic",
   steps: {
     addApp: {
-      title: "Add AccountCraft to customer accounts (only once)",
-      body: "We'll open Shopify's editor right at AccountCraft. Click “Add” next to AccountCraft pages, then click “Save”.",
+      title: "Add PortalCraft to customer accounts (only once)",
+      body: "We'll open Shopify's editor right at PortalCraft. Click “Add” next to PortalCraft pages, then click “Save”.",
     },
     menu: {
       title: "Your menu updates itself",
@@ -20,6 +20,6 @@ export const setup = {
   compact: {
     title: "Where customers find it",
     body: "Live pages are added to your customer account menu automatically, using the page name. Hidden pages are taken out.",
-    firstTime: "First time? Add AccountCraft to customer accounts once.",
+    firstTime: "First time? Add PortalCraft to customer accounts once.",
   },
 } as const;

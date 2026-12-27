@@ -46,7 +46,7 @@ model Shop {
   language               String   @default("")
   /// Premium: merchant's endpoint that receives every new order (orders/create)
   orderWebhookUrl        String?
-  /// Premium: secret used to sign order webhook calls (X-AccountCraft-Hmac-Sha256)
+  /// Premium: secret used to sign order webhook calls (X-PortalCraft-Hmac-Sha256)
   orderWebhookSecret     String?
   orderWebhookEnabled    Boolean  @default(false)
   createdAt              DateTime @default(now())

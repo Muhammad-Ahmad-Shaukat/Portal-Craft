@@ -57,7 +57,7 @@ export const plans = {
         "Tout ce qu'inclut Advance",
         "Offres réservées aux clients avec une balise (ex. : VIP, Grossiste)",
         "Planification des offres avec dates de début et de fin",
-        "Suppression de la petite mention “Propulsé par AccountCraft”",
+        "Suppression de la petite mention “Propulsé par PortalCraft”",
         "Assistance prioritaire",
       ],
     },

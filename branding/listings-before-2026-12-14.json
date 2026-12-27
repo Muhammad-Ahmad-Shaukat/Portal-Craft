@@ -1,0 +1,147 @@
+{
+  "fr": {
+    "label": "Français",
+    "dir": "ltr",
+    "name": "AccountCraft: Compte client",
+    "subtitle": "Des pages utiles dans le compte client, moins de demandes",
+    "intro": "Ajoutez factures, suivi de commande, offres et liste de souhaits au compte client, sans code.",
+    "details": "AccountCraft ajoute des pages utiles au nouveau compte client Shopify : vos clients trouvent leurs réponses seuls et vous recevez moins d'e-mails.\n\nIls peuvent imprimer leurs factures, suivre leurs commandes et les annuler ou corriger l'adresse dans le délai choisi. Ils profitent aussi d'offres réservées, d'une liste de souhaits et d'un formulaire de retour.\n\nChoisissez un modèle, modifiez-le en un clic : il apparaît dans le menu du compte, aux couleurs de votre boutique.",
+    "features": [
+      "Pages prêtes : factures, suivi, offres, liste de souhaits, FAQ, contact",
+      "Les clients annulent ou modifient leur commande dans le délai que vous fixez",
+      "Affichez des codes de réduction réservés aux clients connectés et aux VIP",
+      "Les pages s'ajoutent seules au menu du compte, aux couleurs de votre boutique",
+      "Éditeur de pages par blocs, clic pour modifier, sans code ni retouche du thème"
+    ],
+    "search": ["compte client", "espace client", "suivi de commande", "facture", "liste de souhaits"],
+    "title": "AccountCraft: Compte client, factures et suivi de commande",
+    "meta": "Ajoutez factures, suivi de commande, offres VIP, liste de souhaits et retours au compte client. Modèles prêts à l'emploi, sans code. Forfait gratuit.",
+    "alts": [
+      "Factures, suivi de commande et offres VIP dans le compte client",
+      "Galerie de modèles : factures, suivi, liste de souhaits et plus",
+      "Éditeur de pages par blocs avec réglages de FAQ",
+      "Client qui modifie son adresse de livraison dans le délai prévu"
+    ],
+    "plans": {
+      "Basic": ["2 pages de compte", "Modèles suivi, factures, aide, contact", "Blocs texte, image, bouton et FAQ", "Aux couleurs et polices de la boutique", "Ajout automatique au menu du compte"],
+      "Advance": ["10 pages de compte", "Les 8 modèles de pages", "Page d’offres avec vos codes promo", "Liste de souhaits, retours et demandes", "Annulation ou adresse dans un délai fixé", "Boîte de réception des demandes"],
+      "Pro": ["Pages de compte illimitées", "Tout le forfait Advance", "Offres pour clients étiquetés (VIP…)", "Offres avec dates de début et de fin", "Sans mention « Powered by AccountCraft »", "Assistance prioritaire"]
+    }
+  },
+  "de": {
+    "label": "Deutsch",
+    "dir": "ltr",
+    "name": "AccountCraft: Kundenkonto",
+    "subtitle": "Mehr Self-Service im Kundenkonto, weniger Kundenanfragen",
+    "intro": "Bringe Rechnungen, Sendungsverfolgung, Angebote und Wunschliste ins Kundenkonto – ohne Code.",
+    "details": "AccountCraft erweitert das neue Shopify-Kundenkonto um nützliche Seiten. So klären Kunden ihre Fragen selbst und du bekommst weniger E-Mails.\n\nKunden drucken Rechnungen, verfolgen Bestellungen und stornieren sie oder ändern die Lieferadresse innerhalb der Frist, die du festlegst. Dazu kommen exklusive Angebote, eine Wunschliste und ein Retourenformular.\n\nWähle eine Vorlage, bearbeite sie per Klick und sie erscheint automatisch im Kontomenü, im Design deines Shops.",
+    "features": [
+      "Fertige Seiten: Rechnungen, Sendungsverfolgung, Angebote, Wunschliste, FAQ",
+      "Kunden stornieren Bestellungen oder ändern die Adresse in deiner Frist",
+      "Exklusive Rabattcodes für eingeloggte Kunden und VIP-Gruppen",
+      "Seiten erscheinen automatisch im Kontomenü, im Design deines Shops",
+      "Seiteneditor mit Blöcken: per Klick bearbeiten, ohne Code oder Theme-Änderung"
+    ],
+    "search": ["Kundenkonto", "Sendungsverfolgung", "Rechnung", "Wunschliste", "Kundenportal"],
+    "title": "AccountCraft: Kundenkonto, Rechnungen & Sendungsverfolgung",
+    "meta": "Erweitere das Kundenkonto um Rechnungen, Sendungsverfolgung, VIP-Angebote, Wunschliste und Retouren. Fertige Vorlagen, kein Code, kostenloser Plan.",
+    "alts": [
+      "Rechnungen, Sendungsverfolgung und VIP-Angebote im Kundenkonto",
+      "Vorlagengalerie: Rechnungen, Sendungsverfolgung, Wunschliste",
+      "Seiteneditor mit Blöcken und FAQ-Einstellungen",
+      "Kunde ändert die Lieferadresse innerhalb der Frist"
+    ],
+    "plans": {
+      "Basic": ["2 Kontoseiten", "Vorlagen: Tracking, Rechnung, Hilfe", "Blöcke: Text, Bild, Button und FAQ", "Passt sich Farben und Schriften an", "Automatisch im Kontomenü"],
+      "Advance": ["10 Kontoseiten", "Alle 8 Seitenvorlagen", "Angebotsseite mit deinen Rabattcodes", "Wunschliste, Retouren und Anfragen", "Storno oder Adressänderung mit Frist", "Anfragen-Posteingang im Admin"],
+      "Pro": ["Unbegrenzte Kontoseiten", "Alles aus Advance", "Angebote nur für getaggte Kunden (VIP)", "Angebote mit Start- und Enddatum", "Ohne „Powered by AccountCraft“-Hinweis", "Priorisierter Support"]
+    }
+  },
+  "es": {
+    "label": "Español",
+    "dir": "ltr",
+    "name": "AccountCraft: Mi cuenta",
+    "subtitle": "Páginas útiles en la cuenta de cliente y menos consultas",
+    "intro": "Añade facturas, seguimiento de pedidos, ofertas y lista de deseos a la cuenta de cliente.",
+    "details": "AccountCraft añade páginas útiles a la nueva cuenta de cliente de Shopify, para que tus clientes resuelvan sus dudas solos y recibas menos correos.\n\nPueden imprimir facturas, seguir sus pedidos y cancelarlos o corregir la dirección en el plazo que elijas. También ven ofertas exclusivas, su lista de deseos y un formulario de devoluciones.\n\nElige una plantilla, edítala con un clic y aparecerá sola en el menú de la cuenta, con el estilo de tu tienda.",
+    "features": [
+      "Páginas listas: facturas, seguimiento, ofertas, lista de deseos, FAQ, contacto",
+      "Los clientes cancelan o editan pedidos solos, dentro del plazo que elijas",
+      "Muestra códigos de descuento exclusivos a clientes con sesión iniciada y VIP",
+      "Las páginas aparecen solas en el menú de la cuenta, con la marca de tu tienda",
+      "Editor por bloques: edita con un clic, sin código ni cambios en el tema"
+    ],
+    "search": ["cuenta de cliente", "mi cuenta", "seguimiento pedidos", "factura", "lista de deseos"],
+    "title": "AccountCraft: Cuenta de cliente, facturas y seguimiento",
+    "meta": "Añade facturas, seguimiento de pedidos, ofertas VIP, lista de deseos y devoluciones a la cuenta de cliente. Plantillas listas, sin código. Plan gratis.",
+    "alts": [
+      "Facturas, seguimiento y ofertas VIP en la cuenta de cliente",
+      "Galería de plantillas: facturas, seguimiento y lista de deseos",
+      "Editor de páginas por bloques con ajustes de FAQ",
+      "Cliente cambia la dirección de envío dentro del plazo"
+    ],
+    "plans": {
+      "Basic": ["2 páginas de cuenta", "Plantillas: pedidos, facturas y ayuda", "Bloques de texto, imagen, botón y FAQ", "Con los colores y fuentes de tu tienda", "Se añade solo al menú de la cuenta"],
+      "Advance": ["10 páginas de cuenta", "Las 8 plantillas de página", "Página de ofertas con tus códigos", "Lista de deseos, devoluciones y soporte", "Cancelar o cambiar dirección con plazo", "Bandeja de solicitudes en el admin"],
+      "Pro": ["Páginas de cuenta ilimitadas", "Todo lo del plan Advance", "Ofertas para clientes etiquetados (VIP)", "Ofertas con fecha de inicio y fin", "Sin el aviso «Powered by AccountCraft»", "Soporte prioritario"]
+    }
+  },
+  "nl": {
+    "label": "Nederlands",
+    "dir": "ltr",
+    "name": "AccountCraft: Klantaccount",
+    "subtitle": "Handige pagina's in het klantaccount en minder klantvragen",
+    "intro": "Voeg facturen, track & trace, aanbiedingen en een verlanglijst toe aan het klantaccount.",
+    "details": "AccountCraft voegt handige pagina's toe aan het nieuwe klantaccount van Shopify, zodat klanten zichzelf helpen en je inbox rustig blijft.\n\nKlanten printen facturen, volgen bestellingen en annuleren of wijzigen het adres binnen de tijd die jij kiest. Ze zien ook exclusieve aanbiedingen, hun verlanglijst en een retourformulier.\n\nKies een template, pas het met één klik aan en het verschijnt vanzelf in het accountmenu, in de stijl van je winkel.",
+    "features": [
+      "Kant-en-klaar: facturen, track & trace, deals, verlanglijst, FAQ en contact",
+      "Klanten annuleren of wijzigen zelf bestellingen binnen de tijd die jij instelt",
+      "Toon exclusieve kortingscodes aan ingelogde klanten en VIP-groepen",
+      "Pagina's verschijnen automatisch in je accountmenu, in je eigen huisstijl",
+      "Paginabouwer met blokken: klik en bewerk, zonder code of thema-aanpassingen"
+    ],
+    "search": ["klantaccount", "mijn account", "track en trace", "factuur", "verlanglijst"],
+    "title": "AccountCraft: Klantaccount, facturen en track & trace",
+    "meta": "Voeg facturen, track & trace, VIP-deals, verlanglijsten en retouren toe aan het klantaccount. Kant-en-klare templates, geen code. Gratis abonnement.",
+    "alts": [
+      "Facturen, track & trace en VIP-deals in het klantaccount",
+      "Templategalerij: facturen, track & trace en verlanglijst",
+      "Paginabouwer met blokken en FAQ-instellingen",
+      "Klant wijzigt het bezorgadres binnen de termijn"
+    ],
+    "plans": {
+      "Basic": ["2 accountpagina's", "Templates: bestelling, factuur en hulp", "Blokken: tekst, afbeelding, knop en FAQ", "In de kleuren en fonts van je winkel", "Automatisch in het accountmenu"],
+      "Advance": ["10 accountpagina's", "Alle 8 paginatemplates", "Dealspagina met je kortingscodes", "Verlanglijst, retouren en klantvragen", "Annuleren of adres wijzigen met termijn", "Inbox voor verzoeken in je admin"],
+      "Pro": ["Onbeperkt accountpagina's", "Alles uit Advance", "Deals alleen voor getagde klanten (VIP)", "Deals met start- en einddatum", "Zonder melding ‘Powered by AccountCraft’", "Support met voorrang"]
+    }
+  },
+  "ar": {
+    "label": "العربية",
+    "dir": "rtl",
+    "name": "AccountCraft: حساب العميل",
+    "subtitle": "صفحات مفيدة في حساب العميل واستفسارات أقل من عملائك",
+    "intro": "أضف الفواتير وتتبع الطلبات والعروض وقائمة الأمنيات إلى حساب العميل دون أي برمجة.",
+    "details": "يضيف AccountCraft صفحات مفيدة إلى حساب العميل الجديد في Shopify، ليجد عملاؤك إجاباتهم بأنفسهم وتصلك رسائل أقل.\n\nيمكن لعملائك طباعة الفواتير وتتبع الطلبات وإلغاؤها أو تعديل العنوان خلال المهلة التي تحددها. كما يرون عروضًا حصرية وقائمة أمنياتهم ونموذجًا للإرجاع.\n\nاختر قالبًا وعدّله بنقرة، وسيظهر تلقائيًا في قائمة الحساب بتصميم متجرك.",
+    "features": [
+      "صفحات جاهزة: الفواتير وتتبع الطلبات والعروض وقائمة الأمنيات والأسئلة الشائعة",
+      "يلغي العملاء الطلب أو يعدّلون العنوان بأنفسهم خلال المهلة التي تحددها",
+      "اعرض أكواد خصم حصرية للعملاء المسجلين ولعملاء VIP",
+      "تظهر الصفحات تلقائيًا في قائمة الحساب بألوان متجرك وخطوطه",
+      "محرر صفحات بالكتل: عدّل بنقرة دون برمجة أو تغيير في القالب"
+    ],
+    "search": ["حساب العميل", "تتبع الطلبات", "فاتورة", "قائمة الأمنيات", "صفحة الحساب"],
+    "title": "AccountCraft: حساب العميل والفواتير وتتبع الطلبات",
+    "meta": "أضف الفواتير وتتبع الطلبات وعروض VIP وقائمة الأمنيات والإرجاع إلى حساب العميل. قوالب جاهزة دون برمجة، مع خطة مجانية.",
+    "alts": [
+      "الفواتير وتتبع الطلبات وعروض VIP في حساب العميل",
+      "معرض القوالب: الفواتير وتتبع الطلبات وقائمة الأمنيات",
+      "محرر الصفحات بالكتل مع إعدادات الأسئلة الشائعة",
+      "عميل يعدّل عنوان الشحن خلال المهلة المحددة"
+    ],
+    "plans": {
+      "Basic": ["صفحتان للحساب", "قوالب: تتبع الطلب والفاتورة والمساعدة", "كتل: نص وصورة وزر وأسئلة شائعة", "بألوان متجرك وخطوطه تلقائيًا", "تُضاف تلقائيًا إلى قائمة الحساب"],
+      "Advance": ["10 صفحات للحساب", "جميع قوالب الصفحات الثمانية", "صفحة عروض بأكواد الخصم الخاصة بك", "قائمة الأمنيات والإرجاع وطلبات الدعم", "إلغاء الطلب أو تعديل العنوان خلال مهلة", "صندوق الطلبات في لوحة التحكم"],
+      "Pro": ["صفحات حساب غير محدودة", "كل ميزات خطة Advance", "عروض للعملاء الموسومين فقط (VIP)", "عروض بتاريخ بدء وانتهاء", "دون عبارة \"Powered by AccountCraft\"", "دعم ذو أولوية"]
+    }
+  }
+}

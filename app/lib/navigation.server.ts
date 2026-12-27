@@ -1,4 +1,4 @@
-// Keeps the customer account menu in sync with AccountCraft pages, and builds the editor link.
+// Keeps the customer account menu in sync with PortalCraft pages, and builds the editor link.
 import prisma from "../db.server";
 import { allowedPageIds } from "../models/pages.server";
 import { MENU_SLOTS } from "./slots";
@@ -16,12 +16,12 @@ async function gql<T = any>(admin: Admin, query: string, variables?: Record<stri
   return body.data as T;
 }
 
-/** The editor extension collection that groups every AccountCraft extension (extensions/accountcraft-collection) */
-export const COLLECTION_HANDLE = "accountcraft-pages";
+/** The editor extension collection that groups every PortalCraft extension (extensions/portalcraft-collection) */
+export const COLLECTION_HANDLE = "portalcraft-pages";
 
-// ---------------------------------------------------------------- AccountCraft pages known to Shopify
+// ---------------------------------------------------------------- PortalCraft pages known to Shopify
 
-/** Maps menu link number → Shopify's customer account page id for "AccountCraft page N". */
+/** Maps menu link number → Shopify's customer account page id for "PortalCraft page N". */
 async function appPagesBySlot(admin: Admin): Promise<Map<number, string>> {
   const data = await gql(
     admin,
@@ -36,7 +36,7 @@ async function appPagesBySlot(admin: Admin): Promise<Map<number, string>> {
   );
   const map = new Map<number, string>();
   for (const n of data?.customerAccountPages?.nodes ?? []) {
-    const m = /^AccountCraft page (\d+)$/.exec(n?.title ?? "");
+    const m = /^PortalCraft page (\d+)$/.exec(n?.title ?? "");
     if (m && n.id) map.set(Number(m[1]), n.id);
   }
   return map;
@@ -79,11 +79,11 @@ export type SyncResult = {
 };
 
 /**
- * Makes every customer account menu show exactly the shop's live AccountCraft pages, with their real names.
+ * Makes every customer account menu show exactly the shop's live PortalCraft pages, with their real names.
  * - adds live pages that are missing (at the end of the menu)
- * - renames items (including Shopify's default "AccountCraft page N" label) to the page name
+ * - renames items (including Shopify's default "PortalCraft page N" label) to the page name
  * - removes items for links that have no live page
- * Items that don't point at AccountCraft pages are never touched.
+ * Items that don't point at PortalCraft pages are never touched.
  */
 export async function syncCustomerMenus(admin: Admin, shop: string): Promise<SyncResult> {
   const result: SyncResult = { ok: true, menus: 0, added: 0, renamed: 0, removed: 0, missing: 0 };
@@ -195,7 +195,7 @@ export function syncMessage(r: SyncResult, t: T): string | null {
 // ---------------------------------------------------------------- editor deep link
 
 /**
- * Link that opens the checkout & accounts editor on the Apps tab, scrolled to the AccountCraft collection
+ * Link that opens the checkout & accounts editor on the Apps tab, scrolled to the PortalCraft collection
  * (or to one extension, e.g. "account-delete"). Falls back to the plain editor if the configuration can't be read.
  */
 export async function editorLink(admin: Admin, handle: string = COLLECTION_HANDLE): Promise<string> {

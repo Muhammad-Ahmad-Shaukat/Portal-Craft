@@ -19,7 +19,7 @@ import {
 import { ChevronDownIcon, ChevronUpIcon } from "@shopify/polaris-icons";
 import { localizedBlocks } from "../lib/catalog";
 import { PLANS } from "../lib/plans";
-import { iconFor } from "../components/icons";
+import { IconTile } from "../components/IconTile";
 import { SUPPORT_EMAIL } from "../lib/support";
 import { useT } from "../i18n/react";
 
@@ -53,7 +53,8 @@ function Faq({ id, q, children }: { id: string; q: string; children: ReactNode }
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        style={{ all: "unset", cursor: "pointer", display: "block", width: "100%" }}
+        aria-controls={`faq-${id}`}
+        className="ac-plain ac-plain--block"
       >
         <InlineStack align="space-between" blockAlign="center" wrap={false}>
           <Text as="span" variant="headingSm">
@@ -85,14 +86,16 @@ export default function Help() {
         <Layout.Section variant="oneThird">
           <div style={{ position: "sticky", top: 16 }}>
             <Card>
-              <BlockStack gap="200">
-                <Text as="h2" variant="headingSm">
-                  {t("help.contents")}
-                </Text>
+              <BlockStack gap="050">
+                <Box paddingInlineStart="200" paddingBlockEnd="100">
+                  <Text as="h2" variant="headingSm">
+                    {t("help.contents")}
+                  </Text>
+                </Box>
                 {SECTION_IDS.map((id) => (
-                  <Button key={id} variant="plain" textAlign="left" onClick={() => jump(id)}>
+                  <button key={id} type="button" className="ac-toc" onClick={() => jump(id)}>
                     {t(`help.sections.${id}`)}
-                  </Button>
+                  </button>
                 ))}
               </BlockStack>
             </Card>
@@ -156,9 +159,7 @@ export default function Help() {
               <InlineGrid columns={{ xs: 1, sm: 2 }} gap="300">
                 {blocks.map((b) => (
                   <InlineStack key={b.type} gap="300" wrap={false} blockAlign="start">
-                    <Box background="bg-fill-info-secondary" borderRadius="200" padding="150">
-                      <Icon source={iconFor(b.icon)} tone="info" />
-                    </Box>
+                    <IconTile icon={b.icon} size="small" />
                     <BlockStack gap="050">
                       <InlineStack gap="150" blockAlign="center">
                         <Text as="span" variant="headingSm">

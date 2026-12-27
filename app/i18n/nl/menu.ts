@@ -9,7 +9,7 @@ export const menu = {
   removed: "{count} verwijderd",
   listSeparator: ", ",
   errors: {
-    noPermission: "AccountCraft heeft toestemming nodig om je menu's te bewerken. Open de app opnieuw en keur de nieuwe machtigingen goed.",
+    noPermission: "PortalCraft heeft toestemming nodig om je menu's te bewerken. Open de app opnieuw en keur de nieuwe machtigingen goed.",
     failed: "We konden je klantaccountmenu nu niet bijwerken.",
   },
 };

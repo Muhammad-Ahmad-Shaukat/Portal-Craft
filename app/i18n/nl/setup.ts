@@ -9,8 +9,8 @@ export const setup = {
   automatic: "Automatisch",
   steps: {
     addApp: {
-      title: "Voeg AccountCraft toe aan klantaccounts (eenmalig)",
-      body: "We openen de editor van Shopify direct bij AccountCraft. Klik op “Toevoegen” naast AccountCraft pages en daarna op “Opslaan”.",
+      title: "Voeg PortalCraft toe aan klantaccounts (eenmalig)",
+      body: "We openen de editor van Shopify direct bij PortalCraft. Klik op “Toevoegen” naast PortalCraft pages en daarna op “Opslaan”.",
     },
     menu: {
       title: "Je menu werkt zichzelf bij",
@@ -20,6 +20,6 @@ export const setup = {
   compact: {
     title: "Waar klanten het vinden",
     body: "Live pagina's worden automatisch met hun paginanaam aan je klantaccountmenu toegevoegd. Verborgen pagina's worden eruit gehaald.",
-    firstTime: "Eerste keer? Voeg AccountCraft eenmalig toe aan klantaccounts.",
+    firstTime: "Eerste keer? Voeg PortalCraft eenmalig toe aan klantaccounts.",
   },
 };

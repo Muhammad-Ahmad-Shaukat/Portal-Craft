@@ -56,7 +56,7 @@ export const plans = {
         "Todo lo incluido en Advance",
         "Muestra ofertas solo a clientes con etiquetas (p. ej., VIP, Mayorista)",
         "Programa ofertas con fechas de inicio y finalización",
-        "Quita la pequeña nota “Con la tecnología de AccountCraft”",
+        "Quita la pequeña nota “Con la tecnología de PortalCraft”",
         "Soporte prioritario",
       ],
     },

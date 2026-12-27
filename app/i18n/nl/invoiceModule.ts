@@ -90,7 +90,7 @@ export const invoiceModule = {
     title: "Waar staan je bestellingen?",
     description: "Kies waar de bestellingen in de factuurtabel van je klanten vandaan komen. Vink er een of meer aan: klanten zien dan al hun bestellingen samen, nieuwste eerst.",
     default: "Standaard",
-    usesApi: "Je systeem stuurt ze naar AccountCraft",
+    usesApi: "Je systeem stuurt ze naar PortalCraft",
     combined: "Klanten zien hun Shopify-bestellingen en de bestellingen die je systeem stuurt samen in één lijst, nieuwste eerst. Eén API-sleutel en één adres werken voor beide soorten bestellingen die je stuurt; de header X-Order-Type maakt het verschil.",
     unsaved: "Sla op om deze keuze toe te passen. Klanten zien dan bestellingen uit de nieuwe bron.",
     shopify: {
@@ -99,19 +99,19 @@ export const invoiceModule = {
     },
     external_products: {
       label: "Bestellingen buiten Shopify, producten in Shopify",
-      help: "Je systeem (ERP, kassa, B2B-portaal…) stuurt elke bestelling naar ons. Artikelen verwijzen naar je Shopify-producten via variant-ID, SKU of product-ID, en wij vullen namen en prijzen aan vanuit Shopify. Opgeslagen in AccountCraft, niet in Shopify.",
+      help: "Je systeem (ERP, kassa, B2B-portaal…) stuurt elke bestelling naar ons. Artikelen verwijzen naar je Shopify-producten via variant-ID, SKU of product-ID, en wij vullen namen en prijzen aan vanuit Shopify. Opgeslagen in PortalCraft, niet in Shopify.",
     },
     external: {
       label: "Bestellingen en producten allebei buiten Shopify",
-      help: "Je systeem stuurt complete bestellingen, met de naam en prijs van elk artikel. Opgeslagen in AccountCraft, niet in Shopify.",
+      help: "Je systeem stuurt complete bestellingen, met de naam en prijs van elk artikel. Opgeslagen in PortalCraft, niet in Shopify.",
     },
   },
   orders: {
-    title: "AccountCraft Orders-API",
+    title: "PortalCraft Orders-API",
     description: {
-      external_products: "Stuur bestellingen vanuit je eigen systeem. Artikelen moeten Shopify-producten zijn. AccountCraft slaat de bestellingen op en toont ze in de factuurtabel van je klanten.",
-      external: "Stuur complete bestellingen vanuit je eigen systeem. AccountCraft slaat de bestellingen op en toont ze in de factuurtabel van je klanten.",
-      mixed: "Stuur bestellingen vanuit je eigen systeem, met Shopify-producten, eigen producten of allebei. AccountCraft slaat de bestellingen op en toont ze in de factuurtabel van je klanten.",
+      external_products: "Stuur bestellingen vanuit je eigen systeem. Artikelen moeten Shopify-producten zijn. PortalCraft slaat de bestellingen op en toont ze in de factuurtabel van je klanten.",
+      external: "Stuur complete bestellingen vanuit je eigen systeem. PortalCraft slaat de bestellingen op en toont ze in de factuurtabel van je klanten.",
+      mixed: "Stuur bestellingen vanuit je eigen systeem, met Shopify-producten, eigen producten of allebei. PortalCraft slaat de bestellingen op en toont ze in de factuurtabel van je klanten.",
     },
     needKey: "Maak eerst een API-sleutel in het onderdeel Velden-API hierboven. Dezelfde sleutel werkt voor beide API's.",
     importantTitle: "Belangrijk voordat je begint",

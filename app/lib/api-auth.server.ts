@@ -189,7 +189,7 @@ export async function authenticateApi(
     throw new ApiError(
       403,
       "store_not_connected",
-      "AccountCraft isn't connected to this store any more. Open the app from the Shopify admin to reconnect it.",
+      "PortalCraft isn't connected to this store any more. Open the app from the Shopify admin to reconnect it.",
     );
   }
   return {

@@ -90,7 +90,7 @@ export const invoiceModule = {
     title: "¿Dónde están tus pedidos?",
     description: "Elige de dónde vienen los pedidos de la tabla de facturas de tus clientes. Marca una o varias opciones: tus clientes verán entonces todos sus pedidos juntos, del más reciente al más antiguo.",
     default: "Predeterminado",
-    usesApi: "Tu sistema los envía a AccountCraft",
+    usesApi: "Tu sistema los envía a PortalCraft",
     combined: "Tus clientes verán sus pedidos de Shopify y los que envía tu sistema en una sola lista, del más reciente al más antiguo. Una sola clave de API y una sola dirección sirven para los dos tipos de pedidos que envías; la cabecera X-Order-Type los distingue.",
     unsaved: "Guarda para aplicar esta opción. Tus clientes verán entonces los pedidos de la nueva fuente.",
     shopify: {
@@ -99,19 +99,19 @@ export const invoiceModule = {
     },
     external_products: {
       label: "Pedidos fuera de Shopify, productos en Shopify",
-      help: "Tu sistema (ERP, TPV, portal B2B…) nos envía cada pedido. Los artículos apuntan a tus productos de Shopify por ID de variante, SKU o ID de producto, y completamos los nombres y precios desde Shopify. Se guarda en AccountCraft, no en Shopify.",
+      help: "Tu sistema (ERP, TPV, portal B2B…) nos envía cada pedido. Los artículos apuntan a tus productos de Shopify por ID de variante, SKU o ID de producto, y completamos los nombres y precios desde Shopify. Se guarda en PortalCraft, no en Shopify.",
     },
     external: {
       label: "Pedidos y productos fuera de Shopify",
-      help: "Tu sistema envía pedidos completos, con el nombre y el precio de cada artículo. Se guarda en AccountCraft, no en Shopify.",
+      help: "Tu sistema envía pedidos completos, con el nombre y el precio de cada artículo. Se guarda en PortalCraft, no en Shopify.",
     },
   },
   orders: {
-    title: "API de pedidos de AccountCraft",
+    title: "API de pedidos de PortalCraft",
     description: {
-      external_products: "Envía pedidos desde tu propio sistema. Los artículos deben ser productos de Shopify. AccountCraft guarda los pedidos y los muestra en la tabla de facturas de tus clientes.",
-      external: "Envía pedidos completos desde tu propio sistema. AccountCraft guarda los pedidos y los muestra en la tabla de facturas de tus clientes.",
-      mixed: "Envía pedidos desde tu propio sistema, con productos de Shopify, productos propios o ambos. AccountCraft guarda los pedidos y los muestra en la tabla de facturas de tus clientes.",
+      external_products: "Envía pedidos desde tu propio sistema. Los artículos deben ser productos de Shopify. PortalCraft guarda los pedidos y los muestra en la tabla de facturas de tus clientes.",
+      external: "Envía pedidos completos desde tu propio sistema. PortalCraft guarda los pedidos y los muestra en la tabla de facturas de tus clientes.",
+      mixed: "Envía pedidos desde tu propio sistema, con productos de Shopify, productos propios o ambos. PortalCraft guarda los pedidos y los muestra en la tabla de facturas de tus clientes.",
     },
     needKey: "Primero crea una clave de API en la sección API de campos de arriba. La misma clave sirve para las dos API.",
     importantTitle: "Importante antes de empezar",

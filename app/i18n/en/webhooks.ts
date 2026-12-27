@@ -17,7 +17,7 @@ export const webhooks = {
   secret: {
     title: "Signing secret",
     description:
-      "Every call is signed with this secret, so your system can check it really came from AccountCraft. Keep it private.",
+      "Every call is signed with this secret, so your system can check it really came from PortalCraft. Keep it private.",
     label: "Secret",
     copy: "Copy",
     copied: "Secret copied",
@@ -66,9 +66,9 @@ export const webhooks = {
     description: "How the calls look and how to check the signature.",
     headers: "Each call is a POST with a JSON body and these headers:",
     body: "The body contains topic, shop, sent_at, test and order. The order is Shopify's standard order webhook payload.",
-    verify: "To check a call, compute an HMAC-SHA256 of the raw body using your secret, base64-encode it, and compare it with X-AccountCraft-Hmac-Sha256.",
+    verify: "To check a call, compute an HMAC-SHA256 of the raw body using your secret, base64-encode it, and compare it with X-PortalCraft-Hmac-Sha256.",
     retries:
-      "If your server doesn't reply with a 2xx status within 4 seconds, we try again after about 5, 15 and 30 minutes, then less often for up to 2 days. Orders that still fail are listed under Queue, where you can send them again. The same order can arrive twice in rare cases; use X-AccountCraft-Webhook-Id to ignore repeats.",
+      "If your server doesn't reply with a 2xx status within 4 seconds, we try again after about 5, 15 and 30 minutes, then less often for up to 2 days. Orders that still fail are listed under Queue, where you can send them again. The same order can arrive twice in rare cases; use X-PortalCraft-Webhook-Id to ignore repeats.",
     sampleTitle: "Sample payload",
     sampleNote: "Real orders contain Shopify's full order payload, so you'll get more fields than shown here. Test calls have \"test\": true.",
     verifyTitle: "Check the signature",

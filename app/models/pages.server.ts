@@ -62,7 +62,7 @@ export async function createPage(
 
 // ---------------------------------------------------------------- menu links
 //
-// Each page is connected to one "menu link" extension: "AccountCraft page 1" … "AccountCraft page 10".
+// Each page is connected to one "menu link" extension: "PortalCraft page 1" … "PortalCraft page 10".
 // The link number is stored in Page.position (1–10). 0 means the page has no menu link.
 // Numbers stay the same when other pages are deleted, so existing menu items keep working.
 

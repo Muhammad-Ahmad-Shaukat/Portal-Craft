@@ -6,7 +6,7 @@ export const profileFields = {
   savedWithProblems: "Saved, but some fields need your attention",
   permission: {
     title: "Approve the new permission first",
-    body: "To save customers' details in Shopify, AccountCraft needs permission to edit customers. Shopify will ask you to approve it: reopen the app from Apps in your Shopify admin and accept the update. Until then, customers can't save their details.",
+    body: "To save customers' details in Shopify, PortalCraft needs permission to edit customers. Shopify will ask you to approve it: reopen the app from Apps in your Shopify admin and accept the update. Until then, customers can't save their details.",
   },
   how: {
     title: "How it works",

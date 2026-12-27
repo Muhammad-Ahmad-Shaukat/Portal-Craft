@@ -9,8 +9,8 @@ export const setup = {
   automatic: "Automatique",
   steps: {
     addApp: {
-      title: "Ajoutez AccountCraft aux comptes clients (une seule fois)",
-      body: "Nous ouvrons l'éditeur de Shopify directement sur AccountCraft. Cliquez sur “Ajouter” à côté de AccountCraft pages, puis sur “Enregistrer”.",
+      title: "Ajoutez PortalCraft aux comptes clients (une seule fois)",
+      body: "Nous ouvrons l'éditeur de Shopify directement sur PortalCraft. Cliquez sur “Ajouter” à côté de PortalCraft pages, puis sur “Enregistrer”.",
     },
     menu: {
       title: "Votre menu se met à jour tout seul",
@@ -20,6 +20,6 @@ export const setup = {
   compact: {
     title: "Où les clients la trouvent",
     body: "Les pages en ligne sont ajoutées automatiquement au menu de vos comptes clients, sous le nom de la page. Les pages masquées en sont retirées.",
-    firstTime: "Première fois ? Ajoutez AccountCraft aux comptes clients une seule fois.",
+    firstTime: "Première fois ? Ajoutez PortalCraft aux comptes clients une seule fois.",
   },
 };
